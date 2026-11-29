@@ -9,7 +9,7 @@
 - AI requests go through `supabase/functions/chat`; provider credentials stay server-side.
 - Chat function validates the user JWT, validates request size/roles and inline image payloads, enforces a database-backed quota of 12 requests per minute per user, then proxies an OpenAI-compatible streaming response.
 - Web Search is explicitly opt-in in the composer and adds OpenRouter's `openrouter:web_search` server tool to that request; provider search usage may incur extra charges.
-- Image generation is not connected to the secure chat response/persistence path yet; the composer reports this instead of silently pretending to generate.
+- Image Studio now calls a separate authenticated `image` Edge Function using OpenRouter's dedicated `POST /api/v1/images` endpoint. It validates prompt/aspect ratio, keeps the provider key server-side, and uses a 5-per-24-hour user quota. The UI can generate, download, and save to Library. Migration `0008_image_generation_quota.sql` and the Edge Function are prepared but **not applied/deployed**, so live generation still requires review, deployment, the server secret, and authenticated provider testing.
 - Image attachment previews are compressed and bounded before sending. Only the newest three attachment contents are sent per request; PDF/Word files can be uploaded but are not text-extracted by the current client.
 - Provider URL and model are selected on the server with `LLM_API_URL`, `LLM_MODEL`, and optional per-tier model settings. The browser sends only one of the fixed Aether tier labels; it cannot select arbitrary provider model IDs.
 - The clearly labeled local demo provider is available only when explicitly selected; it is not a real AI fallback.
@@ -32,6 +32,8 @@ In Supabase Dashboard → Edge Functions → Secrets, set:
 - `LLM_API_URL` — optional; defaults to `https://openrouter.ai/api/v1/chat/completions`
 - `LLM_MODEL` — optional default model; defaults to `gpt-4o-mini`
 - `LLM_MODEL_PRO`, `LLM_MODEL_CORE`, `LLM_MODEL_LIGHT`, `LLM_MODEL_VISION` — optional per-tier provider model IDs; each falls back to `LLM_MODEL`
+- `LLM_IMAGE_MODEL` — optional OpenRouter image model; defaults to `google/gemini-3.1-flash-image`
+- `LLM_IMAGE_API_URL` — optional; defaults to `https://openrouter.ai/api/v1/images` and is restricted to OpenRouter HTTPS
 
 Do not put `LLM_API_KEY` in GitHub source files, `.env.example` with a real value, or the frontend.
 
@@ -39,7 +41,7 @@ Do not put `LLM_API_KEY` in GitHub source files, `.env.example` with a real valu
 
 The core schema is defined by `supabase/migrations/0001_aether_supabase.sql` and `0002_backend_hardening.sql`. Together they create the profiles, settings, projects, project-file metadata, agents, conversations, messages, saved and chat rate-limit tables; enable RLS; add ownership checks; harden function search paths; optimize RLS expressions; and grant authenticated Data API privileges.
 
-**Migrations 0001 and 0002 have been applied** to the configured Supabase project. Read-only verification confirmed 9 application tables, all with RLS enabled. `0004_attachments.sql`, `0005_library_storage.sql`, `0006_user_memory.sql`, and `0007_project_file_storage.sql` are prepared in GitHub but **not applied**; their private tables/buckets are not ready until reviewed and explicitly approved. Migration `0003_owner_roles.sql` is in the repository and its live status must be confirmed separately before relying on owner-role functionality.
+**Migrations 0001 and 0002 have been applied** to the configured Supabase project. Read-only verification confirmed 9 application tables, all with RLS enabled. `0004_attachments.sql`, `0005_library_storage.sql`, `0006_user_memory.sql`, `0007_project_file_storage.sql`, and `0008_image_generation_quota.sql` are prepared in GitHub but **not applied**; their private tables/buckets are not ready until reviewed and explicitly approved. Migration `0003_owner_roles.sql` is in the repository and its live status must be confirmed separately before relying on owner-role functionality.
 
 New public tables are not automatically exposed to the Data API on new Supabase projects. Each new migration must explicitly grant the required privileges to authenticated users; RLS remains mandatory and enabled on every application table.
 
@@ -54,7 +56,7 @@ Before the latest source can provide real AI chat:
 4. Confirm the provider account has access to the configured models.
 5. Sign in to AETHER and test an authenticated chat request.
 
-The workflow does not apply database migrations. No production deployment or migration was performed during this work.
+The chat and image deployment workflows are manual-only; `deploy-image.yml` deploys only the `image` function. The workflows do not apply database migrations. No production deployment or migration was performed during this work.
 
 ## Verification
 
@@ -64,6 +66,7 @@ The workflow does not apply database migrations. No production deployment or mig
 - Library: CI unit tests cover the client adapter's ownership-scoped paths; a live upload/download/delete flow still requires migration 0005, authenticated account testing, and explicit migration approval.
 - Memory: CI unit tests cover user-scoped persistence and retrieval gating; live two-user RLS and chat-context behavior require migration 0006 and authenticated testing.
 - Project files: CI unit tests cover authenticated upload/download paths; live storage/RLS tests require migration 0007 and an authenticated project.
+- Image Studio: CI type-checks the Edge Function and tests the authenticated client transport; real generation requires migration 0008, manual function deployment, `LLM_API_KEY`, and provider billing/access.
 
 ## Known scope
 
