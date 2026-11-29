@@ -2,7 +2,7 @@ import Icon from './Icon.jsx';
 import Markdown from './Markdown.jsx';
 
 // A single chat message. User = plain; AI = safe markdown + actions.
-export default function Message({ id, role, content, onCopy, onRegenerate, onSave, onEdit, onDelete, streaming }) {
+export default function Message({ id, role, content, attachments, onCopy, onRegenerate, onSave, onEdit, onDelete, streaming }) {
   const isUser = role === 'user';
   return (
     <div className={`msg ${isUser ? 'user' : 'ai'}`}>
@@ -12,6 +12,15 @@ export default function Message({ id, role, content, onCopy, onRegenerate, onSav
           {isUser ? content : <Markdown text={content} />}
           {streaming ? <span className="md-caret" aria-hidden="true">▍</span> : null}
         </div>
+        {Array.isArray(attachments) && attachments.length ? (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
+            {attachments.map((a, i) => (
+              <span key={a?.id || i} className="badge" title={a?.type || 'attachment'} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                <Icon name="paperclip" size={12} /> {a?.name || 'attachment'} {a?.size ? `(${Math.round(a.size/1024)}KB)` : ''}
+              </span>
+            ))}
+          </div>
+        ) : null}
         {!streaming ? (
           <div className="msg-actions">
             {!isUser ? (

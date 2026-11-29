@@ -171,7 +171,7 @@ export default function Home({ model, onModelChange }) {
               editingId === m.id && m.role === 'user' ? (
                 <EditBox key={m.id} initial={m.content} onSubmit={(t) => submitEdit(m.id, t)} onCancel={() => setEditingId(null)} />
               ) : (
-                <Message key={m.id} id={m.id} role={m.role} content={m.content}
+                <Message key={m.id} id={m.id} role={m.role} content={m.content} attachments={m.attachments}
                   onCopy={onCopy} onRegenerate={onRegenerate} onSave={onSave} onEdit={onEdit} onDelete={onDelete} />
               )
             ))}
