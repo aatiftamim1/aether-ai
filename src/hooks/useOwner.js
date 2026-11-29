@@ -41,6 +41,12 @@ export function useOwner() {
     if (supabase) {
       const { data } = supabase.auth.onAuthStateChange(() => {
         if (!active) return;
+
+        // Immediately invalidate an in-flight result and hide owner-only UI
+        // until the new session has been checked.
+        requestId.current += 1;
+        setState({ status: 'loading', isOwner: false, reason: '' });
+
         if (refreshTimer) clearTimeout(refreshTimer);
         // Supabase advises deferring further client calls until its auth callback exits.
         refreshTimer = setTimeout(() => {
