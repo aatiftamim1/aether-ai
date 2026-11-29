@@ -5,7 +5,7 @@
 - Supabase Auth email/password sign-up, sign-in and password reset.
 - Browser uses only the Supabase publishable key.
 - Chat history is stored in `conversations` and `messages` under the signed-in user's RLS context.
-- AI agents, projects, project-file metadata and saved messages are persisted in their own user-scoped tables with RLS.
+- AI agents, projects, project-file metadata, saved messages and user preferences are persisted in their own user-scoped tables with RLS.
 - AI requests go through `supabase/functions/chat`; provider credentials stay server-side.
 - Chat function validates the user JWT, validates request size/roles, enforces a database-backed quota of 12 requests per minute per user, then proxies an OpenAI-compatible streaming response.
 - Provider URL and model are selected on the server with `LLM_API_URL`, `LLM_MODEL`, and optional per-tier model settings. The browser sends only one of the fixed Aether tier labels; it cannot select arbitrary provider model IDs.
