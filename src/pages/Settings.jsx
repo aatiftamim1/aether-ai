@@ -5,7 +5,7 @@ import Icon from '../components/Icon.jsx';
 import { PageHeader, GlassCard } from '../components/GlassCard.jsx';
 import { MODELS } from '../data/navigation.js';
 import { supabase, supabaseConfigured } from '../services/supabase.js';
-import { listMemories, createMemory, deleteMemory } from '../services/memoryService.js';
+import { listMemories, createMemory, updateMemory, deleteMemory } from '../services/memoryService.js';
 import { notify } from '../services/notify.js';
 
 function Row({ label, desc, children }) {
@@ -42,6 +42,9 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
   const [memoryItems, setMemoryItems] = useState([]);
   const [memoryDraft, setMemoryDraft] = useState('');
   const [memoryCategory, setMemoryCategory] = useState('preference');
+  const [editingMemoryId, setEditingMemoryId] = useState(null);
+  const [editingMemoryDraft, setEditingMemoryDraft] = useState('');
+  const [editingMemoryCategory, setEditingMemoryCategory] = useState('preference');
   const [memoryLoading, setMemoryLoading] = useState(true);
   const [memorySaving, setMemorySaving] = useState(false);
   const [memoryError, setMemoryError] = useState('');
@@ -128,6 +131,24 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
     }
   }
 
+  function beginMemoryEdit(item) {
+    setEditingMemoryId(item.id);
+    setEditingMemoryDraft(item.content || '');
+    setEditingMemoryCategory(item.category || 'preference');
+  }
+
+  async function saveMemoryEdit(id) {
+    try {
+      const updated = await updateMemory(id, { content: editingMemoryDraft, category: editingMemoryCategory });
+      setMemoryItems((current) => current.map((item) => item.id === id ? updated : item));
+      setEditingMemoryId(null);
+      notify('Memory updated', 'success');
+    } catch (error) {
+      setMemoryError(error?.message || 'Memory could not be updated.');
+      notify(error?.message || 'Memory could not be updated', 'error');
+    }
+  }
+
   return (
     <div className="page page-transition">
       <PageHeader icon="settings" title="Settings" subtitle="Account, AI, appearance, privacy." />
@@ -170,12 +191,30 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
           : memoryItems.length === 0 ? <p className="muted" style={{ fontSize: '.8rem', marginTop: 12 }}>No saved memories yet.</p>
             : <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
               {memoryItems.map((item) => (
-                <div key={item.id} style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10, border: '1px solid var(--border)', borderRadius: 10, padding: 10 }}>
-                  <div>
-                    <div className="muted" style={{ fontSize: '.7rem', textTransform: 'capitalize' }}>{item.category || 'preference'}</div>
-                    <p style={{ fontSize: '.84rem', margin: '4px 0 0', whiteSpace: 'pre-wrap' }}>{item.content}</p>
-                  </div>
-                  <button className="mini-btn" title="Delete memory" onClick={() => removeMemoryItem(item.id)}><Icon name="trash" size={14} /></button>
+                <div key={item.id} style={{ display: 'grid', gap: 8, border: '1px solid var(--border)', borderRadius: 10, padding: 10 }}>
+                  {editingMemoryId === item.id ? (
+                    <>
+                      <textarea className="textarea" rows={3} maxLength={1000} value={editingMemoryDraft} onChange={(e) => setEditingMemoryDraft(e.target.value)} />
+                      <select className="input" style={{ width: 'auto' }} value={editingMemoryCategory} onChange={(e) => setEditingMemoryCategory(e.target.value)}>
+                        <option value="preference">Preference</option><option value="project">Project</option><option value="workflow">Workflow</option><option value="other">Other</option>
+                      </select>
+                      <div style={{ display: 'flex', gap: 6 }}>
+                        <button className="btn btn-primary btn-sm" disabled={!editingMemoryDraft.trim()} onClick={() => saveMemoryEdit(item.id)}>Save changes</button>
+                        <button className="btn btn-outline btn-sm" onClick={() => setEditingMemoryId(null)}>Cancel</button>
+                      </div>
+                    </>
+                  ) : (
+                    <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
+                      <div>
+                        <div className="muted" style={{ fontSize: '.7rem', textTransform: 'capitalize' }}>{item.category || 'preference'}</div>
+                        <p style={{ fontSize: '.84rem', margin: '4px 0 0', whiteSpace: 'pre-wrap' }}>{item.content}</p>
+                      </div>
+                      <div style={{ display: 'flex', gap: 4 }}>
+                        <button className="mini-btn" title="Edit memory" onClick={() => beginMemoryEdit(item)}><Icon name="edit" size={14} /></button>
+                        <button className="mini-btn" title="Delete memory" onClick={() => removeMemoryItem(item.id)}><Icon name="trash" size={14} /></button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>}
