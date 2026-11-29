@@ -51,9 +51,10 @@ export default function Home({ model, onModelChange }) {
       await streamChat({
         messages: chatMessages, model, signal: controller.signal,
         onToken: (_chunk, full) => {
-          void updateMessage(c.id, aiId, { content: full });
           setMessages((cur) => cur.map((m) => (m.id === aiId ? { ...m, content: full } : m)));
         },
+      }).then(async (full) => {
+        if (!controller.signal.aborted && aiId) await updateMessage(c.id, aiId, { content: full });
       });
     } catch (e) {
       void updateMessage(c.id, aiId, { content: `[Error] ${e?.message || e}`, error: true });
