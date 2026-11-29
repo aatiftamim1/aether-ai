@@ -19,6 +19,7 @@ import Settings from './pages/Settings.jsx';
 import { PAGE_TITLES, MODELS } from './data/navigation.js';
 import { DEFAULT_THEME, THEMES } from './data/themes.js';
 import { pickRandom, customThemeCss } from './lib/themeUtils.js';
+import { AuthGate } from './components/AuthPanel.jsx';
 
 function useHashRoute() {
   const [hash, setHash] = useState(() => location.hash || '#/home');
@@ -36,7 +37,7 @@ function loadJSON(key, fallback) {
   try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
 }
 
-export default function App() {
+function AppContent() {
   const route = useHashRoute();
 
   // custom (user-made) themes — additive; built-in exactly-20 stay untouched
@@ -150,4 +151,9 @@ export default function App() {
       <Notifications />
     </div>
   );
+}
+
+
+export default function App() {
+  return <AuthGate><AppContent /></AuthGate>;
 }
