@@ -48,7 +48,9 @@ Deno.serve(async (req: Request) => {
 
   let payload: { messages?: unknown; model?: unknown };
   try {
-    payload = await req.json();
+    const rawBody = await req.text();
+    if (rawBody.length > 100_000) return json({ error: 'Request is too large' }, 413);
+    payload = JSON.parse(rawBody);
   } catch {
     return json({ error: 'Request body must be valid JSON' }, 400);
   }
@@ -76,13 +78,6 @@ Deno.serve(async (req: Request) => {
   const providerKey = Deno.env.get('LLM_API_KEY');
   if (!providerKey) return json({ error: 'AI provider is not configured. Add LLM_API_KEY to Supabase Edge Function secrets.' }, 503);
 
-  const { data: allowed, error: quotaError } = await supabase.rpc('consume_chat_quota');
-  if (quotaError) {
-    console.error('Chat quota check failed:', quotaError.message);
-    return json({ error: 'Chat service is not ready. Apply the reviewed database migration first.' }, 503);
-  }
-  if (allowed !== true) return json({ error: 'Rate limit reached. Please wait a minute and try again.' }, 429);
-
   const providerUrl = Deno.env.get('LLM_API_URL') || 'https://api.openai.com/v1/chat/completions';
   let parsedUrl: URL;
   try {
@@ -94,7 +89,16 @@ Deno.serve(async (req: Request) => {
     return json({ error: 'LLM_API_URL must use HTTPS' }, 500);
   }
 
+  const { data: allowed, error: quotaError } = await supabase.rpc('consume_chat_quota');
+  if (quotaError) {
+    console.error('Chat quota check failed:', quotaError.message);
+    return json({ error: 'Chat service is not ready. Apply the reviewed database migration first.' }, 503);
+  }
+  if (allowed !== true) return json({ error: 'Rate limit reached. Please wait a minute and try again.' }, 429);
+
+  const validTiers = ['Aether Pro', 'Aether Core', 'Aether Light', 'Aether Vision'];
   const modelTier = typeof payload.model === 'string' ? payload.model : 'Aether Core';
+  if (!validTiers.includes(modelTier)) return json({ error: 'Unsupported model tier' }, 400);
   const modelEnv = modelTier === 'Aether Pro' ? 'LLM_MODEL_PRO'
     : modelTier === 'Aether Light' ? 'LLM_MODEL_LIGHT'
     : modelTier === 'Aether Vision' ? 'LLM_MODEL_VISION'
