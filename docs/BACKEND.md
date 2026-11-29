@@ -14,7 +14,7 @@
 - Provider URL and model are selected on the server with `LLM_API_URL`, `LLM_MODEL`, and optional per-tier model settings. The browser sends only one of the fixed Aether tier labels; it cannot select arbitrary provider model IDs.
 - The clearly labeled local demo provider is available only when explicitly selected; it is not a real AI fallback.
 - Library now has a cloud adapter for authenticated private uploads, owner-scoped metadata listing, short-lived signed download/preview URLs, and deletion. Local-only mode remains available when Supabase is not configured. Cloud Library requires migration `0005_library_storage.sql`, which is prepared but **not applied**.
-- Memory now supports user-managed create/list/delete, account RLS, `memory_enabled` gating, and bounded context injection into the first user message. Temporary chats skip saved Memory. It is not automatically extracted from conversations. Migration `0006_user_memory.sql` is prepared but **not applied**, so cloud Memory CRUD/retrieval is not live until approval and application.
+- Memory now supports user-managed create/list/update/delete, account RLS, `memory_enabled` gating, and bounded context injection into the first user message. Temporary chats skip saved Memory. It is not automatically extracted from conversations. Migration `0006_user_memory.sql` is prepared but **not applied**, so cloud Memory CRUD/retrieval is not live until approval and application.
 
 ## Required browser environment
 
