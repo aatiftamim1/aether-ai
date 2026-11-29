@@ -7,7 +7,7 @@
 - Chat history is stored in `conversations` and `messages` under the signed-in user's RLS context.
 - AI requests go through `supabase/functions/chat`; provider credentials stay server-side.
 - Chat function validates the user JWT, validates request size/roles, enforces a database-backed quota of 12 requests per minute per user, then proxies an OpenAI-compatible streaming response.
-- Provider URL and model are selected on the server with `LLM_API_URL` and `LLM_MODEL`.
+- Provider URL and model are selected on the server with `LLM_API_URL`, `LLM_MODEL`, and optional per-tier model settings. The browser sends only one of the fixed Aether tier labels; it cannot select arbitrary provider model IDs.
 - The local demo provider remains available when Supabase is not configured.
 
 ## Required browser environment
@@ -23,7 +23,8 @@ The publishable key is intended for browser use. Never put `sb_secret_*`, `servi
 In Supabase Dashboard → Edge Functions → Secrets, set:
 - `LLM_API_KEY` — provider API key (server-side only)
 - `LLM_API_URL` — optional; defaults to the OpenAI-compatible Chat Completions URL
-- `LLM_MODEL` — optional; defaults to `gpt-4o-mini`
+- `LLM_MODEL` — optional default model; defaults to `gpt-4o-mini`
+- `LLM_MODEL_PRO`, `LLM_MODEL_CORE`, `LLM_MODEL_LIGHT`, `LLM_MODEL_VISION` — optional per-tier provider model IDs; each falls back to `LLM_MODEL`
 
 Do not put `LLM_API_KEY` in GitHub source files, `.env.example` with a real value, or the frontend.
 
