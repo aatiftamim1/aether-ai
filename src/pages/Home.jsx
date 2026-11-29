@@ -1,0 +1,192 @@
+import { useEffect, useRef, useState } from 'react';
+import Icon from '../components/Icon.jsx';
+import ChatInput from '../components/ChatInput.jsx';
+import Message from '../components/Message.jsx';
+import Particles from '../components/Particles.jsx';
+import MagicReveal from '../components/MagicReveal.jsx';
+import { GREETINGS } from '../data/mockData.js';
+import {
+  createConversation, updateConversation, addMessage, updateMessage,
+  deleteMessage, listConversations, getConversation, renameConversation,
+  pinConversation, archiveConversation,
+} from '../services/chatService.js';
+import { streamChat } from '../services/llm.js';
+import { saveMessage } from '../services/savedService.js';
+
+// Main dashboard: conversation-first, ChatGPT-clean + luxury fantasy.
+// PROJECT 2: real chat service + streaming + actions + persistence.
+// NOTHING besides minimal chat lives here. AI streaming uses a provider;
+// real model + keys come in Project 3 (local demo provider otherwise).
+export default function Home({ model, onModelChange }) {
+  const [conv, setConv] = useState(null); // current conversation
+  const [messages, setMessages] = useState([]);
+  const [streaming, setStreaming] = useState(false);
+  const [temporary, setTemporary] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [titleDraft, setTitleDraft] = useState('');
+  const endRef = useRef(null);
+  const abortRef = useRef(null);
+  const [savedFlash, setSavedFlash] = useState(false);
+
+  const empty = messages.length === 0;
+  const greeting = GREETINGS[0];
+
+  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [messages, streaming]);
+
+  async function ensureConv() {
+    if (conv) return conv;
+    const c = await createConversation({ title: 'New Chat', temporary });
+    if (!temporary) setConv(c);
+    return c;
+  }
+
+  async function runAssistant(c, historyMsgs) {
+    const aiMsg = await addMessage(c.id, { role: 'ai', content: '' });
+    const aiId = aiMsg?.messages?.[aiMsg.messages.length - 1]?.id;
+    setMessages(aiMsg?.messages || []);
+    setStreaming(true);
+    const controller = new AbortController(); abortRef.current = controller;
+    try {
+      const chatMessages = (historyMsgs || []).map((m) => ({ role: m.role === 'ai' ? 'assistant' : 'user', content: m.content }));
+      await streamChat({
+        messages: chatMessages, model, signal: controller.signal,
+        onToken: (_chunk, full) => {
+          void updateMessage(c.id, aiId, { content: full });
+          setMessages((cur) => cur.map((m) => (m.id === aiId ? { ...m, content: full } : m)));
+        },
+      });
+    } catch (e) {
+      void updateMessage(c.id, aiId, { content: `[Error] ${e?.message || e}`, error: true });
+      setMessages((cur) => cur.map((m) => (m.id === aiId ? { ...m, content: `[Error] ${e?.message || e}`, error: true } : m)));
+    } finally { setStreaming(false); abortRef.current = null; }
+  }
+
+  async function send(text, opts = {}) {
+    if (streaming) return;
+    const c = await ensureConv();
+    const userMsg = { role: 'user', content: text, webSearch: !!opts.webSearch, imageGen: !!opts.imageGen };
+    const updated = await addMessage(c.id, userMsg);
+    const hist = updated?.messages || [...messages, userMsg];
+    setMessages(hist);
+    await runAssistant(c, hist);
+  }
+
+  function stop() { abortRef.current?.abort(); setStreaming(false); }
+
+  function onCopy(id) { const m = messages.find((x) => x.id === id); if (m) navigator.clipboard?.writeText(m.content); }
+
+  async function onRegenerate(id) {
+    if (!conv || streaming) return;
+    // find last user message before this AI message
+    const idx = messages.findIndex((m) => m.id === id);
+    const before = messages.slice(0, idx).filter((m) => m.role === 'user');
+    const lastUser = before[before.length - 1];
+    if (!lastUser) return;
+    // drop this AI message + regenerate from history up to it
+    await deleteMessage(conv.id, id);
+    const trimmed = messages.slice(0, idx);
+    setMessages(trimmed);
+    await runAssistant(conv, trimmed);
+  }
+
+  function onSave(id) {
+    const m = messages.find((x) => x.id === id); if (!m || !conv) return;
+    saveMessage({ conversationId: conv.id, messageId: id, content: m.content, title: conv.title });
+    setSavedFlash(true); setTimeout(() => setSavedFlash(false), 1200);
+  }
+
+  async function onDelete(id) { if (!conv) return; const u = await deleteMessage(conv.id, id); setMessages(u?.messages || messages.filter((m) => m.id !== id)); }
+
+  function onEdit(id) { setEditingId(id); }
+
+  async function submitEdit(id, newText) {
+    if (!conv) return;
+    const idx = messages.findIndex((m) => m.id === id);
+    const trimmed = messages.slice(0, idx); // drop edited + everything after
+    // persist: rebuild conversation messages
+    await updateConversation(conv.id, { messages: trimmed });
+    const withEdit = await addMessage(conv.id, { role: 'user', content: newText });
+    setMessages(withEdit?.messages || [...trimmed, { id, role: 'user', content: newText }]);
+    setEditingId(null);
+    await runAssistant(conv, withEdit?.messages || [...trimmed, { role: 'user', content: newText }]);
+  }
+
+  function toggleTemporary() { setTemporary((t) => !t); }
+
+  return (
+    <div className="chat">
+      <Particles count={12} />
+      <div className="chat-scroll">
+        {empty ? (
+          <MagicReveal className="greeting-wrap" style={{ margin: 'auto' }}>
+            <div className="greeting">
+              <span className="greeting-mark magic-glow crystal-float"><Icon name="sparkles" size={28} /></span>
+              <h1 className="glow-text">{greeting}</h1>
+              <p>AETHER AI · your magical thinking companion. Start a conversation below.</p>
+              <button className="chip" style={{ marginTop: 12 }} onClick={toggleTemporary} aria-pressed={temporary}>
+                <Icon name={temporary ? 'check' : 'message'} size={14} /> {temporary ? 'Temporary chat ON' : 'Temporary chat'}
+              </button>
+            </div>
+          </MagicReveal>
+        ) : (
+          <div className="chat-inner">
+            {/* conversation title controls */}
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', marginBottom: 4 }}>
+              {editingId === '__title__' ? (
+                <input className="input" style={{ maxWidth: 320, textAlign: 'center' }} value={titleDraft}
+                  onChange={(e) => setTitleDraft(e.target.value)} autoFocus
+                  onBlur={() => { if (conv) void renameConversation(conv.id, titleDraft || 'New Chat'); setEditingId(null); }}
+                  onKeyDown={(e) => { if (e.key === 'Enter') { if (conv) void renameConversation(conv.id, titleDraft || 'New Chat'); setEditingId(null); } }} />
+              ) : (
+                <button className="chip" onClick={() => { setTitleDraft(conv?.title || 'New Chat'); setEditingId('__title__'); }} title="Rename conversation">
+                  {conv?.title || 'New Chat'} <Icon name="edit" size={12} />
+                </button>
+              )}
+              {conv ? (
+                <>
+                  <button className="mini-btn" title="Pin" onClick={() => void pinConversation(conv.id, !conv.pinned)} aria-pressed={conv.pinned}><Icon name="pin" size={14} /></button>
+                  <button className="mini-btn" title="Archive" onClick={() => void archiveConversation(conv.id, true)}><Icon name="library" size={14} /></button>
+                </>
+              ) : null}
+              {temporary ? <span className="badge">temporary</span> : null}
+            </div>
+
+            {messages.map((m) => (
+              editingId === m.id && m.role === 'user' ? (
+                <EditBox key={m.id} initial={m.content} onSubmit={(t) => submitEdit(m.id, t)} onCancel={() => setEditingId(null)} />
+              ) : (
+                <Message key={m.id} id={m.id} role={m.role} content={m.content}
+                  onCopy={onCopy} onRegenerate={onRegenerate} onSave={onSave} onEdit={onEdit} onDelete={onDelete} />
+              )
+            ))}
+            {streaming && (messages[messages.length - 1]?.role !== 'ai' || !messages[messages.length - 1]?.content) ? (
+              <div className="msg ai"><span className="msg-avatar"><Icon name="sparkles" size={15} /></span>
+                <div className="bubble typing glass"><span /><span /><span /></div></div>
+            ) : null}
+            {savedFlash ? <div className="note-pill" style={{ margin: '0 auto' }}><Icon name="check" size={12} /> Saved</div> : null}
+            <div ref={endRef} />
+          </div>
+        )}
+      </div>
+
+      <div style={{ display: 'flex', justifyContent: 'center', gap: 8, padding: '0 16px' }}>
+        {streaming ? <button className="btn btn-outline btn-sm" onClick={stop}><Icon name="x" size={13} /> Stop generation</button> : null}
+      </div>
+      <ChatInput onSend={send} model={model} onModelChange={onModelChange} disabled={streaming} />
+    </div>
+  );
+}
+
+function EditBox({ initial, onSubmit, onCancel }) {
+  const [t, setT] = useState(initial);
+  return (
+    <div className="msg user"><span className="msg-avatar">You</span>
+      <div className="msg-body" style={{ maxWidth: '78%', textAlign: 'left' }}>
+        <textarea className="textarea" value={t} onChange={(e) => setT(e.target.value)} autoFocus />
+        <div style={{ display: 'flex', gap: 6, marginTop: 6, justifyContent: 'flex-end' }}>
+          <button className="btn btn-ghost btn-sm" onClick={() => onSubmit(t)}>Save & submit</button>
+          <button className="btn btn-outline btn-sm" onClick={onCancel}>Cancel</button>
+        </div>
+      </div></div>
+  );
+}

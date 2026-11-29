@@ -1,0 +1,109 @@
+import { useState } from 'react';
+import Icon from '../components/Icon.jsx';
+import { PageHeader, GlassCard } from '../components/GlassCard.jsx';
+import {
+  listAgents, createAgent, updateAgent, duplicateAgent, deleteAgent, setDefaultAgent,
+  VOICES, AGENT_TOOLS, AGENT_MODELS,
+} from '../services/agentService.js';
+
+// AI Agent Builder (Project 2) — local-first; Project 3 adds server persistence.
+function AgentForm({ agent, onSave, onCancel }) {
+  const [f, setF] = useState({
+    name: agent?.name || '', avatar: agent?.avatar || '✦', personality: agent?.personality || '',
+    instructions: agent?.instructions || '', model: agent?.model || AGENT_MODELS[0],
+    voice: agent?.voice || VOICES[0], memoryEnabled: agent?.memoryEnabled ?? true, tools: agent?.tools || [],
+  });
+  const set = (k) => (v) => setF((s) => ({ ...s, [k]: v }));
+  const toggleTool = (t) => setF((s) => ({ ...s, tools: s.tools.includes(t) ? s.tools.filter((x) => x !== t) : [...s.tools, t] }));
+
+  return (
+    <form className="card glass" style={{ padding: 16, marginBottom: 16 }} onSubmit={(e) => { e.preventDefault(); onSave(f); }}>
+      <h3 style={{ marginBottom: 12 }}>{agent ? 'Edit agent' : 'Create custom AI agent'}</h3>
+
+      <div className="grid" style={{ gridTemplateColumns: '90px 1fr', alignItems: 'end' }}>
+        <div className="field"><label>Avatar</label><input className="input" value={f.avatar} onChange={(e) => set('avatar')(e.target.value)} maxLength={4} /></div>
+        <div className="field"><label>Name</label><input className="input" value={f.name} onChange={(e) => set('name')(e.target.value)} placeholder="Agent name" required /></div>
+      </div>
+
+      <div className="field"><label>Personality</label><input className="input" value={f.personality} onChange={(e) => set('personality')(e.target.value)} placeholder="e.g. concise, magical, rigorous" /></div>
+      <div className="field"><label>Custom instructions</label><textarea className="textarea" value={f.instructions} onChange={(e) => set('instructions')(e.target.value)} placeholder="How should this agent behave?" /></div>
+
+      <div className="grid" style={{ gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+        <div className="field"><label>Model</label>
+          <select className="input" value={f.model} onChange={(e) => set('model')(e.target.value)}>{AGENT_MODELS.map((m) => <option key={m}>{m}</option>)}</select></div>
+        <div className="field"><label>Voice</label>
+          <select className="input" value={f.voice} onChange={(e) => set('voice')(e.target.value)}>{VOICES.map((v) => <option key={v}>{v}</option>)}</select></div>
+      </div>
+
+      <div className="field">
+        <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+          <button type="button" className={`switch ${f.memoryEnabled ? 'on' : ''}`} onClick={() => set('memoryEnabled')(!f.memoryEnabled)} aria-pressed={f.memoryEnabled} />
+          Memory settings (remember preferences)
+        </label>
+      </div>
+
+      <div className="field"><label>Tools</label>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          {AGENT_TOOLS.map((t) => (
+            <button type="button" key={t} className={`chip ${f.tools.includes(t) ? 'on' : ''}`} onClick={() => toggleTool(t)} aria-pressed={f.tools.includes(t)}>{t}</button>
+          ))}
+        </div>
+      </div>
+
+      <div style={{ display: 'flex', gap: 8 }}>
+        <button type="submit" className="btn btn-primary btn-sm"><Icon name="check" size={14} /> {agent ? 'Save' : 'Create agent'}</button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={onCancel}>Cancel</button>
+      </div>
+    </form>
+  );
+}
+
+export default function Agents() {
+  const [agents, setAgents] = useState(listAgents);
+  const [editing, setEditing] = useState(null); // null | 'new' | agent
+  const refresh = () => setAgents(listAgents());
+
+  function onSave(data) {
+    if (editing && editing !== 'new') updateAgent(editing.id, data); else createAgent(data);
+    setEditing(null); refresh();
+  }
+
+  return (
+    <div className="page page-transition">
+      <PageHeader icon="bot" title="AI Agents" subtitle="Create and manage custom magical agents."
+        note="Project 2 · local-first; Project 3 adds server persistence"
+        action={<button className="btn btn-primary btn-sm" onClick={() => setEditing('new')}><Icon name="plus" size={15} /> New Agent</button>} />
+
+      {editing ? <AgentForm agent={editing === 'new' ? null : editing} onSave={onSave} onCancel={() => setEditing(null)} /> : null}
+
+      {agents.length === 0 ? (
+        <GlassCard><p className="muted">Koi agent nahi. “New Agent” se banayein. (Koi fake data nahi.)</p></GlassCard>
+      ) : (
+        <div className="grid">
+          {agents.map((a) => (
+            <GlassCard key={a.id}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+                <span className="avatar">{a.avatar || '✦'}</span>
+                <div style={{ flex: 1 }}><h3>{a.name}</h3>
+                  <span className="badge">{a.model}</span> {a.isDefault ? <span className="badge-accent badge">Default</span> : null}</div>
+              </div>
+              {a.personality ? <p className="card-desc" style={{ marginBottom: 4 }}>{a.personality}</p> : null}
+              {a.instructions ? <p className="muted" style={{ fontSize: '.78rem', marginBottom: 6, maxHeight: 48, overflow: 'hidden' }}>{a.instructions}</p> : null}
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, marginBottom: 8 }}>
+                <span className="badge">voice: {a.voice}</span>
+                <span className="badge">memory: {a.memoryEnabled ? 'on' : 'off'}</span>
+                {(a.tools || []).map((t) => <span key={t} className="badge">{t}</span>)}
+              </div>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                <button className="btn btn-ghost btn-sm" onClick={() => setEditing(a)}>Edit</button>
+                <button className="btn btn-outline btn-sm" onClick={() => { duplicateAgent(a.id); refresh(); }}>Duplicate</button>
+                <button className="btn btn-outline btn-sm" onClick={() => { setDefaultAgent(a.id); refresh(); }}>Set default</button>
+                <button className="btn btn-outline btn-sm" style={{ color: 'var(--danger)' }} onClick={() => { deleteAgent(a.id); refresh(); }}>Delete</button>
+              </div>
+            </GlassCard>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

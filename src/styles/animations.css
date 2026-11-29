@@ -1,0 +1,85 @@
+/* Subtle premium motion. Always honors reduced-motion. */
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes orbPulse { 0%,100% { box-shadow: var(--glow-accent); } 50% { box-shadow: 0 0 24px var(--glow), 0 0 44px var(--glow-soft); } }
+@keyframes blink { 0%,80%,100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+@keyframes floatUp { 0% { transform: translateY(10px); opacity: 0; } 20% { opacity: .6; } 100% { transform: translateY(-40px); opacity: 0; } }
+@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* page transition wrapper */
+.page-transition { animation: fadeInUp var(--t) var(--ease); }
+
+/* skeleton loading */
+.skeleton {
+  background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 37%, var(--surface) 63%);
+  background-size: 400% 100%; animation: shimmer 1.4s ease infinite; border-radius: var(--r-md);
+}
+
+/* spinner */
+.spinner { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border); border-top-color: var(--accent); animation: spin .8s linear infinite; }
+
+
+/* ============================================================
+   LUXURY GLOWING FANTASY — premium magical layer
+   (Animata keyframes + GSAP + these AETHER enhancements.)
+   Subtle always; readability never sacrificed.
+   ============================================================ */
+
+@keyframes magicalGlow {
+  0%, 100% { box-shadow: 0 0 8px var(--glow-soft), inset 0 0 0 1px var(--border); }
+  50%      { box-shadow: 0 0 22px var(--glow), 0 0 44px var(--glow-soft), inset 0 0 0 1px var(--border-strong); }
+}
+@keyframes auroraShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+@keyframes crystalFloat {
+  0%, 100% { transform: translateY(0) rotate(0.0001deg); }
+  50%      { transform: translateY(-6px) rotate(0.4deg); }
+}
+@keyframes shimmerText {
+  0%   { background-position: -120% 0; }
+  100% { background-position: 120% 0; }
+}
+@keyframes pulseRing {
+  0%   { box-shadow: 0 0 0 0 var(--glow); }
+  70%  { box-shadow: 0 0 0 12px rgba(0,0,0,0); }
+  100% { box-shadow: 0 0 0 0 rgba(0,0,0,0); }
+}
+@keyframes glowBreathe {
+  0%, 100% { opacity: 0.55; }
+  50%      { opacity: 1; }
+}
+
+/* reusable magic utilities */
+.magic-glow { animation: magicalGlow 3.2s ease-in-out infinite; }
+.crystal-float { animation: crystalFloat 5s ease-in-out infinite; }
+.glow-breathe { animation: glowBreathe 2.6s ease-in-out infinite; }
+.pulse-ring { animation: pulseRing 2.2s ease-out infinite; }
+.aurora {
+  background-image: linear-gradient(115deg, var(--accent-strong), var(--accent), var(--lavender), var(--accent-strong));
+  background-size: 300% 300%; animation: auroraShift 8s ease infinite;
+}
+.glow-text {
+  background: linear-gradient(115deg, var(--lavender), var(--accent), var(--accent-strong));
+  background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: shimmerText 5s linear infinite;
+}
+.magic-border { position: relative; }
+.magic-border::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(115deg, var(--accent-strong), transparent 40%, var(--accent) 60%, transparent);
+  background-size: 300% 300%; animation: auroraShift 6s ease infinite;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude; opacity: .6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important; scroll-behavior: auto !important;
+  }
+}
