@@ -22,17 +22,17 @@ function TopBar({ title, onToggleSidebar, model, onModelChange, showModel = true
         </Dropdown>
       ) : null}
 
-      <button className="icon-btn" title="Share conversation" aria-label="Share" onClick={onShare}>
+      <button className="icon-btn" title="Sharing is not implemented in this build" aria-label="Share" disabled>
         <Icon name="share" size={18} />
       </button>
 
       <Dropdown trigger={<Icon name="more" size={18} />} triggerClass="icon-btn" label="More options" align="right">
-        <DropdownItem icon="message">Rename</DropdownItem>
-        <DropdownItem icon="pin">Pin conversation</DropdownItem>
-        <DropdownItem icon="bookmark">Save</DropdownItem>
-        <DropdownItem icon="share">Share</DropdownItem>
+        <DropdownItem icon="message" disabled title="Rename is not implemented in this build">Rename</DropdownItem>
+        <DropdownItem icon="pin" disabled title="Pin is not implemented in this build">Pin conversation</DropdownItem>
+        <DropdownItem icon="bookmark" disabled title="Save is not implemented in this build">Save</DropdownItem>
+        <DropdownItem icon="share" disabled title="Sharing is not implemented in this build">Share</DropdownItem>
         <DropdownSep />
-        <DropdownItem icon="trash" danger>Delete</DropdownItem>
+        <DropdownItem icon="trash" danger disabled title="Delete is not implemented in this build">Delete</DropdownItem>
       </Dropdown>
     </header>
   );

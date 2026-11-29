@@ -32,10 +32,10 @@ export default function Dropdown({
   );
 }
 
-export function DropdownItem({ icon, children, active, onClick, danger }) {
+export function DropdownItem({ icon, children, active, onClick, danger, disabled = false, title }) {
   return (
     <button type="button" role="menuitem" className={`dropdown-item ${active ? 'active' : ''}`}
-      style={danger ? { color: 'var(--danger)' } : undefined} onClick={onClick}>
+      style={danger ? { color: 'var(--danger)' } : undefined} onClick={onClick} disabled={disabled} title={title}>
       {icon ? <Icon name={icon} size={16} /> : null}
       {children}
     </button>
