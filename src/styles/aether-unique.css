@@ -105,3 +105,165 @@ body::before {
     -webkit-tap-highlight-color: transparent;
   }
 }
+
+
+/* ============================================================
+   AETHER MYSTIC MOTION — integrated luxury agent interface
+   Applied to the live chat shell; existing controls, routes,
+   data and theme presets remain intact.
+   ============================================================ */
+.chat {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 24%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 42%),
+    radial-gradient(ellipse at 12% 88%, color-mix(in srgb, var(--glow-soft) 70%, transparent), transparent 36%);
+}
+.chat-scroll {
+  position: relative;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 56%);
+}
+.greeting-wrap { width: min(100%, 760px); padding: clamp(18px, 4vw, 42px) 18px; }
+.greeting {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  max-width: 700px;
+  margin-inline: auto;
+}
+.greeting::before {
+  content: "AETHER INTELLIGENCE • MYSTIC MOTION";
+  color: var(--muted);
+  font: 600 .64rem/1.5 var(--font-sans);
+  letter-spacing: .24em;
+  opacity: .86;
+  margin-bottom: 2px;
+}
+.greeting-mark {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: clamp(82px, 11vw, 112px);
+  height: clamp(82px, 11vw, 112px);
+  flex: 0 0 auto;
+  border-radius: 50%;
+  color: var(--lavender);
+  background:
+    radial-gradient(circle at 34% 25%, rgba(255,255,255,.22), transparent 24%),
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent) 48%, #151027), color-mix(in srgb, var(--bg) 88%, var(--accent)) 64%);
+  border: 1px solid color-mix(in srgb, var(--accent) 58%, transparent);
+  box-shadow:
+    0 0 24px var(--glow),
+    0 0 72px var(--glow-soft),
+    inset 0 0 28px color-mix(in srgb, var(--accent) 30%, transparent),
+    inset 0 1px 0 rgba(255,255,255,.22);
+  animation: aetherCoreBreathe 4.8s ease-in-out infinite;
+}
+.greeting-mark::before,
+.greeting-mark::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+  inset: -13px;
+  border: 1px solid color-mix(in srgb, var(--accent) 46%, transparent);
+  box-shadow: 0 0 18px var(--glow-soft);
+}
+.greeting-mark::before {
+  border-left-color: transparent;
+  border-right-color: color-mix(in srgb, var(--lavender) 75%, transparent);
+  animation: aetherCoreOrbit 13s linear infinite;
+}
+.greeting-mark::after {
+  inset: -23px;
+  border-top-color: color-mix(in srgb, var(--accent) 65%, transparent);
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+  opacity: .58;
+  animation: aetherCoreOrbit 19s linear infinite reverse;
+}
+.greeting-mark svg { position: relative; z-index: 2; filter: drop-shadow(0 0 12px var(--glow)); }
+.greeting h1 {
+  max-width: 100%;
+  margin-top: 10px;
+  font-size: clamp(2rem, 5.3vw, 3.7rem);
+  line-height: 1.08;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+  filter: drop-shadow(0 8px 26px var(--glow-soft));
+}
+.greeting p {
+  max-width: 510px;
+  color: var(--muted);
+  font-size: clamp(.9rem, 1.4vw, 1.02rem);
+  line-height: 1.8;
+  text-wrap: pretty;
+}
+.greeting .chip {
+  margin-top: 10px !important;
+  padding: 9px 15px;
+  border-color: var(--border-strong);
+  background: color-mix(in srgb, var(--glass-strong) 84%, var(--accent) 16%);
+  box-shadow: 0 0 24px var(--glow-soft), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.topbar {
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+}
+.brand-mark {
+  border-radius: 11px;
+  box-shadow: 0 0 18px var(--glow), inset 0 1px 0 rgba(255,255,255,.28);
+}
+.nav-item.active {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 18%, transparent), color-mix(in srgb, var(--accent) 6%, transparent));
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.composer-wrap { width: min(100%, 980px); margin-inline: auto; }
+.composer {
+  background: linear-gradient(145deg, color-mix(in srgb, var(--glass-strong) 92%, var(--accent) 8%), var(--glass-strong));
+  box-shadow: 0 16px 54px color-mix(in srgb, var(--bg) 42%, transparent), 0 0 30px var(--glow-soft), inset 0 1px 0 rgba(255,255,255,.12);
+}
+.composer:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 70%, var(--border));
+  box-shadow: 0 0 0 1px var(--border-strong), 0 0 36px var(--glow-soft), 0 20px 56px color-mix(in srgb, var(--bg) 45%, transparent);
+}
+.composer-hint { opacity: .72; letter-spacing: .01em; }
+.msg.ai .msg-avatar {
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 0 14px var(--glow-soft);
+}
+.msg.ai .bubble { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.particles { opacity: .68; }
+.particle { box-shadow: 0 0 8px var(--glow); }
+
+@keyframes aetherCoreBreathe {
+  0%, 100% { transform: translateY(0) scale(1); filter: saturate(1); }
+  50% { transform: translateY(-4px) scale(1.035); filter: saturate(1.22); }
+}
+@keyframes aetherCoreOrbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@media (max-width: 700px) {
+  .greeting-wrap { padding: 20px 12px; }
+  .greeting { gap: 10px; }
+  .greeting::before { letter-spacing: .15em; font-size: .58rem; }
+  .greeting-mark::before { inset: -9px; }
+  .greeting-mark::after { inset: -17px; }
+  .greeting h1 { margin-top: 8px; }
+  .greeting p { line-height: 1.65; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .greeting-mark,
+  .greeting-mark::before,
+  .greeting-mark::after { animation: none !important; }
+}
+.reduce-motion .greeting-mark,
+.reduce-motion .greeting-mark::before,
+.reduce-motion .greeting-mark::after { animation: none !important; }
