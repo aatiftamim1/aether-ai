@@ -14,6 +14,7 @@
 - Provider URL and model are selected on the server with `LLM_API_URL`, `LLM_MODEL`, and optional per-tier model settings. The browser sends only one of the fixed Aether tier labels; it cannot select arbitrary provider model IDs.
 - The clearly labeled local demo provider is available only when explicitly selected; it is not a real AI fallback.
 - Library now has a cloud adapter for authenticated private uploads, owner-scoped metadata listing, short-lived signed download/preview URLs, and deletion. Local-only mode remains available when Supabase is not configured. Cloud Library requires migration `0005_library_storage.sql`, which is prepared but **not applied**.
+- Memory now supports user-managed create/list/delete, account RLS, `memory_enabled` gating, and bounded context injection into the first user message. Temporary chats skip saved Memory. It is not automatically extracted from conversations. Migration `0006_user_memory.sql` is prepared but **not applied**, so cloud Memory CRUD/retrieval is not live until approval and application.
 
 ## Required browser environment
 
@@ -37,7 +38,7 @@ Do not put `LLM_API_KEY` in GitHub source files, `.env.example` with a real valu
 
 The core schema is defined by `supabase/migrations/0001_aether_supabase.sql` and `0002_backend_hardening.sql`. Together they create the profiles, settings, projects, project-file metadata, agents, conversations, messages, saved and chat rate-limit tables; enable RLS; add ownership checks; harden function search paths; optimize RLS expressions; and grant authenticated Data API privileges.
 
-**Migrations 0001 and 0002 have been applied** to the configured Supabase project. Read-only verification confirmed 9 application tables, all with RLS enabled. `0004_attachments.sql` and `0005_library_storage.sql` are prepared in GitHub but **not applied**; their private Storage buckets/tables are therefore not ready until they are reviewed and explicitly approved. Migration `0003_owner_roles.sql` is in the repository and its live status must be confirmed separately before relying on owner-role functionality.
+**Migrations 0001 and 0002 have been applied** to the configured Supabase project. Read-only verification confirmed 9 application tables, all with RLS enabled. `0004_attachments.sql`, `0005_library_storage.sql`, and `0006_user_memory.sql` are prepared in GitHub but **not applied**; their private tables/buckets are not ready until reviewed and explicitly approved. Migration `0003_owner_roles.sql` is in the repository and its live status must be confirmed separately before relying on owner-role functionality.
 
 New public tables are not automatically exposed to the Data API on new Supabase projects. Each new migration must explicitly grant the required privileges to authenticated users; RLS remains mandatory and enabled on every application table.
 
@@ -60,7 +61,8 @@ The workflow does not apply database migrations. No production deployment or mig
 - Edge Function: type-check with Deno and exercise authenticated, unauthenticated, invalid-payload, quota-limit and provider-error paths in a non-production environment.
 - Database: after applying each migration in an approved environment, verify RLS isolation using two separate test users and run Supabase security/performance advisors.
 - Library: CI unit tests cover the client adapter's ownership-scoped paths; a live upload/download/delete flow still requires migration 0005, authenticated account testing, and explicit migration approval.
+- Memory: CI unit tests cover user-scoped persistence and retrieval gating; live two-user RLS and chat-context behavior require migration 0006 and authenticated testing.
 
 ## Known scope
 
-Long-term Memory still needs dedicated schema, persistence/retrieval adapters, user review controls, and integration into AI context. Agent, project, project-file metadata and saved-message adapters are implemented but still require live two-user RLS tests after the migration is applied.
+Memory schema, user-curated controls, persistence adapter, retrieval gating, and chat-context integration are implemented in source; migration 0006 is **not applied**, so the cloud feature is prepared, not live. Automatic memory extraction is not implemented. Agent, project, project-file metadata and saved-message adapters are implemented but still require live two-user RLS tests after the migration is applied.
