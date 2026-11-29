@@ -1,33 +1,28 @@
-// Supabase connect layer (Project 3). SAFE + honest.
-//
-//  - Browser uses ONLY the public ANON key + RLS. service-role key is SERVER-ONLY
-//    (Project 3 Edge Functions / secure server); NEVER ship it to the client.
-//  - Keys via env; NEVER hardcoded; NEVER localStorage; NEVER in AI prompts/logs.
-//  - NOT connected now; NOT tested against a real project. NOT production.
-//  - The OpenAI `sk-proj-…` key is NOT a Supabase key and is NOT used here.
+// Supabase client for AETHER AI.
+// Browser uses only a public publishable/legacy anon key; database access must
+// be protected by Supabase Auth + RLS. NEVER expose service_role/secret keys.
 import { createClient } from '@supabase/supabase-js';
 
 const env = import.meta.env || {};
 const SUPABASE_URL = env.VITE_SUPABASE_URL || '';
-const SUPABASE_ANON_KEY = env.VITE_SUPABASE_ANON_KEY || '';
+const SUPABASE_PUBLIC_KEY = env.VITE_SUPABASE_PUBLISHABLE_KEY || env.VITE_SUPABASE_ANON_KEY || '';
 
-/** True only when BOTH public URL + anon key are provided via env. */
+/** True only when the public project URL and key are provided. */
 export function supabaseConfigured() {
-  return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+  return Boolean(SUPABASE_URL && SUPABASE_PUBLIC_KEY);
 }
 
-/** Supabase client or null when unconfigured. anon only; RLS enforced server-side. */
+/** Supabase client or null when unconfigured. Public key only; RLS is enforced server-side. */
 export const supabase = supabaseConfigured()
-  ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  ? createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY, {
       auth: { persistSession: true, autoRefreshToken: true, storageKey: 'aether.supabase.auth' },
     })
   : null;
 
-/** Honest connection check. Returns {ok, reason}. Never throws. NOT proof of production. */
+/** Lightweight connection check; returns {ok, reason} and never throws. */
 export async function supabasePing() {
-  if (!supabase) return { ok: false, reason: 'not configured (VITE_SUPABASE_URL + VITE_SUPABASE_ANON_KEY missing)' };
+  if (!supabase) return { ok: false, reason: 'not configured (set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY)' };
   try {
-    // lightweight reachable check; honest error if unreachable / unauthorized
     const { error } = await supabase.auth.getSession();
     if (error) return { ok: false, reason: error.message };
     return { ok: true, reason: 'reachable' };
