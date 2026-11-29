@@ -54,7 +54,7 @@ export async function createMemory({ content, category = 'preference' } = {}) {
   const user = await currentUser();
   if (!user) {
     const item = { id: uid('memory'), content: cleanContent, category: cleanCategory, active: true, created_at: new Date().toISOString() };
-    saveJSON(LOCAL_KEY, [item, ...localMemories()]);
+    if (!saveJSON(LOCAL_KEY, [item, ...localMemories()])) throw new Error('Local storage is full; Memory was not saved.');
     return item;
   }
   const { data, error } = await supabase.from('memories')
@@ -64,12 +64,39 @@ export async function createMemory({ content, category = 'preference' } = {}) {
   return data;
 }
 
+/** Update the content/category of a memory owned by the signed-in user. */
+export async function updateMemory(id, { content, category, active } = {}) {
+  if (!id) throw new Error('Memory id is required.');
+  const patch = {};
+  if (content !== undefined) patch.content = normalizeContent(content);
+  if (category !== undefined) patch.category = normalizeCategory(category);
+  if (active !== undefined) patch.active = Boolean(active);
+  if (!Object.keys(patch).length) throw new Error('No Memory changes provided.');
+
+  const user = await currentUser();
+  if (!user) {
+    const items = localMemories();
+    const index = items.findIndex((item) => item.id === id);
+    if (index < 0) throw new Error('Memory not found.');
+    const next = { ...items[index], ...patch, updated_at: new Date().toISOString() };
+    items[index] = next;
+    if (!saveJSON(LOCAL_KEY, items)) throw new Error('Local storage is full; Memory was not updated.');
+    return next;
+  }
+
+  const { data, error } = await supabase.from('memories').update(patch)
+    .eq('id', id).eq('user_id', user.id)
+    .select(MEMORY_FIELDS).maybeSingle();
+  if (error || !data) throw new Error(error?.message || 'Memory not found / not owned.');
+  return data;
+}
+
 /** Delete a memory owned by the signed-in user. */
 export async function deleteMemory(id) {
   if (!id) throw new Error('Memory id is required.');
   const user = await currentUser();
   if (!user) {
-    saveJSON(LOCAL_KEY, localMemories().filter((item) => item.id !== id));
+    if (!saveJSON(LOCAL_KEY, localMemories().filter((item) => item.id !== id))) throw new Error('Local storage is full; Memory was not deleted.');
     return;
   }
   const { error } = await supabase.from('memories').delete().eq('id', id).eq('user_id', user.id);
