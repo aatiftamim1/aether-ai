@@ -50,3 +50,36 @@ describe('chatService exact message id (transient/local)', () => {
     expect(updated.messages[updated.messages.length - 1].id).toBe('msg-local-1');
   });
 });
+
+import { updateConversation, updateMessage, deleteMessage } from './chatService.js';
+
+describe('chatService transient update/delete (no fake)', () => {
+  beforeEach(() => { mocks.getUser.mockReset(); mocks.loadJSON.mockReset(); mocks.uid.mockReset(); mocks.loadJSON.mockReturnValue([]); });
+
+  it('updateConversation transient returns correct conversation (not lastAddedMessage)', async () => {
+    mocks.uid.mockReturnValue('c1');
+    const conv = await createConversation({ title: 't', temporary: true });
+    const updated = await updateConversation(conv.id, { title: 'renamed' });
+    expect(updated.title).toBe('renamed');
+    expect(updated.lastAddedMessage).toBeUndefined();
+  });
+
+  it('updateMessage transient returns correct conversation', async () => {
+    mocks.uid.mockReturnValue('c2');
+    const conv = await createConversation({ title: 't', temporary: true });
+    await addMessage(conv.id, { role: 'user', content: 'hi' });
+    const updated = await updateMessage(conv.id, 'msg-1', { content: 'edited' });
+    expect(updated).toBeTruthy();
+    expect(updated.lastAddedMessage).toBeUndefined();
+  });
+
+  it('deleteMessage transient returns correct conversation', async () => {
+    mocks.uid.mockReturnValue('c3');
+    const conv = await createConversation({ title: 't', temporary: true });
+    const added = await addMessage(conv.id, { role: 'user', content: 'hi' });
+    const msgId = added.lastAddedMessage.id;
+    const updated = await deleteMessage(conv.id, msgId);
+    expect(updated.messages.some((m) => m.id === msgId)).toBe(false);
+    expect(updated.lastAddedMessage).toBeUndefined();
+  });
+});
