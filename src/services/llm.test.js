@@ -61,3 +61,21 @@ describe('llm secure chat transport', () => {
     expect(full).toContain('Local demo');
   });
 });
+
+
+describe('SSE stream termination', () => {
+  it('processes a final data event when the provider omits its trailing newline', async () => {
+    mocks.getSession.mockResolvedValue({ data: { session: { access_token: 'token' } }, error: null });
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(encoder.encode('data: {"choices":[{"delta":{"content":"final token"}}]}'));
+        controller.close();
+      },
+    });
+    mocks.fetch.mockResolvedValue(new Response(stream, { status: 200, headers: { 'content-type': 'text/event-stream' } }));
+
+    const full = await streamChat({ messages: [{ role: 'user', content: 'hello' }] });
+    expect(full).toBe('final token');
+  });
+});
