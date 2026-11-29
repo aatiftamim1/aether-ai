@@ -31,23 +31,23 @@ Do not put `LLM_API_KEY` in GitHub source files, `.env.example` with a real valu
 
 ## Database setup — NOT APPLIED
 
-The reviewed initial schema is `supabase/migrations/0001_aether_supabase.sql`. It creates the profiles, settings, projects, project-file metadata, agents, conversations, messages, saved and chat rate-limit tables; enables RLS; adds ownership checks; and grants authenticated Data API privileges.
+The schema is defined by `supabase/migrations/0001_aether_supabase.sql` and the follow-up `supabase/migrations/0002_backend_hardening.sql`. Together they create the profiles, settings, projects, project-file metadata, agents, conversations, messages, saved and chat rate-limit tables; enable RLS; add ownership checks; harden function search paths; optimize RLS expressions; and grant authenticated Data API privileges.
 
-**This migration has not been applied to the live Supabase project.** The chat function's quota RPC will return a configuration error until the migration is applied. Review the SQL and take a database backup before applying it in the Supabase SQL Editor or via an approved migration workflow.
+**Both migrations have been applied successfully** to the configured Supabase project. Read-only verification confirmed 9 application tables, all with RLS enabled and zero existing rows. Security and health advisors are clear. Performance advisor reports only unused indexes, expected before data is present.
 
 New public tables are not automatically exposed to the Data API on new Supabase projects. This migration explicitly grants the required privileges to the authenticated role; RLS remains mandatory and is enabled on every application table.
 
 ## Deploying the chat function — NOT DEPLOYED
 
-The GitHub Actions workflow `.github/workflows/deploy-chat.yml` is manual-only and deploys only the `chat` Edge Function. It expects GitHub Actions secrets `SUPABASE_ACCESS_TOKEN` and `SUPABASE_PROJECT_ID`.
+The `chat` Edge Function is deployed and ACTIVE with JWT verification enabled. The GitHub Actions workflow `.github/workflows/deploy-chat.yml` remains manual-only and deploys only the `chat` Edge Function. It expects GitHub Actions secrets `SUPABASE_ACCESS_TOKEN` and `SUPABASE_PROJECT_ID`.
 
-Before deployment:
-1. Review and apply the database migration separately.
-2. Set the Edge Function secrets listed above in Supabase.
-3. Confirm the GitHub Actions secrets are present.
-4. Run the manual workflow from the `backend-deploy` branch and inspect its logs.
+Before real AI chat can work:
+1. Set `LLM_API_KEY` in Supabase Dashboard → Edge Functions → Secrets.
+2. Optionally set `LLM_API_URL` and model-tier variables.
+3. Confirm the provider account has access to the configured models.
+4. Sign in to AETHER and test an authenticated chat request.
 
-The workflow does not apply database migrations. No production deployment is performed automatically.
+The workflow does not apply database migrations. The current function deployment was performed explicitly after the database migrations were applied.
 
 ## Verification
 
