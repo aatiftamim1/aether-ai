@@ -96,6 +96,14 @@ export async function duplicateProject(id) {
 export async function deleteProject(id) {
   const user = await currentUser();
   if (user) {
+    const { data: files, error: filesError } = await supabase.from('project_files')
+      .select('storage_path').eq('project_id', id);
+    if (filesError) throw new Error(filesError.message);
+    const paths = (files || []).map((file) => file.storage_path).filter(Boolean);
+    if (paths.length) {
+      const { error: storageError } = await supabase.storage.from(PROJECT_FILE_BUCKET).remove(paths);
+      if (storageError) throw new Error('Project files could not be removed; project was preserved: ' + storageError.message);
+    }
     const { error } = await supabase.from('projects').delete().eq('id', id);
     if (error) throw new Error(error.message);
     return;
@@ -164,12 +172,12 @@ export async function removeProjectFile(id, fileId) {
       .select('id,user_id,project_id,storage_path')
       .eq('id', fileId).eq('project_id', id).maybeSingle();
     if (readError || !file || file.user_id !== user.id) throw new Error('Project file not found / not owned.');
-    const { error } = await supabase.from('project_files').delete().eq('id', fileId).eq('project_id', id).eq('user_id', user.id);
-    if (error) throw new Error(error.message);
     if (file.storage_path) {
       const { error: storageError } = await supabase.storage.from(PROJECT_FILE_BUCKET).remove([file.storage_path]);
-      if (storageError) throw new Error('Project file metadata deleted, but storage cleanup failed: ' + storageError.message);
+      if (storageError) throw new Error('Project file could not be removed; metadata was preserved: ' + storageError.message);
     }
+    const { error } = await supabase.from('project_files').delete().eq('id', fileId).eq('project_id', id).eq('user_id', user.id);
+    if (error) throw new Error(error.message);
     return getProject(id);
   }
   const project = await getProject(id);
