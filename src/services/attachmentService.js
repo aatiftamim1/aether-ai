@@ -112,11 +112,11 @@ function uploadWithProgress(url, file, { onProgress, signal }) {
 export async function linkAttachmentToMessage(attachmentId, messageId) {
   if (!attachmentId || !messageId) throw new Error('attachmentId and messageId are required');
   const user = await requireUser();
-  const { data: msg, error: msgErr } = await supabase.from('messages').select('id,user_id').eq('id', messageId).maybeSingle();
+  const { data: msg, error: msgErr } = await supabase.from('messages').select('id,user_id,conversation_id').eq('id', messageId).maybeSingle();
   const { data: att, error: attErr } = await supabase.from('attachments').select('id,user_id').eq('id', attachmentId).maybeSingle();
   if (msgErr || attErr) throw new Error((msgErr || attErr).message);
   if (!msg || !att || msg.user_id !== user.id || att.user_id !== user.id) throw new Error('message or attachment not found / not owned');
-  const { error } = await supabase.from('attachments').update({ message_id: messageId }).eq('id', attachmentId).eq('user_id', user.id);
+  const { error } = await supabase.from('attachments').update({ message_id: messageId, conversation_id: msg?.conversation_id || null }).eq('id', attachmentId).eq('user_id', user.id);
   if (error) throw new Error(error.message);
 }
 

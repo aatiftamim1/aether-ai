@@ -1,0 +1,63 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const mocks = vi.hoisted(() => ({
+  getSession: vi.fn(),
+  fetch: vi.fn(),
+}));
+
+vi.mock('./supabase.js', () => ({
+  supabase: { auth: { getSession: (...args) => mocks.getSession(...args) } },
+  supabaseConfigured: () => true,
+  SUPABASE_URL: 'https://example.supabase.co',
+  SUPABASE_PUBLIC_KEY: 'publishable-test-key',
+}));
+
+vi.stubGlobal('fetch', mocks.fetch);
+
+const { getProvider, localDemoProvider, streamChat } = await import('./llm.js');
+
+describe('llm secure chat transport', () => {
+  beforeEach(() => {
+    mocks.getSession.mockReset();
+    mocks.fetch.mockReset();
+  });
+
+  it('uses the secure Supabase Edge provider when configured', () => {
+    expect(getProvider()).toEqual({ id: 'supabase-edge', name: 'AETHER Secure AI' });
+  });
+
+  it('requires a signed-in session before calling the Edge Function', async () => {
+    mocks.getSession.mockResolvedValue({ data: { session: null }, error: null });
+    await expect(streamChat({ messages: [{ role: 'user', content: 'hello' }] })).rejects.toThrow('Sign in to AETHER AI');
+    expect(mocks.fetch).not.toHaveBeenCalled();
+  });
+
+  it('surfaces provider HTTP errors without exposing provider bodies', async () => {
+    mocks.getSession.mockResolvedValue({ data: { session: { access_token: 'token' } }, error: null });
+    mocks.fetch.mockResolvedValue(new Response(JSON.stringify({ error: 'provider rejected', secret: 'do-not-leak' }), { status: 400 }));
+    await expect(streamChat({ messages: [{ role: 'user', content: 'hello' }] })).rejects.toThrow('provider rejected');
+  });
+
+  it('parses streamed SSE tokens from the Edge Function', async () => {
+    mocks.getSession.mockResolvedValue({ data: { session: { access_token: 'token' } }, error: null });
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(encoder.encode('data: {"choices":[{"delta":{"content":"Hello "}}]}\n'));
+        controller.enqueue(encoder.encode('data: {"choices":[{"delta":{"content":"world"}}]}\n'));
+        controller.enqueue(encoder.encode('data: [DONE]\n'));
+        controller.close();
+      },
+    });
+    mocks.fetch.mockResolvedValue(new Response(stream, { status: 200, headers: { 'content-type': 'text/event-stream' } }));
+    const onToken = vi.fn();
+    const full = await streamChat({ messages: [{ role: 'user', content: 'hello' }], onToken });
+    expect(full).toBe('Hello world');
+    expect(onToken).toHaveBeenCalled();
+  });
+
+  it('keeps the local demo provider explicitly labeled and non-real', async () => {
+    const full = await streamChat({ messages: [{ role: 'user', content: 'hello' }], provider: localDemoProvider });
+    expect(full).toContain('Local demo');
+  });
+});

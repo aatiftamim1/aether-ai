@@ -39,7 +39,7 @@ describe('linkAttachmentToMessage', () => {
 
   it('rejects when attachment missing', async () => {
     mocks.getUser.mockResolvedValue({ data: { user: { id: 'u1' } } });
-    const msgChain = makeChain({ data: { id: 'm', user_id: 'u1' } });
+    const msgChain = makeChain({ data: { id: 'm', user_id: 'u1', conversation_id: 'c1' } });
     const attChain = makeChain({ data: null });
     mocks.from.mockImplementation((t) => (t === 'messages' ? msgChain : attChain));
     await expect(linkAttachmentToMessage('a', 'm')).rejects.toThrow();
@@ -57,11 +57,11 @@ describe('linkAttachmentToMessage', () => {
 
   it('links owned attachment to owned message', async () => {
     mocks.getUser.mockResolvedValue({ data: { user: { id: 'u1' } } });
-    const msgChain = makeChain({ data: { id: 'm', user_id: 'u1' } });
+    const msgChain = makeChain({ data: { id: 'm', user_id: 'u1', conversation_id: 'c1' } });
     const attChain = makeChain({ data: { id: 'a', user_id: 'u1' } });
     attChain.update.mockReturnValue(attChain);
     attChain.eq.mockReturnValue(attChain);
-    attChain.maybeSingle.mockResolvedValueOnce({ data: { id: 'm', user_id: 'u1' } }).mockResolvedValueOnce({ data: { id: 'a', user_id: 'u1' } });
+    attChain.maybeSingle.mockResolvedValueOnce({ data: { id: 'm', user_id: 'u1', conversation_id: 'c1' } }).mockResolvedValueOnce({ data: { id: 'a', user_id: 'u1' } });
     mocks.from.mockImplementation((t) => (t === 'messages' ? msgChain : attChain));
     // stub update chain (id + owner filter)
     const updateSecond = { eq: vi.fn().mockResolvedValue({ error: null }) };
