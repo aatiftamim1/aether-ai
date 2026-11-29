@@ -1,6 +1,23 @@
+# deps / build
 node_modules/
 dist/
+build/
+out/
+.next/
+.cache/
+.vite/
+.turbo/
+coverage/
+# temp
+*.tmp
+*.log
 .DS_Store
+# secrets — NEVER commit
 .env
 .env.local
 .env.*.local
+.env.production
+*.pem
+*.key
+# scratch
+aether-project3.db
