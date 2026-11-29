@@ -8,7 +8,8 @@ import './styles/layout.css';
 import './styles/components.css';
 
 import './styles/animations.css';
-import './styles/aether-unique.css'; // unique 'Aether Crystal' style layer (loaded last)
+import './styles/aether-unique.css'; // unique 'Aether Crystal' style layer
+import './styles/theme-worlds.css'; // distinct animated visual identity for every theme (loaded last)
 
 // highlight.js theme for syntax-highlighted code blocks
 import 'highlight.js/styles/github-dark-dimmed.css';
