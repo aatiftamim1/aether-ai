@@ -194,7 +194,25 @@ create policy agents_owner on public.agents
 
 drop policy if exists conversations_owner on public.conversations;
 create policy conversations_owner on public.conversations
-  for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  for all to authenticated
+  using (
+    auth.uid() = user_id
+    and (project_id is null or exists (
+      select 1 from public.projects p where p.id = project_id and p.user_id = auth.uid()
+    ))
+    and (agent_id is null or exists (
+      select 1 from public.agents a where a.id = agent_id and a.user_id = auth.uid()
+    ))
+  )
+  with check (
+    auth.uid() = user_id
+    and (project_id is null or exists (
+      select 1 from public.projects p where p.id = project_id and p.user_id = auth.uid()
+    ))
+    and (agent_id is null or exists (
+      select 1 from public.agents a where a.id = agent_id and a.user_id = auth.uid()
+    ))
+  );
 
 drop policy if exists messages_owner on public.messages;
 create policy messages_owner on public.messages
@@ -210,6 +228,91 @@ create policy messages_owner on public.messages
 
 drop policy if exists saved_owner on public.saved;
 create policy saved_owner on public.saved
-  for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  for all to authenticated
+  using (
+    auth.uid() = user_id
+    and (conversation_id is null or exists (
+      select 1 from public.conversations c where c.id = conversation_id and c.user_id = auth.uid()
+    ))
+    and (message_id is null or exists (
+      select 1 from public.messages m where m.id = message_id and m.user_id = auth.uid()
+    ))
+  )
+  with check (
+    auth.uid() = user_id
+    and (conversation_id is null or exists (
+      select 1 from public.conversations c where c.id = conversation_id and c.user_id = auth.uid()
+    ))
+    and (message_id is null or exists (
+      select 1 from public.messages m where m.id = message_id and m.user_id = auth.uid()
+    ))
+  );
+
+-- ---------- per-user chat rate limit ----------
+create table if not exists public.chat_rate_limits (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  window_started_at timestamptz not null default now(),
+  request_count integer not null default 0 check (request_count >= 0)
+);
+alter table public.chat_rate_limits enable row level security;
+drop policy if exists chat_rate_limits_owner on public.chat_rate_limits;
+create policy chat_rate_limits_owner on public.chat_rate_limits
+  for all to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+-- Atomically allow at most 12 chat requests per authenticated user per minute.
+-- SECURITY INVOKER is intentional: the caller's RLS policy remains in force.
+create or replace function public.consume_chat_quota()
+returns boolean
+language plpgsql
+security invoker
+set search_path = ''
+as $
+declare
+  v_user_id uuid;
+  v_count integer;
+begin
+  v_user_id := auth.uid();
+  if v_user_id is null then
+    return false;
+  end if;
+
+  insert into public.chat_rate_limits (user_id, window_started_at, request_count)
+  values (v_user_id, now(), 1)
+  on conflict (user_id) do update
+  set
+    window_started_at = case
+      when public.chat_rate_limits.window_started_at <= now() - interval '1 minute' then now()
+      else public.chat_rate_limits.window_started_at
+    end,
+    request_count = case
+      when public.chat_rate_limits.window_started_at <= now() - interval '1 minute' then 1
+      else public.chat_rate_limits.request_count + 1
+    end
+  returning request_count into v_count;
+
+  return v_count <= 12;
+end;
+$;
+
+revoke all on function public.consume_chat_quota() from public, anon;
+grant execute on function public.consume_chat_quota() to authenticated;
+
+-- Supabase no longer automatically exposes newly-created public tables to the
+-- Data API on new projects. Explicit table privileges are required in addition
+-- to RLS; RLS remains the row-level authorization boundary.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on table
+  public.profiles,
+  public.user_settings,
+  public.projects,
+  public.agents,
+  public.conversations,
+  public.messages,
+  public.saved
+to authenticated;
+grant select, insert, update on table public.chat_rate_limits to authenticated;
+
 
 commit;
