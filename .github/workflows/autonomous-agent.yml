@@ -1,0 +1,46 @@
+name: AETHER AI bounded autonomous coding agent
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "Specific coding task (scope limited to UI/source/docs/tests)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aether-agent-backend-deploy
+  cancel-in-progress: false
+
+jobs:
+  agent:
+    name: Implement, validate, and commit to backend-deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout protected work branch
+        uses: actions/checkout@v4
+        with:
+          ref: backend-deploy
+          fetch-depth: 1
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Run bounded coding agent
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          AGENT_TASK: ${{ inputs.task }}
+          OPENROUTER_MODEL: openai/gpt-4o-mini
+        run: node scripts/autonomous-agent.mjs

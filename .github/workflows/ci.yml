@@ -1,0 +1,54 @@
+name: AETHER AI — backend-deploy CI
+
+on:
+  push:
+    branches:
+      - backend-deploy
+  pull_request:
+    branches:
+      - backend-deploy
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aether-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Install and production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check autonomous agent script syntax
+        run: node --check scripts/autonomous-agent.mjs
+
+      - name: Build frontend
+        run: pnpm build
+
+      - name: Report missing automated test script
+        if: success()
+        shell: bash
+        run: |
+          node --input-type=module -e "import fs from 'node:fs'; const p=JSON.parse(fs.readFileSync('package.json','utf8')); if (!p.scripts?.test) console.log('::notice::No test script is defined yet; CI currently verifies dependency installation and the production build only.');"

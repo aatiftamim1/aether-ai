@@ -88,3 +88,20 @@ body::before {
 .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after {
   animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important;
 }
+
+
+/* Mobile composer: keep the send control clean; avoid the oversized pulse/ring
+   overlapping the adjacent microphone button on touch screens. */
+@media (max-width: 520px) {
+  .composer-bar .orb {
+    animation: none;
+    box-shadow: 0 0 8px var(--glow-soft), inset 0 1px 0 rgba(255,255,255,0.18);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .composer-bar .orb::after {
+    display: none;
+  }
+  .composer-bar .icon-btn {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
