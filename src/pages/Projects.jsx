@@ -24,7 +24,7 @@ export default function Projects() {
   return (
     <div className="page page-transition">
       <PageHeader icon="folder" title="Projects" subtitle="Project instructions, files, conversations, notes, memory."
-        note="Project 2 · local-first; Project 3 adds server persistence"
+        note="Supabase persistence when signed in · local demo fallback"
         action={<button className="btn btn-primary btn-sm" onClick={add}><Icon name="plus" size={15} /> New Project</button>} />
 
       {loadError ? <p className="muted">{loadError}</p> : null}
