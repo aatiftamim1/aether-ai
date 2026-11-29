@@ -2,7 +2,7 @@
 // - No sensitive data cached (auth tokens, chat, API keys, private messages).
 // - Static assets only; API requests bypass.
 // - Cache-first for static assets; network-first for navigations.
-const VERSION = 'aether-sw-v2';
+const VERSION = 'aether-sw-v3';
 const STATIC_CACHE = `${VERSION}-static`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 const STATIC_ASSETS = ['/favicon.svg', '/manifest.webmanifest', '/offline.html', '/icon-192.png', '/icon-512.png'];
@@ -27,6 +27,7 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.pathname === '/sw.js') return; // never cache the service worker itself
   if (url.origin !== self.location.origin) return; // never cache cross-origin (APIs)
   // never cache sensitive paths
   if (/\/api\//.test(url.pathname) || /functions\/v1/.test(url.pathname) || url.pathname.includes('.supabase.co')) return;

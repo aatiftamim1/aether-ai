@@ -17,7 +17,7 @@ import 'highlight.js/styles/github-dark-dimmed.css';
 // Register PWA service worker (safe; no sensitive cache).
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
+    navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).catch(() => {});
   });
 }
 
