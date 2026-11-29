@@ -29,7 +29,8 @@ create index if not exists idx_library_items_user_folder
 
 insert into storage.buckets (id, name, public, file_size_limit)
 values ('library-files', 'library-files', false, 20971520)
-on conflict (id) do nothing;
+on conflict (id) do update
+set name = excluded.name, public = false, file_size_limit = excluded.file_size_limit;
 
 drop policy if exists library_files_obj_read on storage.objects;
 create policy library_files_obj_read on storage.objects
