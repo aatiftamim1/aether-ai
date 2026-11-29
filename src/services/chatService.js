@@ -4,6 +4,22 @@ import { supabase, supabaseConfigured } from './supabase.js';
 const KEY = 'conversations';
 const transientConversations = new Map();
 
+const ATTACHMENT_METADATA_FIELDS = new Set([
+  'id', 'user_id', 'conversation_id', 'message_id', 'storage_path',
+  'name', 'type', 'size', 'created_at',
+]);
+
+// Defense in depth: never persist file bytes, data URLs, or extracted file text
+// inside message attachment metadata (cloud, local, or temporary chat).
+export function sanitizeAttachmentMetadata(attachments) {
+  if (!Array.isArray(attachments)) return [];
+  return attachments.filter((item => item && typeof item === 'object')).map((item) =>
+    Object.fromEntries(Object.entries(item).filter(([key, value]) =>
+      ATTACHMENT_METADATA_FIELDS.has(key) && value !== undefined
+    ))
+  );
+}
+
 function localAll() { return loadJSON(KEY, []); }
 function localSave(all) { saveJSON(KEY, all); }
 
@@ -178,9 +194,10 @@ export async function searchConversations(query) {
 }
 
 export async function addMessage(id, message) {
+  const safeMessage = { ...message, attachments: sanitizeAttachmentMetadata(message.attachments) };
   if (transientConversations.has(id)) {
     const conversation = transientConversations.get(id);
-    const nextMessage = { id: uid('msg'), createdAt: Date.now(), ...message };
+    const nextMessage = { id: uid('msg'), createdAt: Date.now(), ...safeMessage };
     const next = { ...conversation, messages: [...conversation.messages, nextMessage], updatedAt: Date.now() };
     transientConversations.set(id, next);
     return { ...next, lastAddedMessage: nextMessage };
@@ -191,8 +208,8 @@ export async function addMessage(id, message) {
       conversation_id: id,
       user_id: user.id,
       role: message.role === 'ai' ? 'assistant' : message.role,
-      content: message.content || '',
-      attachments: message.attachments || [],
+      content: safeMessage.content || '',
+      attachments: safeMessage.attachments,
     }).select('id,role,content,attachments,created_at').single();
     if (error) throw new Error(error.message);
     const conv = await getConversation(id);
@@ -200,7 +217,7 @@ export async function addMessage(id, message) {
   }
   const conversation = localAll().find((item) => item.id === id);
   if (!conversation) return null;
-  const nextMessage = { id: uid('msg'), createdAt: Date.now(), ...message };
+  const nextMessage = { id: uid('msg'), createdAt: Date.now(), ...safeMessage };
   const next = { ...conversation, messages: [...(conversation.messages || []), nextMessage], updatedAt: Date.now() };
   localSave(localAll().map((item) => item.id === id ? next : item));
   return { ...next, lastAddedMessage: nextMessage };
