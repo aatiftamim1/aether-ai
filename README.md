@@ -33,6 +33,13 @@ Home · Explore · AI Agents · Projects · Software Studio · Image Studio · C
 
 The app includes a web app manifest, install prompt, service worker, safe static caching, and an offline fallback. Installability and offline behavior require browser verification; they are validated here through manifest/build checks, not a real browser.
 
+## AI request behavior
+
+- **Web Search** is opt-in from the composer and is forwarded to the authenticated Edge Function as `webSearch`; the OpenRouter server-side web search tool is enabled only for that request. Search may add provider usage charges.
+- **Image generation** is not connected to the secure chat response/persistence flow yet. The composer now says so explicitly instead of silently toggling a nonfunctional mode.
+- **Attachment context** sends bounded image previews and extracted text; the original upload remains in private Storage. Only the newest three attachment contents are included per AI request. PDF/Word uploads are stored, but content extraction for those formats is not implemented.
+- Live OpenRouter search/image generation and real user upload flows still require the server secret and reviewed Supabase migration/storage setup; CI does not claim those live integrations were tested.
+
 ## Backend status
 
 The `backend-deploy` branch contains the authenticated Supabase chat proxy (`supabase/functions/chat/index.ts`), email authentication UI (`AuthGate`/`AuthPanel`), RLS-scoped persistence, and migrations. See [`docs/BACKEND.md`](docs/BACKEND.md).
