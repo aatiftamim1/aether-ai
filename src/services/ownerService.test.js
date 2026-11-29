@@ -44,4 +44,11 @@ describe('ownerService', () => {
     getSession.mockResolvedValue({ data: { session: { access_token: '' } } });
     expect(await isOwner()).toBe(false); expect(rpc).not.toHaveBeenCalled();
   });
+
+  it('session restoration error -> safe not owner, no RPC', async () => {
+    getSession.mockResolvedValue({ data: { session: null }, error: { message: 'refresh token expired' } });
+    const r = await resolveOwner();
+    expect(r.ok).toBe(false); expect(r.isOwner).toBe(false); expect(r.reason).toContain('session error');
+    expect(rpc).not.toHaveBeenCalled();
+  });
 });

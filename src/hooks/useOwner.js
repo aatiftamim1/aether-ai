@@ -13,7 +13,7 @@ export function useOwner() {
   const refresh = useCallback(async () => {
     const r = await resolveOwner();
     if (!r.ok) {
-      // permission-denied / RPC error vs signed-out
+      // signed-out vs session-error vs permission-denied vs RPC-error; always safe not-owner
       const signedOut = r.reason === 'not authenticated' || r.reason === 'supabase not configured';
       setState({ status: signedOut ? 'signed-out' : 'error', isOwner: false, reason: r.reason });
       return;

@@ -14,9 +14,12 @@ import { supabase, supabaseConfigured } from './supabase.js';
 export async function resolveOwner() {
   if (!supabase || !supabaseConfigured()) return { ok: false, isOwner: false, reason: 'supabase not configured' };
   try {
-    const { data: sessionData } = await supabase.auth.getSession();
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    // session restoration / expired-session errors -> safe not-owner; distinguishable, not swallowed as owner
+    if (sessionError) return { ok: false, isOwner: false, reason: 'session error: ' + sessionError.message };
     const token = sessionData?.session?.access_token;
     if (!token) return { ok: false, isOwner: false, reason: 'not authenticated' };
+    // user identity from authenticated session; server-side has_owner() uses auth.uid(); no email/UUID hardcoded
     const { data, error } = await supabase.rpc('has_owner');
     if (error) return { ok: false, isOwner: false, reason: error.message };
     return { ok: true, isOwner: data === true, reason: data === true ? 'owner' : 'not owner' };
