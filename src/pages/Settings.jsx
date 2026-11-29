@@ -26,13 +26,50 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
   const [motion, setMotion] = useState(saved.motion ?? true);
   const [glow, setGlow] = useState(saved.glow ?? true);
   const [accountEmail, setAccountEmail] = useState('');
-  React.useEffect(() => { if (supabaseConfigured() && supabase) supabase.auth.getUser().then(({ data }) => setAccountEmail(data.user?.email || '')); }, []);
+  const [userId, setUserId] = useState(null);
+  const [remoteReady, setRemoteReady] = useState(false);
+  React.useEffect(() => {
+    let active = true;
+    async function loadAccountSettings() {
+      if (!supabaseConfigured() || !supabase) { setRemoteReady(true); return; }
+      const { data: authData, error: authError } = await supabase.auth.getUser();
+      if (authError || !authData.user) { if (active) setRemoteReady(true); return; }
+      if (active) { setUserId(authData.user.id); setAccountEmail(authData.user.email || ''); }
+      const { data: row, error } = await supabase.from('user_settings').select('preferences,memory_enabled,theme').eq('user_id', authData.user.id).maybeSingle();
+      if (error) console.error('Unable to load account settings:', error.message);
+      if (active && row) {
+        const preferences = row.preferences || {};
+        if (typeof row.memory_enabled === 'boolean') setMemory(row.memory_enabled);
+        if (typeof preferences.notif === 'boolean') setNotif(preferences.notif);
+        if (typeof preferences.motion === 'boolean') setMotion(preferences.motion);
+        if (typeof preferences.glow === 'boolean') setGlow(preferences.glow);
+        if (row.theme) onThemeChange?.(row.theme);
+      }
+      if (active) setRemoteReady(true);
+    }
+    loadAccountSettings().catch((error) => { console.error('Settings sync failed:', error); if (active) setRemoteReady(true); });
+    return () => { active = false; };
+  }, []);
   // persist (Project 2 §11; Project 3 syncs server-side)
   React.useEffect(() => {
     try { localStorage.setItem(SKEY, JSON.stringify({ memory, notif, motion, glow })); } catch {}
     document.documentElement.style.setProperty('--glow-strength', glow ? '1' : '0');
     document.documentElement.classList.toggle('reduce-motion', !motion);
   }, [memory, notif, motion, glow]);
+
+  React.useEffect(() => {
+    if (!remoteReady || !userId || !supabase) return undefined;
+    const timer = setTimeout(async () => {
+      const { error } = await supabase.from('user_settings').upsert({
+        user_id: userId,
+        preferences: { notif, motion, glow },
+        memory_enabled: memory,
+        theme: theme || null,
+      }, { onConflict: 'user_id' });
+      if (error) console.error('Unable to save account settings:', error.message);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [remoteReady, userId, memory, notif, motion, glow, theme]);
 
   return (
     <div className="page page-transition">
