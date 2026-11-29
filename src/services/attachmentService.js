@@ -248,6 +248,11 @@ export async function readAttachmentContent(meta) {
       const url = await createSignedDownloadUrl(meta.storage_path);
       const type = meta.type || '';
       const name = meta.name || '';
+      const supported = type.startsWith('image/') || isTextLike(type, name);
+      if (!supported) {
+        if (key) CONTENT_CACHE.set(key, null);
+        return null;
+      }
       if (type.startsWith('image/')) {
         const res = await fetch(url);
         if (!res.ok) throw new Error('attachment download failed HTTP ' + res.status);

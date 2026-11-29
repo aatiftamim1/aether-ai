@@ -94,6 +94,12 @@ export default function Home({ model, onModelChange }) {
       const allAttachments = history.flatMap((message) => (message.attachments || []).map((attachment) => attachment));
       const selectedAttachments = new Set(allAttachments.slice(-3).map((a) => a.id || a.storage_path || a.name));
       const omittedAttachments = Math.max(0, allAttachments.length - selectedAttachments.size);
+      const attachmentContentByKey = new Map();
+      await Promise.all([...selectedAttachments].map(async (attachmentKey) => {
+        const attachment = allAttachments.find((a) => (a.id || a.storage_path || a.name) === attachmentKey);
+        if (!attachment) return;
+        attachmentContentByKey.set(attachmentKey, await readAttachmentContent(attachment).catch(() => null));
+      }));
       const chatMessages = [];
       let memoryInjected = false;
       for (let messageIndex = 0; messageIndex < history.length; messageIndex += 1) {
@@ -108,7 +114,7 @@ export default function Home({ model, onModelChange }) {
         for (const a of (m.attachments || [])) {
           const attachmentKey = a.id || a.storage_path || a.name;
           if (!selectedAttachments.has(attachmentKey)) continue;
-          const fileContent = await readAttachmentContent(a).catch(() => null);
+          const fileContent = attachmentContentByKey.get(attachmentKey) ?? null;
           if (fileContent?.dataUrl && String(a?.type || '').startsWith('image/')) {
             parts.push({ type: 'image_url', image_url: { url: fileContent.dataUrl } });
           } else if (typeof fileContent?.text === 'string' && fileContent.text) {
