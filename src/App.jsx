@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Sidebar from './components/Sidebar.jsx';
 import TopBar from './components/TopBar.jsx';
 import Notifications from './components/Notifications.jsx';
@@ -53,7 +53,7 @@ function AppContent() {
   const [model, setModel] = useState(MODELS[0]);
   const [chatKey, setChatKey] = useState(0);
 
-  const allThemes = [...THEMES, ...customThemes];
+  const allThemes = useMemo(() => [...THEMES, ...customThemes], [customThemes]);
 
   // on first mount, honor "random each time"
   useEffect(() => {

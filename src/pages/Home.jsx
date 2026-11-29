@@ -50,18 +50,25 @@ export default function Home({ model, onModelChange }) {
 
   // Open a conversation selected from Search/History without duplicating chat state.
   useEffect(() => {
+    let active = true;
     async function openFromHash() {
       const match = (location.hash || '').match(/#\/home\?(?:.*&)?chat=([^&]+)/);
-      if (!match) { setConv(null); setMessages([]); setTemporary(false); return; }
+      if (!match) {
+        if (active) { setConv(null); setMessages([]); setTemporary(false); }
+        return;
+      }
       try {
         const c = await getConversation(decodeURIComponent(match[1]));
-        if (c) { setConv(c); setMessages(c.messages || []); setTemporary(!!c.temporary); }
+        if (active && c) { setConv(c); setMessages(c.messages || []); setTemporary(!!c.temporary); }
       } catch {}
     }
     void openFromHash();
     const onHashChange = () => { void openFromHash(); };
     window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    return () => {
+      active = false;
+      window.removeEventListener('hashchange', onHashChange);
+    };
   }, []);
 
   const ensureConv = useCallback(async () => {

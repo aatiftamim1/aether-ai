@@ -31,7 +31,7 @@ function clearLocalAetherData() {
 function loadS() { try { return JSON.parse(localStorage.getItem(SKEY) || '{}'); } catch { return {}; } }
 
 export default function Settings({ theme, onThemeChange, model, onModelChange }) {
-  const saved = loadS();
+  const [saved] = useState(loadS);
   const [memory, setMemory] = useState(saved.memory ?? true);
   const [notif, setNotif] = useState(saved.notif ?? true);
   const [motion, setMotion] = useState(saved.motion ?? true);

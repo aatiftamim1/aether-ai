@@ -5,10 +5,23 @@ import { onNotify } from '../services/notify.js';
 // In-app toast notifications (Project 2 §12). No backend.
 export default function Notifications() {
   const [list, setList] = useState([]);
-  useEffect(() => onNotify((n) => {
-    setList((l) => [...l, n]);
-    setTimeout(() => setList((l) => l.filter((x) => x.id !== n.id)), n.ttl || 3200);
-  }), []);
+  useEffect(() => {
+    let active = true;
+    const timers = new Set();
+    const unsubscribe = onNotify((n) => {
+      if (!active) return;
+      setList((l) => [...l, n]);
+      const timer = setTimeout(() => {
+        if (active) setList((l) => l.filter((x) => x.id !== n.id));
+      }, n.ttl || 3200);
+      timers.add(timer);
+    });
+    return () => {
+      active = false;
+      unsubscribe();
+      timers.forEach((timer) => clearTimeout(timer));
+    };
+  }, []);
 
   if (!list.length) return null;
   const color = { success: 'var(--accent)', error: 'var(--danger)', info: 'var(--text)' };
