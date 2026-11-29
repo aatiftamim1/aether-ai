@@ -30,7 +30,7 @@ sandbox + builds + deploy, real Business/revenue/payments, real Cyber Lab
 scanning, server persistence, auth, RLS, storage. Project 2 says "integrate
 with backend created in Project 3 when its connection is configured."
 
-## Project 3 backend status\n\nThe `backend-deploy` branch now includes Supabase email auth, an authenticated streaming AI proxy, RLS-scoped chat persistence, a quota function, and an initial schema migration. The migration has not been applied and the Edge Function has not been deployed. See [`BACKEND.md`](BACKEND.md).\n\n## Next in Project 2
+## Project 3 backend status\n\nThe `backend-deploy` branch now includes Supabase email auth, an authenticated streaming AI proxy, RLS-scoped chat persistence, a quota function, and an initial schema migration. The initial and hardening migrations are applied, and the `chat` Edge Function is deployed. Add the server-side `LLM_API_KEY` before testing real AI responses. See [`BACKEND.md`](BACKEND.md).\n\n## Next in Project 2
 Wire `chatService` + `llm.streamChat` into `Home`, add markdown rendering,
 message actions (copy/edit/regenerate/save/stop/regenerate), rename/pin/archive
 + search + folders + history, temporary chat; functional Explore; Projects;
