@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import SupabaseStatus from '../components/SupabaseStatus.jsx';
+import OwnerBadge from '../components/OwnerBadge.jsx';
 import Icon from '../components/Icon.jsx';
 import { PageHeader, GlassCard } from '../components/GlassCard.jsx';
 import { MODELS } from '../data/navigation.js';
@@ -114,6 +115,7 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
       <GlassCard style={{ marginTop: 14 }}>
         <h3 style={{ marginBottom: 4 }}>Backend & Database</h3>
         <SupabaseStatus />
+        <div style={{ marginTop: 8 }}><OwnerBadge /></div>
       </GlassCard>
     </div>
   );

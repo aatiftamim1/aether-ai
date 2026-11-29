@@ -21,7 +21,9 @@ export const localDemoProvider = {
 };
 
 export function getProvider() {
-  return supabaseConfigured() ? { id: 'supabase-edge', name: 'AETHER Secure AI' } : localDemoProvider;
+  // secure edge when configured; NOT silently local demo for "real answers".
+  if (supabaseConfigured()) return { id: 'supabase-edge', name: 'AETHER Secure AI' };
+  throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL + VITE_SUPABASE_PUBLISHABLE_KEY. Real AI is unavailable.');
 }
 
 async function streamFromEdge({ messages, model, signal, onToken }) {
@@ -82,7 +84,9 @@ async function streamFromEdge({ messages, model, signal, onToken }) {
 }
 
 export async function streamChat({ messages, model, provider = getProvider(), onToken, signal }) {
-  if (provider?.id === 'local-demo' || !supabaseConfigured()) {
+  // NOT silently falling back to local demo / fake echo for "real answers".
+  // If explicitly chosen local demo, it's clearly labeled; it is NOT real AI.
+  if (provider?.id === 'local-demo') {
     let full = '';
     for await (const chunk of localDemoProvider.streamChat({ messages, model, signal })) {
       if (signal?.aborted) break;
@@ -91,5 +95,7 @@ export async function streamChat({ messages, model, provider = getProvider(), on
     }
     return full;
   }
+  // Real answers require secure backend + signed-in user; no silent demo.
+  if (!supabaseConfigured()) throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL + VITE_SUPABASE_PUBLISHABLE_KEY. Real AI is unavailable.');
   return streamFromEdge({ messages, model, signal, onToken });
 }

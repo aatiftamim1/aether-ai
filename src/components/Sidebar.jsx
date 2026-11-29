@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Icon from './Icon.jsx';
-import { NAVIGATION, PINNED_CHATS, RECENT_CHATS, CHAT_FOLDERS } from '../data/navigation.js';
+import { NAVIGATION } from '../data/navigation.js';
+import { listConversations } from '../services/chatService.js';
 
 function NavItem({ item, activeRoute, onNavigate }) {
   const active = item.route === activeRoute && !item.action;
@@ -37,10 +38,22 @@ function NavGroup({ group, activeRoute, onNavigate }) {
 
 export default function Sidebar({ activeRoute, onNavigate, collapsed, onToggleCollapse, onNewChat }) {
   const [query, setQuery] = useState('');
+  const [convs, setConvs] = useState([]);
   const q = query.trim().toLowerCase();
 
-  const pinned = PINNED_CHATS.filter((c) => c.toLowerCase().includes(q));
-  const recent = RECENT_CHATS.filter((c) => c.toLowerCase().includes(q));
+  // real authenticated user data (no hardcoded fake chats)
+  useEffect(() => {
+    let active = true;
+    listConversations().then((c) => { if (active) setConvs(c); }).catch(() => { if (active) setConvs([]); });
+    return () => { active = false; };
+  }, []);
+
+  const live = convs.filter((c) => !c.temporary && !c.archived);
+  const pinned = live.filter((c) => c.pinned && (c.title || '').toLowerCase().includes(q)).map((c) => c.title);
+  const recent = [...live].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+    .filter((c) => !c.pinned && (c.title || '').toLowerCase().includes(q)).slice(0, 8).map((c) => c.title);
+  // real folders derived from conversations; no hardcoded list
+  const folders = Array.from(new Set(live.map((c) => c.folder).filter(Boolean))).sort();
 
   // top-level items (New Chat handled by dedicated button; Search Chats rendered)
   const topItems = NAVIGATION.filter((n) => !n.type && n.id !== 'new-chat');
@@ -86,7 +99,7 @@ export default function Sidebar({ activeRoute, onNavigate, collapsed, onToggleCo
         <section className="side-block">
           <div className="section-label">Folders</div>
           <div className="chat-list">
-            {CHAT_FOLDERS.map((f) => (
+            {folders.map((f) => (
               <button key={f} type="button" className="folder-row" title={f}>
                 <Icon name="folder" size={15} /> <span className="chat-title">{f}</span>
               </button>

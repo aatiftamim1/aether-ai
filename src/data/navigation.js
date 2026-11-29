@@ -49,7 +49,3 @@ export const PAGE_TITLES = {
 export const ROUTES = Object.keys(PAGE_TITLES);
 
 export const MODELS = ['Aether Pro', 'Aether Core', 'Aether Light', 'Aether Vision'];
-
-export const PINNED_CHATS = ['Product launch ideas', 'Fantasy worldbuilding', 'Q3 business plan'];
-export const RECENT_CHATS = ['Design tokens review', 'Midnight palette', 'Mobile layout', 'Glow effects', 'Theme gallery'];
-export const CHAT_FOLDERS = ['Work', 'Personal', 'Research', 'Inspiration'];
