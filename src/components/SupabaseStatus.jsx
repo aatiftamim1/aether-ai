@@ -15,10 +15,10 @@ export default function SupabaseStatus() {
       <div>
         <div style={{ fontWeight: 500, fontSize: '.9rem' }}>Supabase (Project 3)</div>
         <div className="muted" style={{ fontSize: '.78rem' }}>
-          {supabaseConfigured() ? 'configured (anon)' : 'not configured'}
+          {supabaseConfigured() ? 'configured (publishable key)' : 'not configured'}
           {state.checked ? ` · ${state.ok ? 'reachable' : 'not reachable'}: ${state.reason}` : ''}
         </div>
-        <div className="muted" style={{ fontSize: '.72rem' }}>anon only · RLS server-side · service-role never client · not production-verified</div>
+        <div className="muted" style={{ fontSize: '.72rem' }}>publishable key only · RLS enforced · service-role never client · not production-verified</div>
       </div>
       <button className="btn btn-outline btn-sm" onClick={check}>Check connection</button>
     </div>
