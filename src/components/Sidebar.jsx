@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import Icon from './Icon.jsx';
 import { NAVIGATION } from '../data/navigation.js';
 import { listConversations } from '../services/chatService.js';
@@ -36,7 +36,7 @@ function NavGroup({ group, activeRoute, onNavigate }) {
   );
 }
 
-export default function Sidebar({ activeRoute, onNavigate, collapsed, onToggleCollapse, onNewChat }) {
+function Sidebar({ activeRoute, onNavigate, collapsed, onToggleCollapse, onNewChat }) {
   const [query, setQuery] = useState('');
   const [convs, setConvs] = useState([]);
   const q = query.trim().toLowerCase();
@@ -151,3 +151,5 @@ export default function Sidebar({ activeRoute, onNavigate, collapsed, onToggleCo
     </aside>
   );
 }
+
+export default memo(Sidebar);

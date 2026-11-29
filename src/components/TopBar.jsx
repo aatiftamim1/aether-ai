@@ -1,8 +1,9 @@
 import Icon from './Icon.jsx';
 import Dropdown, { DropdownItem, DropdownSep } from './Dropdown.jsx';
 import { MODELS } from '../data/navigation.js';
+import { memo } from 'react';
 
-export default function TopBar({ title, onToggleSidebar, model, onModelChange, showModel = true, onShare }) {
+function TopBar({ title, onToggleSidebar, model, onModelChange, showModel = true, onShare }) {
   return (
     <header className="topbar">
       <button className="icon-btn" onClick={onToggleSidebar} aria-label="Toggle sidebar" title="Toggle sidebar">
@@ -36,3 +37,5 @@ export default function TopBar({ title, onToggleSidebar, model, onModelChange, s
     </header>
   );
 }
+
+export default memo(TopBar);

@@ -4,20 +4,20 @@ import TopBar from './components/TopBar.jsx';
 import Notifications from './components/Notifications.jsx';
 import InstallApp from './components/InstallApp.jsx';
 import Home from './pages/Home.jsx';
-import SearchChats from './pages/SearchChats.jsx';
-import Explore from './pages/Explore.jsx';
-import Agents from './pages/Agents.jsx';
-import Projects from './pages/Projects.jsx';
-import SoftwareStudio from './pages/SoftwareStudio.jsx';
-import Business from './pages/Business.jsx';
-import CyberLab from './pages/CyberLab.jsx';
-import ImageStudio from './pages/ImageStudio.jsx';
-import Library from './pages/Library.jsx';
-import History from './pages/History.jsx';
-import Saved from './pages/Saved.jsx';
-import Themes from './pages/Themes.jsx';
-import Settings from './pages/Settings.jsx';
-import OwnerAdmin from './pages/OwnerAdmin.jsx';
+const SearchChats = lazy(() => import('./pages/SearchChats.jsx'));
+const Explore = lazy(() => import('./pages/Explore.jsx'));
+const Agents = lazy(() => import('./pages/Agents.jsx'));
+const Projects = lazy(() => import('./pages/Projects.jsx'));
+const SoftwareStudio = lazy(() => import('./pages/SoftwareStudio.jsx'));
+const Business = lazy(() => import('./pages/Business.jsx'));
+const CyberLab = lazy(() => import('./pages/CyberLab.jsx'));
+const ImageStudio = lazy(() => import('./pages/ImageStudio.jsx'));
+const Library = lazy(() => import('./pages/Library.jsx'));
+const History = lazy(() => import('./pages/History.jsx'));
+const Saved = lazy(() => import('./pages/Saved.jsx'));
+const Themes = lazy(() => import('./pages/Themes.jsx'));
+const Settings = lazy(() => import('./pages/Settings.jsx'));
+const OwnerAdmin = lazy(() => import('./pages/OwnerAdmin.jsx'));
 import { PAGE_TITLES, MODELS } from './data/navigation.js';
 import { DEFAULT_THEME, THEMES } from './data/themes.js';
 import { pickRandom, customThemeCss } from './lib/themeUtils.js';
@@ -105,6 +105,7 @@ function AppContent() {
 
   const newChat = useCallback(() => { setChatKey((k) => k + 1); setMobileOpen(false); location.hash = '#/home'; }, []);
   const toggleSidebar = useCallback(() => { if (isMobile()) setMobileOpen((o) => !o); else setCollapsed((c) => !c); }, []);
+  const toggleSidebarCollapse = useCallback(() => setCollapsed((c) => !c), []);
 
   const title = PAGE_TITLES[route] || 'Home';
 
@@ -144,12 +145,14 @@ function AppContent() {
 
   return (
     <div className={`app ${collapsed ? 'sidebar-collapsed' : ''} ${mobileOpen ? 'mobile-open' : ''}`}>
-      <Sidebar activeRoute={route} onNavigate={go} collapsed={collapsed} onToggleCollapse={() => setCollapsed((c) => !c)} onNewChat={newChat} />
+      <Sidebar activeRoute={route} onNavigate={go} collapsed={collapsed} onToggleCollapse={toggleSidebarCollapse} onNewChat={newChat} />
       {mobileOpen ? <button className="scrim" aria-label="Close menu" onClick={() => setMobileOpen(false)} /> : null}
 
       <main className="main">
         <TopBar title={title} onToggleSidebar={toggleSidebar} model={model} onModelChange={setModel} showModel={route === 'home'} />
-        {route === 'home' ? renderPage() : <div className="content">{renderPage()}</div>}
+        <Suspense fallback={<div className="content" style={{ display: 'grid', placeItems: 'center', minHeight: '40vh' }}>Loading…</div>}>
+          {route === 'home' ? renderPage() : <div className="content">{renderPage()}</div>}
+        </Suspense>
       </main>
       <Notifications />
       <InstallApp />
