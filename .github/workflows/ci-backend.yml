@@ -46,4 +46,6 @@ jobs:
         with:
           deno-version: v2.x
       - name: Check Edge Function without a local node_modules directory
-        run: deno check --no-lock --node-modules-dir=none supabase/functions/chat/index.ts
+        run: |
+          deno check --no-lock --node-modules-dir=none supabase/functions/chat/index.ts
+          deno check --no-lock --node-modules-dir=none supabase/functions/image/index.ts
