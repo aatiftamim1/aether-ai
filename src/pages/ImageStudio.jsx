@@ -7,11 +7,11 @@ export default function ImageStudio() {
     <div className="page page-transition">
       <PageHeader icon="image" title="Image Studio" subtitle="Generate, edit, and manage images."
         note="No real image generation in Project 1"
-        action={<button className="btn btn-primary btn-sm"><Icon name="sparkles" size={15} /> Generate</button>} />
+        action={<button className="btn btn-primary btn-sm" disabled title="Image generation is not configured in this build"><Icon name="sparkles" size={15} /> Generate</button>} />
       <GlassCard style={{ marginBottom: 16 }}>
         <div className="field"><label>Prompt</label>
           <textarea className="textarea" placeholder="A luminous crystal castle under a violet nebula…" /></div>
-        <button className="btn btn-primary btn-sm"><Icon name="sparkles" size={15} /> Generate (demo)</button>
+        <button className="btn btn-primary btn-sm" disabled title="Image generation is not configured in this build"><Icon name="sparkles" size={15} /> Generate (demo)</button>
       </GlassCard>
       <div className="grid">
         {['Generation history', 'Variations', 'Gallery', 'Save to Library'].map((t) => (

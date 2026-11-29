@@ -13,6 +13,7 @@ export default function ChatInput({ onSend, model, onModelChange, disabled, conv
   const [attachMsg, setAttachMsg] = useState('');
   const [uploadPct, setUploadPct] = useState(null);
   const abortRef = useRef(null);
+  const voiceRef = useRef(null);
   const fileRef = useRef(null);
   const taRef = useRef(null);
 
@@ -43,6 +44,24 @@ export default function ChatInput({ onSend, model, onModelChange, disabled, conv
     onSend?.(value || '(attachment)', { webSearch, imageGen, attachments });
     setText(''); setAttachments([]); setAttachMsg('');
     if (taRef.current) taRef.current.style.height = 'auto';
+  }
+
+  function startVoice() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) { setAttachMsg('Voice input is not supported in this browser.'); return; }
+    if (voiceRef.current) return;
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+    recognition.onresult = (event) => {
+      const transcript = Array.from(event.results || []).map((result) => result[0]?.transcript || '').join(' ').trim();
+      if (transcript) setText((value) => (value ? `${value} ${transcript}` : transcript));
+    };
+    recognition.onerror = () => setAttachMsg('Voice input failed.');
+    recognition.onend = () => { voiceRef.current = null; };
+    voiceRef.current = recognition;
+    try { recognition.start(); setAttachMsg('Listening…'); }
+    catch { voiceRef.current = null; setAttachMsg('Voice input failed.'); }
   }
 
   function onKeyDown(e) {
@@ -97,7 +116,7 @@ export default function ChatInput({ onSend, model, onModelChange, disabled, conv
 
           {/* Voice input + Send: separate, never overlap; send on far right */}
           <span className="composer-actions">
-            <button className="icon-btn tooltip composer-mic" data-tip="Voice input" aria-label="Voice input" type="button">
+            <button className="icon-btn tooltip composer-mic" data-tip="Voice input" aria-label="Voice input" type="button" onClick={startVoice}>
               <Icon name="mic" size={18} />
             </button>
             <button className="orb tooltip composer-send" data-tip="Send" aria-label="Send" type="button" onClick={submit} disabled={disabled || (!text.trim() && attachments.length === 0)}>

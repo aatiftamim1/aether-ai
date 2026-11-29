@@ -8,7 +8,7 @@ export default function SoftwareStudio() {
     <div className="page page-transition">
       <PageHeader icon="code" title="Software Studio" subtitle="AI software builder — file explorer, editor, preview."
         note="Visual structure only · real builds in Project 2/3"
-        action={<button className="btn btn-primary btn-sm"><Icon name="sparkles" size={15} /> New Project</button>} />
+        action={<button className="btn btn-primary btn-sm" disabled title="Software project creation is not implemented in this build"><Icon name="sparkles" size={15} /> New Project</button>} />
 
       <div className="split">
         <GlassCard>
@@ -21,9 +21,9 @@ export default function SoftwareStudio() {
             </div>
           </div>
           <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
-            <button className="btn btn-ghost btn-sm"><Icon name="download" size={14} /> Export</button>
-            <button className="btn btn-outline btn-sm">Version history</button>
-            <button className="btn btn-primary btn-sm">Live preview</button>
+            <button className="btn btn-ghost btn-sm" disabled title="Export is not implemented in this build"><Icon name="download" size={14} /> Export</button>
+            <button className="btn btn-outline btn-sm" disabled title="Version history is not implemented in this build">Version history</button>
+            <button className="btn btn-primary btn-sm" disabled title="Live preview is not implemented in this build">Live preview</button>
           </div>
         </GlassCard>
 

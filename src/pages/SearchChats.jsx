@@ -23,7 +23,7 @@ export default function SearchChats() {
       <GlassCard>
         <div className="chat-list">
           {results.map((c) => (
-            <button key={c.id} className="chat-row" style={{ padding: 10 }}>
+            <button key={c.id} className="chat-row" style={{ padding: 10 }} onClick={() => { location.hash = `#/home?chat=${encodeURIComponent(c.id)}`; }} title="Open conversation">
               <Icon name="message" size={16} className="row-icon" />
               <span className="chat-title">{c.title}</span>
               {c.pinned ? <span className="badge">pinned</span> : null}

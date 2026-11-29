@@ -14,7 +14,7 @@ export default function CyberLab() {
       </GlassCard>
       <div className="grid">
         {CYBER_TOOLS.map((t) => (
-          <GlassCard key={t} clickable><h3>{t}</h3><p className="card-desc">Frontend placeholder · no scanning in Project 1.</p></GlassCard>
+          <GlassCard key={t}><h3>{t}</h3><p className="card-desc">Frontend placeholder · no scanning in Project 1.</p></GlassCard>
         ))}
       </div>
     </div>

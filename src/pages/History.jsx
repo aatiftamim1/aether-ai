@@ -15,7 +15,7 @@ export default function History() {
         <GlassCard key={g.label} style={{ marginBottom: 14 }}>
           <h3 style={{ marginBottom: 8 }}>{g.label} <span className="badge">{g.items.length}</span></h3>
           <div className="chat-list">
-            {g.items.map((c, i) => (<button key={i} className="chat-row"><Icon name="message" size={15} className="row-icon" /><span className="chat-title">{c}</span></button>))}
+            {g.items.map((c, i) => (<button key={i} className="chat-row" onClick={() => { const match = convs.find((item) => item.title === c); if (match) location.hash = `#/home?chat=${encodeURIComponent(match.id)}`; }} title="Open conversation"><Icon name="message" size={15} className="row-icon" /><span className="chat-title">{c}</span></button>))}
           </div>
         </GlassCard>
       )) : (

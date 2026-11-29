@@ -34,6 +34,22 @@ export default function Home({ model, onModelChange }) {
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [messages, streaming]);
 
+  // Open a conversation selected from Search/History without duplicating chat state.
+  useEffect(() => {
+    async function openFromHash() {
+      const match = (location.hash || '').match(/#\/home\?(?:.*&)?chat=([^&]+)/);
+      if (!match) { setConv(null); setMessages([]); setTemporary(false); return; }
+      try {
+        const c = await getConversation(decodeURIComponent(match[1]));
+        if (c) { setConv(c); setMessages(c.messages || []); setTemporary(!!c.temporary); }
+      } catch {}
+    }
+    void openFromHash();
+    const onHashChange = () => { void openFromHash(); };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
   async function ensureConv() {
     if (conv) return conv;
     const c = await createConversation({ title: 'New Chat', temporary });

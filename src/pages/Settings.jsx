@@ -18,6 +18,14 @@ function Row({ label, desc, children }) {
 function Switch({ on, onClick }) { return <button className={`switch ${on ? 'on' : ''}`} onClick={onClick} aria-pressed={on} />; }
 
 const SKEY = 'aether.settings';
+function clearLocalAetherData() {
+  if (!window.confirm('Clear AETHER local settings and cached UI data? Cloud conversations are not deleted.')) return;
+  for (let i = localStorage.length - 1; i >= 0; i -= 1) {
+    const key = localStorage.key(i);
+    if (key && key.startsWith('aether.')) localStorage.removeItem(key);
+  }
+  window.location.reload();
+}
 function loadS() { try { return JSON.parse(localStorage.getItem(SKEY) || '{}'); } catch { return {}; } }
 
 export default function Settings({ theme, onThemeChange, model, onModelChange }) {
@@ -104,12 +112,12 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
       <GlassCard style={{ marginBottom: 14 }}>
         <h3 style={{ marginBottom: 4 }}>Privacy & Data</h3>
         <Row label="Your data" desc="Chat history is stored in your signed-in Supabase account when configured."><span className="badge">chat backend</span></Row>
-        <Row label="Clear local data"><button className="btn btn-outline btn-sm">Clear</button></Row>
+        <Row label="Clear local data" desc="Removes local settings, themes, and cached UI state. Cloud data is not deleted."><button className="btn btn-outline btn-sm" onClick={clearLocalAetherData}>Clear</button></Row>
       </GlassCard>
 
       <GlassCard>
         <h3 style={{ marginBottom: 4 }}>Subscription</h3>
-        <Row label="Current plan" desc="Free"><button className="btn btn-primary btn-sm"><Icon name="crown" size={14} /> Upgrade</button></Row>
+        <Row label="Current plan" desc="Free"><button className="btn btn-primary btn-sm" disabled title="Billing is not configured in this build"><Icon name="crown" size={14} /> Upgrade</button></Row>
       </GlassCard>
 
       <GlassCard style={{ marginTop: 14 }}>
