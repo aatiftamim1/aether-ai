@@ -46,7 +46,7 @@ Deno.serve(async (req: Request) => {
   const length = Number(req.headers.get('content-length') || 0);
   if (length > 100_000) return json({ error: 'Request is too large' }, 413);
 
-  let payload: { messages?: unknown };
+  let payload: { messages?: unknown; model?: unknown };
   try {
     payload = await req.json();
   } catch {
@@ -94,7 +94,12 @@ Deno.serve(async (req: Request) => {
     return json({ error: 'LLM_API_URL must use HTTPS' }, 500);
   }
 
-  const model = Deno.env.get('LLM_MODEL') || 'gpt-4o-mini';
+  const modelTier = typeof payload.model === 'string' ? payload.model : 'Aether Core';
+  const modelEnv = modelTier === 'Aether Pro' ? 'LLM_MODEL_PRO'
+    : modelTier === 'Aether Light' ? 'LLM_MODEL_LIGHT'
+    : modelTier === 'Aether Vision' ? 'LLM_MODEL_VISION'
+    : 'LLM_MODEL_CORE';
+  const model = Deno.env.get(modelEnv) || Deno.env.get('LLM_MODEL') || 'gpt-4o-mini';
   let upstream: Response;
   try {
     upstream = await fetch(providerUrl, {
