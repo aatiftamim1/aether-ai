@@ -13,6 +13,7 @@ import {
 import { streamChat } from '../services/llm.js';
 import { linkAttachmentToMessage, readAttachmentContent, deleteAttachment } from '../services/attachmentService.js';
 import { saveMessage } from '../services/savedService.js';
+import { getActiveMemoryContext } from '../services/memoryService.js';
 
 // Main dashboard: conversation-first, ChatGPT-clean + luxury fantasy.
 // PROJECT 2: real chat service + streaming + actions + persistence.
@@ -65,6 +66,12 @@ export default function Home({ model, onModelChange }) {
     const controller = new AbortController(); abortRef.current = controller;
     try {
       const history = historyMsgs || [];
+      // Memory is user-managed, bounded, and injected as context into the first
+      // user message. It is never stored in conversation history or elevated
+      // to a browser-controlled system role.
+      let memoryContext = '';
+      try { memoryContext = await getActiveMemoryContext(); }
+      catch (error) { console.warn('Memory context unavailable:', error?.message || error); }
       // Keep request payloads bounded: include only the newest three file contents.
       // All attachment metadata remains in the conversation; older file bytes are
       // fetched again only if the user attaches them to a new message.
@@ -72,10 +79,16 @@ export default function Home({ model, onModelChange }) {
       const selectedAttachments = new Set(allAttachments.slice(-3).map((a) => a.id || a.storage_path || a.name));
       const omittedAttachments = Math.max(0, allAttachments.length - selectedAttachments.size);
       const chatMessages = [];
+      let memoryInjected = false;
       for (let messageIndex = 0; messageIndex < history.length; messageIndex += 1) {
         const m = history[messageIndex];
         const role = m.role === 'ai' ? 'assistant' : 'user';
-        const parts = [{ type: 'text', text: String(m.content || '') }];
+        const parts = [];
+        if (!memoryInjected && role === 'user' && memoryContext) {
+          parts.push({ type: 'text', text: `[Memory context]\n${memoryContext}\n[End memory context]` });
+          memoryInjected = true;
+        }
+        parts.push({ type: 'text', text: String(m.content || '') });
         for (const a of (m.attachments || [])) {
           const attachmentKey = a.id || a.storage_path || a.name;
           if (!selectedAttachments.has(attachmentKey)) continue;
