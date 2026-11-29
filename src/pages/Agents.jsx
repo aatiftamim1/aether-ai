@@ -75,7 +75,7 @@ export default function Agents() {
   return (
     <div className="page page-transition">
       <PageHeader icon="bot" title="AI Agents" subtitle="Create and manage custom magical agents."
-        note="Project 2 · local-first; Project 3 adds server persistence"
+        note="Supabase persistence when signed in · local demo fallback"
         action={<button className="btn btn-primary btn-sm" onClick={() => setEditing('new')}><Icon name="plus" size={15} /> New Agent</button>} />
 
       {loadError ? <p className="muted">{loadError}</p> : null}
