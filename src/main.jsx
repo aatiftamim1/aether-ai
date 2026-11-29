@@ -14,6 +14,13 @@ import './styles/theme-worlds.css'; // distinct animated visual identity for eve
 // highlight.js theme for syntax-highlighted code blocks
 import 'highlight.js/styles/github-dark-dimmed.css';
 
+// Register PWA service worker (safe; no sensitive cache).
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
+
 import App from './App.jsx';
 
 createRoot(document.getElementById('root')).render(

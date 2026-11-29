@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Sidebar from './components/Sidebar.jsx';
 import TopBar from './components/TopBar.jsx';
 import Notifications from './components/Notifications.jsx';
+import InstallApp from './components/InstallApp.jsx';
 import Home from './pages/Home.jsx';
 import SearchChats from './pages/SearchChats.jsx';
 import Explore from './pages/Explore.jsx';
@@ -151,6 +152,7 @@ function AppContent() {
         {route === 'home' ? renderPage() : <div className="content">{renderPage()}</div>}
       </main>
       <Notifications />
+      <InstallApp />
     </div>
   );
 }
