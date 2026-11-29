@@ -44,10 +44,13 @@ jobs:
       - name: Check autonomous agent script syntax
         run: node --check scripts/autonomous-agent.mjs
 
+      - name: Run unit and regression tests
+        run: pnpm test
+
       - name: Build frontend
         run: pnpm build
 
-      - name: Report test status
+      - name: Report verification status
         if: success()
         shell: bash
-        run: echo "Automated tests completed with pnpm test."
+        run: echo "Unit tests and production build passed."
