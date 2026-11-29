@@ -12,7 +12,7 @@ export const localDemoProvider = {
   async *streamChat({ messages, signal }) {
     const last = messages?.[messages.length - 1]?.content ?? '';
     const text = `[Local demo — sign in and configure the secure AI backend for real answers.]\n\nYou said: “${last}”.`;
-    for (const word of text.split(/(\\s+)/)) {
+    for (const word of text.split(/(\s+)/)) {
       if (signal?.aborted) return;
       yield word;
       await new Promise((resolve) => setTimeout(resolve, 12));
@@ -62,7 +62,7 @@ async function streamFromEdge({ messages, signal, onToken }) {
     const part = await reader.read();
     done = part.done;
     buffer += decoder.decode(part.value || new Uint8Array(), { stream: !done });
-    const lines = buffer.split(/\\r?\\n/);
+    const lines = buffer.split(/\r?\n/);
     buffer = lines.pop() || '';
     for (const line of lines) {
       if (!line.startsWith('data:')) continue;
