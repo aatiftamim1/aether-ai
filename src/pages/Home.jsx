@@ -28,12 +28,25 @@ export default function Home({ model, onModelChange }) {
   const [titleDraft, setTitleDraft] = useState('');
   const endRef = useRef(null);
   const abortRef = useRef(null);
+  const messagesRef = useRef(messages);
+  const convRef = useRef(conv);
+  const streamingRef = useRef(streaming);
   const [savedFlash, setSavedFlash] = useState(false);
+
+  useEffect(() => { messagesRef.current = messages; }, [messages]);
+  useEffect(() => { convRef.current = conv; }, [conv]);
+  useEffect(() => { streamingRef.current = streaming; }, [streaming]);
 
   const empty = messages.length === 0;
   const greeting = GREETINGS[0];
 
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [messages, streaming]);
+  const previousMessageCountRef = useRef(messages.length);
+  useEffect(() => {
+    if (messages.length !== previousMessageCountRef.current || streaming) {
+      endRef.current?.scrollIntoView({ behavior: streaming ? 'auto' : 'smooth', block: 'end' });
+    }
+    previousMessageCountRef.current = messages.length;
+  }, [messages.length, streaming]);
 
   // Open a conversation selected from Search/History without duplicating chat state.
   useEffect(() => {
@@ -126,13 +139,13 @@ export default function Home({ model, onModelChange }) {
   }, [model]);
 
   const send = useCallback(async (text, opts = {}) => {
-    if (streaming) return;
+    if (streamingRef.current) return;
     try {
       const c = await ensureConv();
       const persistedAttachments = (opts.attachments || []).map(({ dataUrl, text, ...meta }) => meta); // metadata only; no base64/private content in DB
       const userMsg = { role: 'user', content: text, webSearch: !!opts.webSearch, imageGen: !!opts.imageGen, attachments: persistedAttachments };
       const updated = await addMessage(c.id, userMsg);
-      const hist = updated?.messages || [...messages, userMsg];
+      const hist = updated?.messages || [...messagesRef.current, userMsg];
       setMessages(hist);
       // link uploaded attachments to the EXACT saved user message id; honest on failure (message+file preserved)
       const msgId = updated?.lastAddedMessage?.id || hist[hist.length - 1]?.id || null;
@@ -148,33 +161,33 @@ export default function Home({ model, onModelChange }) {
 
   const stop = useCallback(() => { abortRef.current?.abort(); setStreaming(false); }, []);
 
-  const onCopy = useCallback((id) => { const m = messages.find((x) => x.id === id); if (m) navigator.clipboard?.writeText(m.content); }, [messages]);
+  const onCopy = useCallback((id) => { const m = messagesRef.current.find((x) => x.id === id); if (m) navigator.clipboard?.writeText(m.content); }, []);
 
   const onRegenerate = useCallback(async (id) => {
-    if (!conv || streaming) return;
+    if (!convRef.current || streamingRef.current) return;
     // find last user message before this AI message
-    const idx = messages.findIndex((m) => m.id === id);
-    const before = messages.slice(0, idx).filter((m) => m.role === 'user');
+    const idx = messagesRef.current.findIndex((m) => m.id === id);
+    const before = messagesRef.current.slice(0, idx).filter((m) => m.role === 'user');
     const lastUser = before[before.length - 1];
     if (!lastUser) return;
     // drop this AI message + regenerate from history up to it
-    await deleteMessage(conv.id, id);
-    const trimmed = messages.slice(0, idx);
+    await deleteMessage(convRef.current.id, id);
+    const trimmed = messagesRef.current.slice(0, idx);
     setMessages(trimmed);
-    await runAssistant(conv, trimmed);
-  }, [conv, streaming, messages, deleteMessage, runAssistant]);
+    await runAssistant(convRef.current, trimmed);
+  }, [deleteMessage, runAssistant]);
 
   const onSave = useCallback(async (id) => {
-    const m = messages.find((x) => x.id === id); if (!m || !conv) return;
+    const m = messagesRef.current.find((x) => x.id === id); const c = convRef.current; if (!m || !c) return;
     try {
-      await saveMessage({ conversationId: conv.id, messageId: id, content: m.content, title: conv.title });
+      await saveMessage({ conversationId: c.id, messageId: id, content: m.content, title: c.title });
       setSavedFlash(true); setTimeout(() => setSavedFlash(false), 1200);
     } catch (e) {
       setMessages((cur) => [...cur, { id: 'save-error-' + Date.now(), role: 'ai', content: '[Save error] ' + (e?.message || 'Unable to save message.'), error: true }]);
     }
-  }, [messages, conv, saveMessage]);
+  }, [saveMessage]);
 
-  const onDelete = useCallback(async (id) => { if (!conv) return; const u = await deleteMessage(conv.id, id); setMessages(u?.messages || messages.filter((m) => m.id !== id)); }, [conv, messages, deleteMessage]);
+  const onDelete = useCallback(async (id) => { const c = convRef.current; if (!c) return; const u = await deleteMessage(c.id, id); setMessages(u?.messages || messagesRef.current.filter((m) => m.id !== id)); }, [deleteMessage]);
 
   const onDeleteAttachment = useCallback(async (attachmentId) => {
     if (!attachmentId) return;
@@ -189,16 +202,16 @@ export default function Home({ model, onModelChange }) {
   const onEdit = useCallback((id) => { setEditingId(id); }, []);
 
   const submitEdit = useCallback(async (id, newText) => {
-    if (!conv) return;
-    const idx = messages.findIndex((m) => m.id === id);
-    const trimmed = messages.slice(0, idx); // drop edited + everything after
+    const c = convRef.current; if (!c) return;
+    const idx = messagesRef.current.findIndex((m) => m.id === id);
+    const trimmed = messagesRef.current.slice(0, idx); // drop edited + everything after
     // persist: rebuild conversation messages
-    await updateConversation(conv.id, { messages: trimmed });
-    const withEdit = await addMessage(conv.id, { role: 'user', content: newText });
+    await updateConversation(c.id, { messages: trimmed });
+    const withEdit = await addMessage(c.id, { role: 'user', content: newText });
     setMessages(withEdit?.messages || [...trimmed, { id, role: 'user', content: newText }]);
     setEditingId(null);
-    await runAssistant(conv, withEdit?.messages || [...trimmed, { role: 'user', content: newText }]);
-  }, [conv, messages, updateConversation, addMessage, runAssistant]);
+    await runAssistant(c, withEdit?.messages || [...trimmed, { role: 'user', content: newText }]);
+  }, [updateConversation, addMessage, runAssistant]);
 
   const toggleTemporary = useCallback(() => { setTemporary((t) => !t); }, []);
 
