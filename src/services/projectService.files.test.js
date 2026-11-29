@@ -97,25 +97,3 @@ describe('private Project file storage', () => {
     expect(mocks.from).not.toHaveBeenCalled();
   });
 });
-));
-  });
-
-  it('creates a signed download URL only for an owned project file', async () => {
-    const row = { id: 'file-row', user_id: USER_ID, project_id: PROJECT_ID, storage_path: USER_ID + '/' + PROJECT_ID + '/spec.txt' };
-    const maybeSingle = vi.fn().mockResolvedValue({ data: row, error: null });
-    const eqProject = vi.fn(() => ({ maybeSingle }));
-    const eqId = vi.fn(() => ({ eq: eqProject }));
-    const select = vi.fn(() => ({ eq: eqId }));
-    mocks.from.mockReturnValue({ select });
-    mocks.createSignedUrl.mockResolvedValue({ data: { signedUrl: 'https://signed.example/project-file' }, error: null });
-
-    await expect(getProjectFileUrl(PROJECT_ID, 'file-row', 120)).resolves.toBe('https://signed.example/project-file');
-    expect(mocks.createSignedUrl).toHaveBeenCalledWith(row.storage_path, 120);
-  });
-
-  it('does not fall back to local demo projects when cloud is configured but signed out', async () => {
-    mocks.getUser.mockResolvedValue({ data: { user: null }, error: null });
-    await expect(listProjects()).rejects.toThrow('Authentication required');
-    expect(mocks.from).not.toHaveBeenCalled();
-  });
-});
