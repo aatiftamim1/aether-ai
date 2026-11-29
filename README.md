@@ -10,6 +10,7 @@ cp .env.example .env.local
 pnpm dev        # http://localhost:5173
 pnpm build      # production build -> dist/
 pnpm preview    # preview the build
+pnpm test       # Vitest unit tests
 ```
 
 ## Supabase connection
@@ -27,6 +28,10 @@ Minimal · Clean · Elegant · Premium · Magical · Futuristic · Responsive. H
 ## Modules
 
 Home · Explore · AI Agents · Projects · Software Studio · Image Studio · Cyber Lab · Business · Library · History · Saved · Themes · Settings.
+
+## PWA
+
+The app includes a web app manifest, install prompt, service worker, safe static caching, and an offline fallback. Installability and offline behavior require browser verification; they are validated here through manifest/build checks, not a real browser.
 
 ## Backend status
 
