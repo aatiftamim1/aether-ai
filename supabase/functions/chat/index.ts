@@ -103,7 +103,7 @@ Deno.serve(async (req: Request) => {
     : modelTier === 'Aether Light' ? 'LLM_MODEL_LIGHT'
     : modelTier === 'Aether Vision' ? 'LLM_MODEL_VISION'
     : 'LLM_MODEL_CORE';
-  const model = Deno.env.get(modelEnv) || Deno.env.get('LLM_MODEL') || 'gpt-4o-mini';
+  const model = Deno.env.get(modelEnv) || Deno.env.get('LLM_MODEL') || 'openai/gpt-4o-mini'; // OpenRouter id; configured tiers preserved; not claiming free/verified
   let upstream: Response;
   try {
     upstream = await fetch(providerUrl, {
