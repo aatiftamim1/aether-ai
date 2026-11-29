@@ -41,7 +41,7 @@ Do not put `LLM_API_KEY` in GitHub source files, `.env.example` with a real valu
 
 The core schema is defined by `supabase/migrations/0001_aether_supabase.sql` and `0002_backend_hardening.sql`. Together they create the profiles, settings, projects, project-file metadata, agents, conversations, messages, saved and chat rate-limit tables; enable RLS; add ownership checks; harden function search paths; optimize RLS expressions; and grant authenticated Data API privileges.
 
-**Migrations 0001 and 0002 have been applied** to the configured Supabase project. Read-only verification confirmed 9 application tables, all with RLS enabled. `0004_attachments.sql`, `0005_library_storage.sql`, `0006_user_memory.sql`, `0007_project_file_storage.sql`, and `0008_image_generation_quota.sql` are prepared in GitHub but **not applied**; their private tables/buckets are not ready until reviewed and explicitly approved. Migration `0003_owner_roles.sql` is in the repository and its live status must be confirmed separately before relying on owner-role functionality.
+**Live migration history was read-only verified on 2026-11-30:** `0001_aether_supabase`, `0002_backend_hardening`, and `0003_owner_roles` are applied. The 9 core tables from 0001/0002 and `owner_roles` have RLS enabled. Migrations `0004_attachments.sql` through `0008_image_generation_quota.sql` are prepared in GitHub but **not applied**; their private tables/buckets are not ready until reviewed and explicitly approved. Migration `0009_owner_roles_policy_performance.sql` is prepared but **not applied**; it merges the duplicate permissive owner-role SELECT policies and adds an index for `granted_by`. No migration was applied during this verification.
 
 New public tables are not automatically exposed to the Data API on new Supabase projects. Each new migration must explicitly grant the required privileges to authenticated users; RLS remains mandatory and enabled on every application table.
 
@@ -71,3 +71,11 @@ The chat and image deployment workflows are manual-only; `deploy-image.yml` depl
 ## Known scope
 
 Memory schema, user-curated controls, persistence adapter, retrieval gating, and chat-context integration are implemented in source; migration 0006 is **not applied**, so the cloud feature is prepared, not live. Automatic memory extraction is not implemented. Agent, project and saved-message adapters are implemented but still require live two-user RLS tests after the migration is applied. Project file content storage is prepared in source; migration 0007 is not applied.
+
+## Live database advisor snapshot (2026-11-30)
+
+- Project status: `ACTIVE_HEALTHY`.
+- `chat`: `ACTIVE`, version 8, `verify_jwt=true`; the deployed version has not been diffed against current repository source.
+- Security Advisor reports `is_owner()` and `has_owner()` as authenticated-callable `SECURITY DEFINER` functions. Catalog inspection confirmed both are boolean-only, use `SET search_path = ''`, schema-qualify references, and have no `anon`/`PUBLIC` execute grant. They are intentionally used by owner-role RLS; review the warning as an intentional exception, not as proof that the function should be made `SECURITY INVOKER`.
+- Auth leaked-password protection is disabled; enable it in Supabase Auth settings when ready.
+- Performance Advisor reports two permissive `owner_roles` SELECT policies and an unindexed `granted_by` foreign key. Migration 0009 addresses these; it remains unapplied pending explicit approval. Eight unused-index notices were observed; do not remove indexes based only on low traffic.
