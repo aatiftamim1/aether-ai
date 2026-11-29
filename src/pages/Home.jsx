@@ -94,10 +94,14 @@ export default function Home({ model, onModelChange }) {
     await runAssistant(conv, trimmed);
   }
 
-  function onSave(id) {
+  async function onSave(id) {
     const m = messages.find((x) => x.id === id); if (!m || !conv) return;
-    saveMessage({ conversationId: conv.id, messageId: id, content: m.content, title: conv.title });
-    setSavedFlash(true); setTimeout(() => setSavedFlash(false), 1200);
+    try {
+      await saveMessage({ conversationId: conv.id, messageId: id, content: m.content, title: conv.title });
+      setSavedFlash(true); setTimeout(() => setSavedFlash(false), 1200);
+    } catch (e) {
+      setMessages((cur) => [...cur, { id: 'save-error-' + Date.now(), role: 'ai', content: '[Save error] ' + (e?.message || 'Unable to save message.'), error: true }]);
+    }
   }
 
   async function onDelete(id) { if (!conv) return; const u = await deleteMessage(conv.id, id); setMessages(u?.messages || messages.filter((m) => m.id !== id)); }
