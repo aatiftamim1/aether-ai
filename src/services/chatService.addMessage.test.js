@@ -83,3 +83,35 @@ describe('chatService transient update/delete (no fake)', () => {
     expect(updated.lastAddedMessage).toBeUndefined();
   });
 });
+
+
+describe('attachment metadata persistence safety', () => {
+  beforeEach(() => {
+    mocks.getUser.mockReset();
+    mocks.loadJSON.mockReset();
+    mocks.uid.mockReset();
+    mocks.loadJSON.mockReturnValue([]);
+  });
+
+  it('keeps only metadata and never stores inline image bytes or extracted text', async () => {
+    mocks.uid.mockReturnValueOnce('chat-attachment-safe').mockReturnValueOnce('msg-attachment-safe');
+    const conv = await createConversation({ title: 'attachment safety', temporary: true });
+    const richAttachment = {
+      id: 'att-1', name: 'photo.png', type: 'image/png', size: 123,
+      storage_path: 'user-id/chat/photo.png',
+      dataUrl: 'data:image/png;base64,PRIVATE_BYTES',
+      text: 'PRIVATE_EXTRACTED_FILE_TEXT',
+    };
+
+    const updated = await addMessage(conv.id, {
+      role: 'user', content: 'inspect this', attachments: [richAttachment],
+    });
+    const saved = updated.messages[0].attachments[0];
+    expect(saved).toEqual({
+      id: 'att-1', name: 'photo.png', type: 'image/png', size: 123,
+      storage_path: 'user-id/chat/photo.png',
+    });
+    expect(JSON.stringify(updated)).not.toContain('PRIVATE_BYTES');
+    expect(JSON.stringify(updated)).not.toContain('PRIVATE_EXTRACTED_FILE_TEXT');
+  });
+});
