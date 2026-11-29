@@ -75,7 +75,7 @@ Memory schema, user-curated controls, persistence adapter, retrieval gating, and
 ## Live database advisor snapshot (2026-11-30)
 
 - Project status: `ACTIVE_HEALTHY`.
-- `chat`: `ACTIVE`, version 8, `verify_jwt=true`; the deployed version has not been diffed against current repository source.
+- `chat`: `ACTIVE`, version 8, `verify_jwt=true`. A read-only diff of deployed source against `supabase/functions/chat/index.ts` confirmed it is stale: deployed code defaults to OpenAI's chat endpoint, accepts text-only messages, and does not include the current repository's OpenRouter default, inline-image payload support, or opt-in web search. Current repository features are not live until the function is reviewed and deployed.
 - Security Advisor reports `is_owner()` and `has_owner()` as authenticated-callable `SECURITY DEFINER` functions. Catalog inspection confirmed both are boolean-only, use `SET search_path = ''`, schema-qualify references, and have no `anon`/`PUBLIC` execute grant. They are intentionally used by owner-role RLS; review the warning as an intentional exception, not as proof that the function should be made `SECURITY INVOKER`.
 - Auth leaked-password protection is disabled; enable it in Supabase Auth settings when ready.
 - Performance Advisor reports two permissive `owner_roles` SELECT policies and an unindexed `granted_by` foreign key. Migration 0009 addresses these; it remains unapplied pending explicit approval. Eight unused-index notices were observed; do not remove indexes based only on low traffic.
