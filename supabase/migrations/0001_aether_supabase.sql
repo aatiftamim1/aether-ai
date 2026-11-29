@@ -53,6 +53,17 @@ create table if not exists public.projects (
   updated_at   timestamptz not null default now()
 );
 
+-- ---------- project file metadata ----------
+create table if not exists public.project_files (
+  id         uuid primary key default gen_random_uuid(),
+  project_id uuid not null references public.projects(id) on delete cascade,
+  user_id    uuid not null references auth.users(id) on delete cascade,
+  name       text not null,
+  type       text,
+  size       bigint not null default 0 check (size >= 0),
+  created_at timestamptz not null default now()
+);
+
 -- ---------- AI agents (user-owned; conversations.agent_id -> agents) ----------
 create table if not exists public.agents (
   id             uuid primary key default gen_random_uuid(),
@@ -171,6 +182,7 @@ create index if not exists idx_saved_message             on public.saved(message
 alter table public.profiles      enable row level security;
 alter table public.user_settings enable row level security;
 alter table public.projects      enable row level security;
+alter table public.project_files enable row level security;
 alter table public.agents        enable row level security;
 alter table public.conversations enable row level security;
 alter table public.messages      enable row level security;
@@ -187,6 +199,18 @@ create policy user_settings_owner on public.user_settings
 drop policy if exists projects_owner on public.projects;
 create policy projects_owner on public.projects
   for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+drop policy if exists project_files_owner on public.project_files;
+create policy project_files_owner on public.project_files
+  for all to authenticated
+  using (
+    auth.uid() = user_id
+    and exists (select 1 from public.projects p where p.id = project_id and p.user_id = auth.uid())
+  )
+  with check (
+    auth.uid() = user_id
+    and exists (select 1 from public.projects p where p.id = project_id and p.user_id = auth.uid())
+  );
 
 drop policy if exists agents_owner on public.agents;
 create policy agents_owner on public.agents
@@ -307,6 +331,7 @@ grant select, insert, update, delete on table
   public.profiles,
   public.user_settings,
   public.projects,
+  public.project_files,
   public.agents,
   public.conversations,
   public.messages,
