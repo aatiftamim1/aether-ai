@@ -54,7 +54,7 @@ export default function Home({ model, onModelChange }) {
           setMessages((cur) => cur.map((m) => (m.id === aiId ? { ...m, content: full } : m)));
         },
       }).then(async (full) => {
-        if (!controller.signal.aborted && aiId) await updateMessage(c.id, aiId, { content: full });
+        if (aiId) await updateMessage(c.id, aiId, { content: full });
       });
     } catch (e) {
       void updateMessage(c.id, aiId, { content: `[Error] ${e?.message || e}`, error: true });
@@ -64,12 +64,16 @@ export default function Home({ model, onModelChange }) {
 
   async function send(text, opts = {}) {
     if (streaming) return;
-    const c = await ensureConv();
-    const userMsg = { role: 'user', content: text, webSearch: !!opts.webSearch, imageGen: !!opts.imageGen };
-    const updated = await addMessage(c.id, userMsg);
-    const hist = updated?.messages || [...messages, userMsg];
-    setMessages(hist);
-    await runAssistant(c, hist);
+    try {
+      const c = await ensureConv();
+      const userMsg = { role: 'user', content: text, webSearch: !!opts.webSearch, imageGen: !!opts.imageGen };
+      const updated = await addMessage(c.id, userMsg);
+      const hist = updated?.messages || [...messages, userMsg];
+      setMessages(hist);
+      await runAssistant(c, hist);
+    } catch (e) {
+      setMessages((cur) => [...cur, { id: `error-${Date.now()}`, role: 'ai', content: `[Backend error] ${e?.message || 'Unable to save this message.'}`, error: true }]);
+    }
   }
 
   function stop() { abortRef.current?.abort(); setStreaming(false); }
