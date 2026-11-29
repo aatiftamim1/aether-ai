@@ -5,7 +5,7 @@
 const VERSION = 'aether-sw-v1';
 const STATIC_CACHE = `${VERSION}-static`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
-const STATIC_ASSETS = ['/favicon.svg', '/manifest.webmanifest'];
+const STATIC_ASSETS = ['/favicon.svg', '/manifest.webmanifest', '/offline.html', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
@@ -38,7 +38,7 @@ self.addEventListener('fetch', (event) => {
         const cache = await caches.open(RUNTIME_CACHE);
         cache.put(req, fresh.clone());
         return fresh;
-      } catch { return (await caches.match(req)) || caches.match('/'); }
+      } catch { return (await caches.match(req)) || caches.match('/offline.html') || caches.match('/'); }
     })());
     return;
   }
