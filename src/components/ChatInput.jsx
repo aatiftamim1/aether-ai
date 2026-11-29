@@ -8,7 +8,6 @@ import { uploadAttachment, readImageForAI, extractText, rememberAttachmentConten
 export default function ChatInput({ onSend, model, onModelChange, disabled, conversationId, onCancelUpload }) {
   const [text, setText] = useState('');
   const [webSearch, setWebSearch] = useState(false);
-  const [imageGen, setImageGen] = useState(false);
   const [attachments, setAttachments] = useState([]);
   const [attachMsg, setAttachMsg] = useState('');
   const [uploadPct, setUploadPct] = useState(null);
@@ -41,7 +40,7 @@ export default function ChatInput({ onSend, model, onModelChange, disabled, conv
   function submit() {
     const value = text.trim();
     if ((!value && attachments.length === 0) || disabled) return;
-    onSend?.(value || '(attachment)', { webSearch, imageGen, attachments });
+    onSend?.(value || '(attachment)', { webSearch, attachments });
     setText(''); setAttachments([]); setAttachMsg('');
     if (taRef.current) taRef.current.style.height = 'auto';
   }
@@ -91,14 +90,14 @@ export default function ChatInput({ onSend, model, onModelChange, disabled, conv
           {uploadPct !== null ? <button className="mini-btn" title="Cancel upload" aria-label="Cancel upload" onClick={() => { abortRef.current?.abort(); onCancelUpload?.(); }}>{uploadPct}% ✕</button> : null}
           {/* Image generation */}
           <button
-            className={`chip tooltip ${imageGen ? 'on' : ''}`} data-tip="Image generation" type="button"
-            onClick={() => setImageGen((v) => !v)} aria-pressed={imageGen}
+            className="chip tooltip" data-tip="Image generation is not connected to the secure backend yet" type="button"
+            onClick={() => setAttachMsg('Image generation is not connected to the secure backend yet. No image was generated.')}
           >
             <Icon name="image" size={16} /> <span className="hide-mobile">Image</span>
           </button>
           {/* Web search */}
           <button
-            className={`chip tooltip ${webSearch ? 'on' : ''}`} data-tip="Web search" type="button"
+            className={`chip tooltip ${webSearch ? 'on' : ''}`} data-tip="Web search (OpenRouter may charge additional search usage)" type="button"
             onClick={() => setWebSearch((v) => !v)} aria-pressed={webSearch}
           >
             <Icon name="globe" size={16} /> <span className="hide-mobile">Search</span>

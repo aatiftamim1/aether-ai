@@ -56,6 +56,21 @@ describe('llm secure chat transport', () => {
     expect(onToken).toHaveBeenCalled();
   });
 
+  it('forwards explicit web search preference to the secure Edge Function', async () => {
+    mocks.getSession.mockResolvedValue({ data: { session: { access_token: 'token' } }, error: null });
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode('data: [DONE]\\n'));
+        controller.close();
+      },
+    });
+    mocks.fetch.mockResolvedValue(new Response(stream, { status: 200, headers: { 'content-type': 'text/event-stream' } }));
+
+    await streamChat({ messages: [{ role: 'user', content: 'find current information' }], webSearch: true });
+    const requestBody = JSON.parse(mocks.fetch.mock.calls[0][1].body);
+    expect(requestBody.webSearch).toBe(true);
+  });
+
   it('keeps the local demo provider explicitly labeled and non-real', async () => {
     const full = await streamChat({ messages: [{ role: 'user', content: 'hello' }], provider: localDemoProvider });
     expect(full).toContain('Local demo');
