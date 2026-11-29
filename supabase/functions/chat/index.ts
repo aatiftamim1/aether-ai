@@ -46,7 +46,7 @@ Deno.serve(async (req: Request) => {
   const length = Number(req.headers.get('content-length') || 0);
   if (length > 1_250_000) return json({ error: 'Request is too large' }, 413);
 
-  let payload: { messages?: unknown; model?: unknown };
+  let payload: { messages?: unknown; model?: unknown; webSearch?: unknown };
   try {
     const rawBody = await req.text();
     if (rawBody.length > 1_250_000) return json({ error: 'Request is too large' }, 413);
@@ -54,6 +54,11 @@ Deno.serve(async (req: Request) => {
   } catch {
     return json({ error: 'Request body must be valid JSON' }, 400);
   }
+
+  if (payload.webSearch !== undefined && typeof payload.webSearch !== 'boolean') {
+    return json({ error: 'webSearch must be a boolean' }, 400);
+  }
+  const webSearch = payload.webSearch === true;
 
   if (!Array.isArray(payload.messages) || payload.messages.length < 1 || payload.messages.length > 32) {
     return json({ error: 'Provide between 1 and 32 chat messages' }, 400);
@@ -155,6 +160,7 @@ Deno.serve(async (req: Request) => {
         messages,
         stream: true,
         stream_options: { include_usage: true },
+        ...(webSearch ? { tools: [{ type: 'openrouter:web_search' }] } : {}),
       }),
       signal: AbortSignal.timeout(90_000),
     });
