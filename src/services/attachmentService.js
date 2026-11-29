@@ -14,6 +14,33 @@ export const ALLOWED_TYPES = new Set([
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 ]);
 
+// Read a File as data URL locally (no upload; used for AI image content parts).
+export function readFileAsDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
+
+// Best-effort text extraction for supported text-like files. Never fake; returns null if unsupported.
+export async function extractText(file) {
+  if (!file) return null;
+  const type = file.type || '';
+  const name = (file.name || '').toLowerCase();
+  if (type.startsWith('text/') || type === 'application/json' || type === 'application/csv' ||
+      name.endsWith('.txt') || name.endsWith('.md') || name.endsWith('.csv') || name.endsWith('.json')) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result || ''));
+      r.onerror = reject;
+      r.readAsText(file);
+    });
+  }
+  return null;
+}
+
 export function validateFile(file) {
   if (!file || typeof file !== 'object') return { ok: false, error: 'no file' };
   if (!file.name) return { ok: false, error: 'file name required' };

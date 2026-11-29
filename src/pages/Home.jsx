@@ -48,7 +48,16 @@ export default function Home({ model, onModelChange }) {
     setStreaming(true);
     const controller = new AbortController(); abortRef.current = controller;
     try {
-      const chatMessages = (historyMsgs || []).map((m) => ({ role: m.role === 'ai' ? 'assistant' : 'user', content: m.content }));
+      const chatMessages = (historyMsgs || []).map((m) => {
+        const role = m.role === 'ai' ? 'assistant' : 'user';
+        const parts = [{ type: 'text', text: String(m.content || '') }];
+        for (const a of (m.attachments || [])) {
+          if (a?.type?.startsWith('image/') && a?.dataUrl) parts.push({ type: 'image_url', image_url: { url: a.dataUrl } });
+          else if (typeof a?.text === 'string' && a.text) parts.push({ type: 'text', text: `\n\n[Attached file: ${a.name || 'file'}]\n${a.text}` });
+        }
+        const content = parts.length === 1 ? parts[0].text : parts;
+        return { role, content };
+      });
       await streamChat({
         messages: chatMessages, model, signal: controller.signal,
         onToken: (_chunk, full) => {

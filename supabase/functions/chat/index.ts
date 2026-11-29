@@ -59,20 +59,47 @@ Deno.serve(async (req: Request) => {
     return json({ error: 'Provide between 1 and 32 chat messages' }, 400);
   }
 
-  const messages: Array<{ role: 'user' | 'assistant'; content: string }> = [];
+  const messages: Array<{ role: 'user' | 'assistant'; content: string | Array<{ type: string; text?: string; image_url?: { url: string } }> }> = [];
   let totalChars = 0;
   for (const item of payload.messages) {
     if (!item || typeof item !== 'object') return json({ error: 'Invalid message format' }, 400);
     const role = (item as Record<string, unknown>).role;
     const content = (item as Record<string, unknown>).content;
-    if ((role !== 'user' && role !== 'assistant') || typeof content !== 'string') {
-      return json({ error: 'Only user and assistant text messages are accepted' }, 400);
+    if (role !== 'user' && role !== 'assistant') {
+      return json({ error: 'Only user and assistant messages are accepted' }, 400);
     }
-    const clean = content.trim();
-    if (!clean || clean.length > 20_000) return json({ error: 'Message content is empty or too long' }, 400);
-    totalChars += clean.length;
-    if (totalChars > 80_000) return json({ error: 'Conversation context is too large' }, 413);
-    messages.push({ role, content: clean });
+
+    let cleanContent: string | Array<{ type: string; text?: string; image_url?: { url: string } }>;
+    if (typeof content === 'string') {
+      const clean = content.trim();
+      if (!clean || clean.length > 20_000) return json({ error: 'Message content is empty or too long' }, 400);
+      totalChars += clean.length;
+      if (totalChars > 80_000) return json({ error: 'Conversation context is too large' }, 413);
+      cleanContent = clean;
+    } else if (Array.isArray(content)) {
+      const parts: Array<{ type: string; text?: string; image_url?: { url: string } }> = [];
+      for (const p of content) {
+        if (!p || typeof p !== 'object') return json({ error: 'Invalid content part' }, 400);
+        const pt = (p as any).type;
+        if (pt === 'text' && typeof (p as any).text === 'string') {
+          const t = String((p as any).text).trim();
+          if (!t || t.length > 20_000) return json({ error: 'Message content is empty or too long' }, 400);
+          totalChars += t.length;
+          if (totalChars > 80_000) return json({ error: 'Conversation context is too large' }, 413);
+          parts.push({ type: 'text', text: t });
+        } else if (pt === 'image_url' && (p as any).image_url && typeof (p as any).image_url.url === 'string') {
+          parts.push({ type: 'image_url', image_url: { url: String((p as any).image_url.url) } });
+        } else {
+          return json({ error: 'Unsupported content part' }, 400);
+        }
+      }
+      if (parts.length === 0) return json({ error: 'Message content is empty' }, 400);
+      cleanContent = parts;
+    } else {
+      return json({ error: 'Message content must be text or content parts' }, 400);
+    }
+
+    messages.push({ role, content: cleanContent });
   }
 
   const providerKey = Deno.env.get('LLM_API_KEY');
