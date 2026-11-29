@@ -72,7 +72,10 @@ describe('private Project file storage', () => {
     expect(metadata).toMatchObject({
       project_id: PROJECT_ID, user_id: USER_ID, name: file.name,
     });
-    expect(metadata.storage_path).toMatch(new RegExp('^' + USER_ID + '/' + PROJECT_ID + '/[^/]+-spec\\.txt
+    const pathSegments = metadata.storage_path.split('/');
+    expect(pathSegments[0]).toBe(USER_ID);
+    expect(pathSegments[1]).toBe(PROJECT_ID);
+    expect(pathSegments[2]).toContain('-spec.txt');
   });
 
   it('creates a signed download URL only for an owned project file', async () => {
