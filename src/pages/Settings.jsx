@@ -35,7 +35,7 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
       const { data: authData, error: authError } = await supabase.auth.getUser();
       if (authError || !authData.user) { if (active) setRemoteReady(true); return; }
       if (active) { setUserId(authData.user.id); setAccountEmail(authData.user.email || ''); }
-      const { data: row, error } = await supabase.from('user_settings').select('preferences,memory_enabled,theme').eq('user_id', authData.user.id).maybeSingle();
+      const { data: row, error } = await supabase.from('user_settings').select('preferences,memory_enabled').eq('user_id', authData.user.id).maybeSingle();
       if (error) console.error('Unable to load account settings:', error.message);
       if (active && row) {
         const preferences = row.preferences || {};
@@ -43,7 +43,6 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
         if (typeof preferences.notif === 'boolean') setNotif(preferences.notif);
         if (typeof preferences.motion === 'boolean') setMotion(preferences.motion);
         if (typeof preferences.glow === 'boolean') setGlow(preferences.glow);
-        if (row.theme) onThemeChange?.(row.theme);
       }
       if (active) setRemoteReady(true);
     }
@@ -64,12 +63,11 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
         user_id: userId,
         preferences: { notif, motion, glow },
         memory_enabled: memory,
-        theme: theme || null,
       }, { onConflict: 'user_id' });
       if (error) console.error('Unable to save account settings:', error.message);
     }, 300);
     return () => clearTimeout(timer);
-  }, [remoteReady, userId, memory, notif, motion, glow, theme]);
+  }, [remoteReady, userId, memory, notif, motion, glow]);
 
   return (
     <div className="page page-transition">
