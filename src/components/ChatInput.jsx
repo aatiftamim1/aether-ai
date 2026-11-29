@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import Icon from './Icon.jsx';
 import Dropdown, { DropdownItem } from './Dropdown.jsx';
 import { MODELS } from '../data/navigation.js';
-import { uploadAttachment, readFileAsDataURL, extractText } from '../services/attachmentService.js';
+import { uploadAttachment, readFileAsDataURL, extractText, rememberAttachmentContent } from '../services/attachmentService.js';
 
 // Premium floating chat input. Visual controls only — no backend.
 export default function ChatInput({ onSend, model, onModelChange, disabled, conversationId, onCancelUpload }) {
@@ -31,6 +31,7 @@ export default function ChatInput({ onSend, model, onModelChange, disabled, conv
       try { dataUrl = await readFileAsDataURL(file); } catch { dataUrl = null; }
       try { text = await extractText(file); } catch { text = null; }
       const rich = { ...meta, dataUrl, text };
+      rememberAttachmentContent(meta, { dataUrl, text });
       setAttachments((a) => [...a, rich]); setAttachMsg('Attached ' + meta.name);
     } catch (err) { setAttachMsg('Attach failed: ' + (err?.message || 'unknown')); } // NOT fake success
     finally { abortRef.current = null; setUploadPct(null); }

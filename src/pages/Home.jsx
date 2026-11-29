@@ -11,7 +11,7 @@ import {
   pinConversation, archiveConversation,
 } from '../services/chatService.js';
 import { streamChat } from '../services/llm.js';
-import { linkAttachmentToMessage } from '../services/attachmentService.js';
+import { linkAttachmentToMessage, readAttachmentContent } from '../services/attachmentService.js';
 import { saveMessage } from '../services/savedService.js';
 
 // Main dashboard: conversation-first, ChatGPT-clean + luxury fantasy.
@@ -48,16 +48,17 @@ export default function Home({ model, onModelChange }) {
     setStreaming(true);
     const controller = new AbortController(); abortRef.current = controller;
     try {
-      const chatMessages = (historyMsgs || []).map((m) => {
+      const chatMessages = await Promise.all((historyMsgs || []).map(async (m) => {
         const role = m.role === 'ai' ? 'assistant' : 'user';
         const parts = [{ type: 'text', text: String(m.content || '') }];
         for (const a of (m.attachments || [])) {
-          if (a?.type?.startsWith('image/') && a?.dataUrl) parts.push({ type: 'image_url', image_url: { url: a.dataUrl } });
-          else if (typeof a?.text === 'string' && a.text) parts.push({ type: 'text', text: `\n\n[Attached file: ${a.name || 'file'}]\n${a.text}` });
+          const content = await readAttachmentContent(a).catch(() => null);
+          if (content?.dataUrl && String(a?.type || '').startsWith('image/')) parts.push({ type: 'image_url', image_url: { url: content.dataUrl } });
+          else if (typeof content?.text === 'string' && content.text) parts.push({ type: 'text', text: `\n\n[Attached file: ${a.name || 'file'}]\n${content.text}` });
         }
         const content = parts.length === 1 ? parts[0].text : parts;
         return { role, content };
-      });
+      }));
       await streamChat({
         messages: chatMessages, model, signal: controller.signal,
         onToken: (_chunk, full) => {
@@ -76,7 +77,8 @@ export default function Home({ model, onModelChange }) {
     if (streaming) return;
     try {
       const c = await ensureConv();
-      const userMsg = { role: 'user', content: text, webSearch: !!opts.webSearch, imageGen: !!opts.imageGen, attachments: opts.attachments || [] };
+      const persistedAttachments = (opts.attachments || []).map(({ dataUrl, text, ...meta }) => meta); // metadata only; no base64/private content in DB
+      const userMsg = { role: 'user', content: text, webSearch: !!opts.webSearch, imageGen: !!opts.imageGen, attachments: persistedAttachments };
       const updated = await addMessage(c.id, userMsg);
       const hist = updated?.messages || [...messages, userMsg];
       setMessages(hist);

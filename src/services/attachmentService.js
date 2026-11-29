@@ -84,13 +84,13 @@ export async function uploadAttachment(file, { conversationId = null, onProgress
   await uploadWithProgress(signed.signedUrl, file, { onProgress, signal });
 
   // 3) record metadata (user_id = verified user; conversation association) — requires 0004 table
-  const meta = { id: crypto?.randomUUID?.() || String(Date.now()), user_id: userId, conversation_id: conversationId ? String(conversationId) : null, /* real id or NULL; never 'pending' */ storage_path: path, name: file.name, type: file.type || null, size: file.size, created_at: new Date().toISOString() };
-  const { error: dbErr } = await supabase.from('attachments').insert(meta);
-  if (dbErr) {
+  const payload = { user_id: userId, conversation_id: conversationId ? String(conversationId) : null, /* real id or NULL; never 'pending' */ storage_path: path, name: file.name, type: file.type || null, size: file.size };
+  const { data: row, error: dbErr } = await supabase.from('attachments').insert(payload).select('id,user_id,conversation_id,message_id,storage_path,name,type,size,created_at').single();
+  if (dbErr || !row) {
     // uploaded but metadata failed; do NOT claim success. (cleanup not auto-deleting user data)
-    throw new Error('uploaded but metadata save failed: ' + dbErr.message);
+    throw new Error('uploaded but metadata save failed: ' + (dbErr?.message || 'no row returned'));
   }
-  return meta;
+  return row;
 }
 
 function uploadWithProgress(url, file, { onProgress, signal }) {
@@ -110,12 +110,13 @@ function uploadWithProgress(url, file, { onProgress, signal }) {
 
 /** Link an owned attachment to an owned message. RLS + server verify ownership; not trusting ids. NOT claiming. */
 export async function linkAttachmentToMessage(attachmentId, messageId) {
-  await requireUser();
-  // message ownership enforced by RLS on `messages` + `attachments`; both must be caller's.
-  const { data: msg } = await supabase.from('messages').select('id,user_id').eq('id', messageId).maybeSingle();
-  const { data: att } = await supabase.from('attachments').select('id,user_id').eq('id', attachmentId).maybeSingle();
-  if (!msg || !att) throw new Error('message or attachment not found / not owned');
-  const { error } = await supabase.from('attachments').update({ message_id: messageId }).eq('id', attachmentId);
+  if (!attachmentId || !messageId) throw new Error('attachmentId and messageId are required');
+  const user = await requireUser();
+  const { data: msg, error: msgErr } = await supabase.from('messages').select('id,user_id').eq('id', messageId).maybeSingle();
+  const { data: att, error: attErr } = await supabase.from('attachments').select('id,user_id').eq('id', attachmentId).maybeSingle();
+  if (msgErr || attErr) throw new Error((msgErr || attErr).message);
+  if (!msg || !att || msg.user_id !== user.id || att.user_id !== user.id) throw new Error('message or attachment not found / not owned');
+  const { error } = await supabase.from('attachments').update({ message_id: messageId }).eq('id', attachmentId).eq('user_id', user.id);
   if (error) throw new Error(error.message);
 }
 
@@ -142,8 +143,61 @@ export async function listAttachmentsForMessage(messageId) {
 }
 /** Signed download URL (private; ownership). NOT claiming. */
 export async function createSignedDownloadUrl(storagePath, expiresIn = 3600) {
-  await requireUser();
+  const user = await requireUser();
+  if (!storagePath || typeof storagePath !== 'string' || !storagePath.startsWith(user.id + '/')) {
+    throw new Error('attachment path is not owned by the signed-in user');
+  }
   const { data, error } = await supabase.storage.from(ATTACHMENT_BUCKET).createSignedUrl(storagePath, expiresIn);
   if (error) throw new Error(error.message);
   return data.signedUrl;
+}
+
+// Best-effort secure content read for AI analysis. Never stores content; returns null when unsupported/unavailable.
+const CONTENT_CACHE = new Map();
+export function rememberAttachmentContent(meta, content) {
+  if (!meta?.id) return;
+  CONTENT_CACHE.set(meta.id, content ? { dataUrl: content.dataUrl || null, text: typeof content.text === 'string' ? content.text : null } : null);
+}
+function isTextLike(type, name) {
+  const t = String(type || '').toLowerCase();
+  const n = String(name || '').toLowerCase();
+  return t.startsWith('text/') || t === 'application/json' || t === 'application/csv' ||
+    n.endsWith('.txt') || n.endsWith('.md') || n.endsWith('.csv') || n.endsWith('.json');
+}
+function blobToDataURL(blob) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result || ''));
+    r.onerror = reject;
+    r.readAsDataURL(blob);
+  });
+}
+export async function readAttachmentContent(meta) {
+  if (!meta) return null;
+  const key = meta.id || meta.storage_path;
+  if (key && CONTENT_CACHE.has(key)) return CONTENT_CACHE.get(key);
+  let result = null;
+  try {
+    if (meta.dataUrl || typeof meta.text === 'string') {
+      result = { dataUrl: meta.dataUrl || null, text: typeof meta.text === 'string' ? meta.text : null };
+    } else if (meta.storage_path) {
+      const url = await createSignedDownloadUrl(meta.storage_path);
+      const type = meta.type || '';
+      const name = meta.name || '';
+      if (type.startsWith('image/')) {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('attachment download failed HTTP ' + res.status);
+        const blob = await res.blob();
+        result = { dataUrl: await blobToDataURL(blob), text: null };
+      } else if (isTextLike(type, name)) {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('attachment download failed HTTP ' + res.status);
+        result = { dataUrl: null, text: await res.text() };
+      }
+    }
+  } catch {
+    result = null;
+  }
+  if (key && result) CONTENT_CACHE.set(key, result);
+  return result;
 }

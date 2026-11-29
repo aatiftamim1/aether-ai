@@ -63,9 +63,10 @@ describe('linkAttachmentToMessage', () => {
     attChain.eq.mockReturnValue(attChain);
     attChain.maybeSingle.mockResolvedValueOnce({ data: { id: 'm', user_id: 'u1' } }).mockResolvedValueOnce({ data: { id: 'a', user_id: 'u1' } });
     mocks.from.mockImplementation((t) => (t === 'messages' ? msgChain : attChain));
-    // stub update chain
-    const updateChain = { eq: vi.fn().mockResolvedValue({ error: null }) };
-    attChain.update.mockReturnValue(updateChain);
+    // stub update chain (id + owner filter)
+    const updateSecond = { eq: vi.fn().mockResolvedValue({ error: null }) };
+    const updateFirst = { eq: vi.fn().mockReturnValue(updateSecond) };
+    attChain.update.mockReturnValue(updateFirst);
     await expect(linkAttachmentToMessage('a', 'm')).resolves.toBeUndefined();
   });
 });

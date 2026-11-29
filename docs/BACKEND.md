@@ -51,7 +51,7 @@ The workflow does not apply database migrations. The current function deployment
 
 ## Verification
 
-- Frontend build: run `pnpm install --frozen-lockfile` and `pnpm build`.
+- Frontend checks: run `pnpm install --frozen-lockfile`, `pnpm test`, and `pnpm build`.
 - Edge Function: type-check with Deno and exercise authenticated, unauthenticated, invalid-payload, quota-limit and provider-error paths in a non-production environment.
 - Database: after applying the migration in an approved environment, verify RLS isolation using two separate test users and run Supabase security/performance advisors.
 
