@@ -78,7 +78,7 @@ Deno.serve(async (req: Request) => {
   const providerKey = Deno.env.get('LLM_API_KEY');
   if (!providerKey) return json({ error: 'AI provider is not configured. Add LLM_API_KEY to Supabase Edge Function secrets.' }, 503);
 
-  const providerUrl = Deno.env.get('LLM_API_URL') || 'https://api.openai.com/v1/chat/completions';
+  const providerUrl = Deno.env.get('LLM_API_URL') || 'https://openrouter.ai/api/v1/chat/completions'; // OpenRouter; HTTPS-validated; key server-only
   let parsedUrl: URL;
   try {
     parsedUrl = new URL(providerUrl);
