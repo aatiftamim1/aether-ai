@@ -2,19 +2,33 @@ import { useRef, useState } from 'react';
 import Icon from './Icon.jsx';
 import Dropdown, { DropdownItem } from './Dropdown.jsx';
 import { MODELS } from '../data/navigation.js';
+import { uploadAttachment } from '../services/attachmentService.js';
 
 // Premium floating chat input. Visual controls only — no backend.
 export default function ChatInput({ onSend, model, onModelChange, disabled }) {
   const [text, setText] = useState('');
   const [webSearch, setWebSearch] = useState(false);
   const [imageGen, setImageGen] = useState(false);
+  const [attachments, setAttachments] = useState([]);
+  const [attachMsg, setAttachMsg] = useState('');
+  const fileRef = useRef(null);
   const taRef = useRef(null);
+
+  async function onPickFile(e) {
+    const file = e.target.files?.[0]; e.target.value = '';
+    if (!file) return;
+    setAttachMsg('Uploading…');
+    try {
+      const meta = await uploadAttachment(file, {}); // honest; requires private bucket + 0004 + signed-in
+      setAttachments((a) => [...a, meta]); setAttachMsg('Attached ' + meta.name);
+    } catch (err) { setAttachMsg('Attach failed: ' + (err?.message || 'unknown')); } // NOT fake success
+  }
 
   function submit() {
     const value = text.trim();
-    if (!value || disabled) return;
-    onSend?.(value, { webSearch, imageGen });
-    setText('');
+    if ((!value && attachments.length === 0) || disabled) return;
+    onSend?.(value || '(attachment)', { webSearch, imageGen, attachments });
+    setText(''); setAttachments([]); setAttachMsg('');
     if (taRef.current) taRef.current.style.height = 'auto';
   }
 
@@ -37,10 +51,11 @@ export default function ChatInput({ onSend, model, onModelChange, disabled }) {
           aria-label="Message" disabled={disabled}
         />
         <div className="composer-bar">
-          {/* Attachment */}
-          <button className="icon-btn tooltip" data-tip="Attach file" aria-label="Attachment" type="button">
+          {/* Attachment — real authenticated upload; honest failure, not fake */}
+          <button className="icon-btn tooltip" data-tip="Attach file" aria-label="Attachment" type="button" onClick={() => fileRef.current?.click()}>
             <Icon name="paperclip" size={18} />
           </button>
+          <input ref={fileRef} type="file" hidden onChange={onPickFile} />
           {/* Image generation */}
           <button
             className={`chip tooltip ${imageGen ? 'on' : ''}`} data-tip="Image generation" type="button"
@@ -71,12 +86,13 @@ export default function ChatInput({ onSend, model, onModelChange, disabled }) {
             <button className="icon-btn tooltip composer-mic" data-tip="Voice input" aria-label="Voice input" type="button">
               <Icon name="mic" size={18} />
             </button>
-            <button className="orb tooltip composer-send" data-tip="Send" aria-label="Send" type="button" onClick={submit} disabled={disabled || !text.trim()}>
+            <button className="orb tooltip composer-send" data-tip="Send" aria-label="Send" type="button" onClick={submit} disabled={disabled || (!text.trim() && attachments.length === 0)}>
               <Icon name="send" size={17} />
             </button>
           </span>
         </div>
       </div>
+      {attachMsg ? <div className="muted" style={{ textAlign: 'center', fontSize: '.72rem', marginTop: 4 }}>{attachMsg}</div> : null}
       <div className="composer-hint">Aether can make mistakes. Verify important information. · Secure AI backend when configured.</div>
     </div>
   );

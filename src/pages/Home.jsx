@@ -66,7 +66,7 @@ export default function Home({ model, onModelChange }) {
     if (streaming) return;
     try {
       const c = await ensureConv();
-      const userMsg = { role: 'user', content: text, webSearch: !!opts.webSearch, imageGen: !!opts.imageGen };
+      const userMsg = { role: 'user', content: text, webSearch: !!opts.webSearch, imageGen: !!opts.imageGen, attachments: opts.attachments || [] };
       const updated = await addMessage(c.id, userMsg);
       const hist = updated?.messages || [...messages, userMsg];
       setMessages(hist);

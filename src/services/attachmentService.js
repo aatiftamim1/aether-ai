@@ -1,0 +1,90 @@
+// Secure authenticated attachments (backend-deploy). NOT faking success.
+// Requires PRIVATE Supabase Storage bucket `attachments` + `public.attachments`
+// table + Storage RLS (see supabase/migrations/0004_attachments.sql, NOT applied).
+// Server enforces ownership; RLS; JWT. No service-role in frontend. No public URLs.
+import { supabase, supabaseConfigured } from './supabase.js';
+
+export const ATTACHMENT_BUCKET = 'attachments';
+export const MAX_BYTES = 10 * 1024 * 1024; // 10 MB
+// conservative allowlist; AI analysis is NOT claimed (depends on model + provider)
+export const ALLOWED_TYPES = new Set([
+  'image/png', 'image/jpeg', 'image/webp', 'image/gif',
+  'application/pdf', 'text/plain', 'text/markdown', 'text/csv',
+  'application/json', 'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+]);
+
+export function validateFile(file) {
+  if (!file || typeof file !== 'object') return { ok: false, error: 'no file' };
+  if (!file.name) return { ok: false, error: 'file name required' };
+  if (typeof file.size !== 'number' || file.size <= 0) return { ok: false, error: 'empty file' };
+  if (file.size > MAX_BYTES) return { ok: false, error: `file too large (max ${MAX_BYTES / 1024 / 1024} MB)` };
+  const type = file.type || 'application/octet-stream';
+  if (!ALLOWED_TYPES.has(type)) return { ok: false, error: `file type not allowed: ${type}` };
+  return { ok: true };
+}
+
+function safeName(name) {
+  return String(name).replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120);
+}
+
+async function requireUser() {
+  if (!supabase || !supabaseConfigured()) throw new Error('Supabase not configured; cannot upload.');
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data?.user) throw new Error('not authenticated; sign in to upload.');
+  return data.user;
+}
+
+/**
+ * Upload a file securely to a PRIVATE bucket under `${user_id}/${conversationId}/...`.
+ * ownership = user.id; NOT trusting client user_id. returns metadata (no public URL).
+ * progress via signed-upload + XHR; cancellation via `signal`; honest errors. NOT claiming live.
+ */
+export async function uploadAttachment(file, { conversationId = 'pending', onProgress, signal } = {}) {
+  const v = validateFile(file);
+  if (!v.ok) throw new Error(v.error);
+  if (signal?.aborted) throw new Error('cancelled');
+  const user = await requireUser();
+  const userId = user.id;
+  const safeConv = String(conversationId || 'pending').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 80);
+  const path = `${userId}/${safeConv}/${(crypto?.randomUUID?.() || String(Date.now()))}-${safeName(file.name)}`;
+
+  // 1) get signed upload URL (private bucket; ownership path; RLS still applies)
+  const { data: signed, error: signErr } = await supabase.storage.from(ATTACHMENT_BUCKET).createSignedUploadUrl(path);
+  if (signErr || !signed?.signedUrl) throw new Error(signErr?.message || 'could not create signed upload URL (bucket/RLS not ready)');
+
+  // 2) upload with progress + cancellation
+  await uploadWithProgress(signed.signedUrl, file, { onProgress, signal });
+
+  // 3) record metadata (user_id = verified user; conversation association) — requires 0004 table
+  const meta = { id: crypto?.randomUUID?.() || String(Date.now()), user_id: userId, conversation_id: conversationId || null, storage_path: path, name: file.name, type: file.type || null, size: file.size, created_at: new Date().toISOString() };
+  const { error: dbErr } = await supabase.from('attachments').insert(meta);
+  if (dbErr) {
+    // uploaded but metadata failed; do NOT claim success. (cleanup not auto-deleting user data)
+    throw new Error('uploaded but metadata save failed: ' + dbErr.message);
+  }
+  return meta;
+}
+
+function uploadWithProgress(url, file, { onProgress, signal }) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    const abort = () => { try { xhr.abort(); } catch {} reject(new Error('cancelled')); };
+    if (signal) { if (signal.aborted) return abort(); signal.addEventListener('abort', abort, { once: true }); }
+    xhr.open('PUT', url, true);
+    xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress?.(Math.round((e.loaded / e.total) * 100)); };
+    xhr.onload = () => { signal?.removeEventListener?.('abort', abort); if (xhr.status >= 200 && xhr.status < 300) resolve(); else reject(new Error('upload failed HTTP ' + xhr.status)); };
+    xhr.onerror = () => { signal?.removeEventListener?.('abort', abort); reject(new Error('network error during upload')); };
+    xhr.onabort = () => reject(new Error('cancelled'));
+    xhr.send(file);
+  });
+}
+
+/** Signed download URL (private; ownership). NOT claiming. */
+export async function createSignedDownloadUrl(storagePath, expiresIn = 3600) {
+  await requireUser();
+  const { data, error } = await supabase.storage.from(ATTACHMENT_BUCKET).createSignedUrl(storagePath, expiresIn);
+  if (error) throw new Error(error.message);
+  return data.signedUrl;
+}
