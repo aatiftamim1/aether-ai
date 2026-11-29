@@ -8,10 +8,16 @@ function localAll() { return loadJSON(KEY, []); }
 function localSave(all) { saveJSON(KEY, all); }
 
 async function currentUser() {
+  // Keep local-only storage only when the backend is not configured at all.
+  // Once Supabase is configured, a signed-out session must not silently fall
+  // back to local demo data or write cloud-intended conversations to storage.
   if (!supabase || !supabaseConfigured()) return null;
   const { data, error } = await supabase.auth.getUser();
   if (error) throw new Error(error.message);
-  return data.user || null;
+  if (!data?.user) {
+    throw new Error('Authentication required. Sign in to use cloud conversations.');
+  }
+  return data.user;
 }
 
 function fromBackendMessage(row) {
