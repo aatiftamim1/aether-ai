@@ -3,7 +3,7 @@ import Icon from '../components/Icon.jsx';
 import { PageHeader, GlassCard } from '../components/GlassCard.jsx';
 import {
   listProjects, createProject, updateProject, renameProject, setInstructions, setNotes,
-  duplicateProject, deleteProject, addProjectFile, removeProjectFile,
+  duplicateProject, deleteProject, addProjectFile, removeProjectFile, getProjectFileUrl,
 } from '../services/projectService.js';
 import { notify } from '../services/notify.js';
 
@@ -24,7 +24,7 @@ export default function Projects() {
   return (
     <div className="page page-transition">
       <PageHeader icon="folder" title="Projects" subtitle="Project instructions, files, conversations, notes, memory."
-        note="Supabase persistence when signed in · localStorage fallback when signed out"
+        note="Cloud project files require reviewed migration 0007 · local demo stores metadata only"
         action={<button className="btn btn-primary btn-sm" onClick={add}><Icon name="plus" size={15} /> New Project</button>} />
 
       {loadError ? <p className="muted">{loadError}</p> : null}
@@ -58,12 +58,13 @@ export default function Projects() {
           <div className="field"><label>Project files (local)</label>
             <input type="file" multiple onChange={async (e) => {
               const files = Array.from(e.target.files || []);
-              try { for (const f of files) await addProjectFile(open.id, { name: f.name, type: f.type, size: f.size }); await refresh(); notify(files.length + ' file(s) added', 'success'); } catch (err) { setLoadError(err?.message || 'Unable to add project files.'); } e.target.value = '';
+              try { for (const f of files) await addProjectFile(open.id, f); await refresh(); notify(files.length + ' file(s) added', 'success'); } catch (err) { setLoadError(err?.message || 'Unable to add project files.'); } e.target.value = '';
             }} />
             <div className="chat-list" style={{ marginTop: 8 }}>
               {(open.files || []).map((f) => (
                 <div key={f.id} className="chat-row" style={{ cursor: 'default' }}>
                   <Icon name="library" size={14} className="row-icon" /><span className="chat-title">{f.name}</span>
+                  {f.storagePath ? <button className="mini-btn" title="Download project file" onClick={async () => { try { const url = await getProjectFileUrl(open.id, f.id); if (!url) throw new Error('File URL is unavailable.'); const a = document.createElement('a'); a.href = url; a.download = f.name; a.rel = 'noopener'; a.click(); } catch (err) { notify(err?.message || 'Unable to download project file.', 'error'); } }}><Icon name="download" size={13} /></button> : null}
                   <button className="mini-btn" onClick={async () => { try { await removeProjectFile(open.id, f.id); await refresh(); } catch (err) { setLoadError(err?.message || 'Unable to remove project file.'); } }} aria-label="Remove"><Icon name="trash" size={13} /></button>
                 </div>
               ))}

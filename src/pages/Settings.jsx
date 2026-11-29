@@ -5,6 +5,8 @@ import Icon from '../components/Icon.jsx';
 import { PageHeader, GlassCard } from '../components/GlassCard.jsx';
 import { MODELS } from '../data/navigation.js';
 import { supabase, supabaseConfigured } from '../services/supabase.js';
+import { listMemories, createMemory, updateMemory, deleteMemory } from '../services/memoryService.js';
+import { notify } from '../services/notify.js';
 
 function Row({ label, desc, children }) {
   return (
@@ -37,12 +39,30 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
   const [accountEmail, setAccountEmail] = useState('');
   const [userId, setUserId] = useState(null);
   const [remoteReady, setRemoteReady] = useState(false);
+  const [memoryItems, setMemoryItems] = useState([]);
+  const [memoryDraft, setMemoryDraft] = useState('');
+  const [memoryCategory, setMemoryCategory] = useState('preference');
+  const [editingMemoryId, setEditingMemoryId] = useState(null);
+  const [editingMemoryDraft, setEditingMemoryDraft] = useState('');
+  const [editingMemoryCategory, setEditingMemoryCategory] = useState('preference');
+  const [memoryLoading, setMemoryLoading] = useState(true);
+  const [memorySaving, setMemorySaving] = useState(false);
+  const [memoryError, setMemoryError] = useState('');
+
   React.useEffect(() => {
     let active = true;
     async function loadAccountSettings() {
-      if (!supabaseConfigured() || !supabase) { setRemoteReady(true); return; }
+      if (!supabaseConfigured() || !supabase) {
+        try { const items = await listMemories(); if (active) setMemoryItems(items); }
+        catch (error) { if (active) setMemoryError(error?.message || 'Unable to load Memory.'); }
+        finally { if (active) { setMemoryLoading(false); setRemoteReady(true); } }
+        return;
+      }
       const { data: authData, error: authError } = await supabase.auth.getUser();
-      if (authError || !authData.user) { if (active) setRemoteReady(true); return; }
+      if (authError || !authData.user) {
+        if (active) { setRemoteReady(true); setMemoryLoading(false); }
+        return;
+      }
       if (active) { setUserId(authData.user.id); setAccountEmail(authData.user.email || ''); }
       const { data: row, error } = await supabase.from('user_settings').select('preferences,memory_enabled').eq('user_id', authData.user.id).maybeSingle();
       if (error) console.error('Unable to load account settings:', error.message);
@@ -53,12 +73,19 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
         if (typeof preferences.motion === 'boolean') setMotion(preferences.motion);
         if (typeof preferences.glow === 'boolean') setGlow(preferences.glow);
       }
-      if (active) setRemoteReady(true);
+      try {
+        const items = await listMemories();
+        if (active) { setMemoryItems(items); setMemoryError(''); }
+      } catch (memoryLoadError) {
+        if (active) setMemoryError(memoryLoadError?.message || 'Memory storage is not ready.');
+      } finally {
+        if (active) { setMemoryLoading(false); setRemoteReady(true); }
+      }
     }
-    loadAccountSettings().catch((error) => { console.error('Settings sync failed:', error); if (active) setRemoteReady(true); });
+    loadAccountSettings().catch((error) => { console.error('Settings sync failed:', error); if (active) { setRemoteReady(true); setMemoryLoading(false); } });
     return () => { active = false; };
   }, []);
-  // persist (Project 2 §11; Project 3 syncs server-side)
+
   React.useEffect(() => {
     try { localStorage.setItem(SKEY, JSON.stringify({ memory, notif, motion, glow })); } catch {}
     document.documentElement.style.setProperty('--glow-strength', glow ? '1' : '0');
@@ -78,6 +105,50 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
     return () => clearTimeout(timer);
   }, [remoteReady, userId, memory, notif, motion, glow]);
 
+  async function addMemoryItem() {
+    if (!memoryDraft.trim() || memorySaving) return;
+    setMemorySaving(true);
+    setMemoryError('');
+    try {
+      const item = await createMemory({ content: memoryDraft, category: memoryCategory });
+      setMemoryItems((current) => [item, ...current]);
+      setMemoryDraft('');
+      notify('Memory saved', 'success');
+    } catch (error) {
+      setMemoryError(error?.message || 'Memory could not be saved.');
+      notify(error?.message || 'Memory could not be saved', 'error');
+    } finally { setMemorySaving(false); }
+  }
+
+  async function removeMemoryItem(id) {
+    try {
+      await deleteMemory(id);
+      setMemoryItems((current) => current.filter((item) => item.id !== id));
+      notify('Memory deleted', 'success');
+    } catch (error) {
+      setMemoryError(error?.message || 'Memory could not be deleted.');
+      notify(error?.message || 'Memory could not be deleted', 'error');
+    }
+  }
+
+  function beginMemoryEdit(item) {
+    setEditingMemoryId(item.id);
+    setEditingMemoryDraft(item.content || '');
+    setEditingMemoryCategory(item.category || 'preference');
+  }
+
+  async function saveMemoryEdit(id) {
+    try {
+      const updated = await updateMemory(id, { content: editingMemoryDraft, category: editingMemoryCategory });
+      setMemoryItems((current) => current.map((item) => item.id === id ? updated : item));
+      setEditingMemoryId(null);
+      notify('Memory updated', 'success');
+    } catch (error) {
+      setMemoryError(error?.message || 'Memory could not be updated.');
+      notify(error?.message || 'Memory could not be updated', 'error');
+    }
+  }
+
   return (
     <div className="page page-transition">
       <PageHeader icon="settings" title="Settings" subtitle="Account, AI, appearance, privacy." />
@@ -96,8 +167,57 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
             {MODELS.map((m) => <option key={m}>{m}</option>)}
           </select>
         </Row>
-        <Row label="Memory" desc="Let Aether remember preferences."><Switch on={memory} onClick={() => setMemory((v) => !v)} /></Row>
+        <Row label="Memory" desc="Use saved memories as context in chats."><Switch on={memory} onClick={() => setMemory((v) => !v)} /></Row>
         <Row label="Notifications"><Switch on={notif} onClick={() => setNotif((v) => !v)} /></Row>
+      </GlassCard>
+
+      <GlassCard style={{ marginBottom: 14 }}>
+        <h3 style={{ marginBottom: 4 }}>Saved Memory</h3>
+        <p className="muted" style={{ fontSize: '.8rem', margin: '4px 0 12px' }}>Add facts or preferences you want AETHER to use when relevant. These are user-managed; nothing is automatically extracted.</p>
+        <textarea className="textarea" rows={3} maxLength={1000} value={memoryDraft} onChange={(e) => setMemoryDraft(e.target.value)} placeholder="Example: I prefer concise explanations with practical steps." />
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+          <select className="input" style={{ width: 'auto' }} value={memoryCategory} onChange={(e) => setMemoryCategory(e.target.value)}>
+            <option value="preference">Preference</option>
+            <option value="project">Project</option>
+            <option value="workflow">Workflow</option>
+            <option value="other">Other</option>
+          </select>
+          <button className="btn btn-primary btn-sm" disabled={!memoryDraft.trim() || memorySaving} onClick={addMemoryItem}>
+            <Icon name="plus" size={13} /> {memorySaving ? 'Saving…' : 'Save memory'}
+          </button>
+        </div>
+        {memoryError ? <p className="muted" style={{ color: 'var(--danger)', fontSize: '.78rem', marginTop: 8 }}>{memoryError}</p> : null}
+        {memoryLoading ? <p className="muted" style={{ fontSize: '.8rem', marginTop: 12 }}>Loading memories…</p>
+          : memoryItems.length === 0 ? <p className="muted" style={{ fontSize: '.8rem', marginTop: 12 }}>No saved memories yet.</p>
+            : <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
+              {memoryItems.map((item) => (
+                <div key={item.id} style={{ display: 'grid', gap: 8, border: '1px solid var(--border)', borderRadius: 10, padding: 10 }}>
+                  {editingMemoryId === item.id ? (
+                    <>
+                      <textarea className="textarea" rows={3} maxLength={1000} value={editingMemoryDraft} onChange={(e) => setEditingMemoryDraft(e.target.value)} />
+                      <select className="input" style={{ width: 'auto' }} value={editingMemoryCategory} onChange={(e) => setEditingMemoryCategory(e.target.value)}>
+                        <option value="preference">Preference</option><option value="project">Project</option><option value="workflow">Workflow</option><option value="other">Other</option>
+                      </select>
+                      <div style={{ display: 'flex', gap: 6 }}>
+                        <button className="btn btn-primary btn-sm" disabled={!editingMemoryDraft.trim()} onClick={() => saveMemoryEdit(item.id)}>Save changes</button>
+                        <button className="btn btn-outline btn-sm" onClick={() => setEditingMemoryId(null)}>Cancel</button>
+                      </div>
+                    </>
+                  ) : (
+                    <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
+                      <div>
+                        <div className="muted" style={{ fontSize: '.7rem', textTransform: 'capitalize' }}>{item.category || 'preference'}</div>
+                        <p style={{ fontSize: '.84rem', margin: '4px 0 0', whiteSpace: 'pre-wrap' }}>{item.content}</p>
+                      </div>
+                      <div style={{ display: 'flex', gap: 4 }}>
+                        <button className="mini-btn" title="Edit memory" onClick={() => beginMemoryEdit(item)}><Icon name="edit" size={14} /></button>
+                        <button className="mini-btn" title="Delete memory" onClick={() => removeMemoryItem(item.id)}><Icon name="trash" size={14} /></button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>}
       </GlassCard>
 
       <GlassCard style={{ marginBottom: 14 }}>

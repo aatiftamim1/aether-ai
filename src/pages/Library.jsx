@@ -1,36 +1,107 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Icon from '../components/Icon.jsx';
 import { PageHeader, GlassCard } from '../components/GlassCard.jsx';
-import { listLibrary, addLibraryItem, removeLibraryItem, searchLibrary, listFolders, readFileAsDataURL } from '../services/libraryService.js';
+import {
+  listLibraryItems, addLibraryItem, removeLibraryItem, readFileAsDataURL,
+  uploadLibraryFile, getLibraryFileUrl, deleteLibraryFile,
+} from '../services/libraryService.js';
+import { supabaseConfigured } from '../services/supabase.js';
 import { notify } from '../services/notify.js';
 
-// Library module (Project 2 §9). Local-first uploads; Project 3 real storage.
 export default function Library() {
-  const [items, setItems] = useState(listLibrary);
+  const [items, setItems] = useState([]);
   const [q, setQ] = useState('');
   const [folder, setFolder] = useState('All');
-  const refresh = () => setItems(listLibrary());
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
-  const shown = (q.trim() ? searchLibrary(q) : items).filter((i) => folder === 'All' || i.folder === folder);
-  const folders = listFolders();
+  async function refresh() {
+    setLoading(true);
+    setLoadError('');
+    try {
+      const rows = await listLibraryItems();
+      const enriched = supabaseConfigured()
+        ? await Promise.all(rows.map(async (item) => {
+          if (item.type?.startsWith('image/') && item.storage_path) {
+            try { return { ...item, previewUrl: await getLibraryFileUrl(item) }; }
+            catch { return item; }
+          }
+          return item;
+        }))
+        : rows;
+      setItems(enriched);
+    } catch (error) {
+      setLoadError(error?.message || 'Could not load Library.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => { refresh(); }, []);
+
+  const folders = ['General', ...Array.from(new Set(items.map((item) => item.folder).filter(Boolean)))].filter((value, index, all) => all.indexOf(value) === index);
+  const query = q.trim().toLowerCase();
+  const shown = items.filter((item) =>
+    (folder === 'All' || item.folder === folder) &&
+    (!query || String(item.name || '').toLowerCase().includes(query) || String(item.folder || '').toLowerCase().includes(query))
+  );
 
   async function onUpload(e) {
     const files = Array.from(e.target.files || []);
-    for (const f of files) {
-      const dataUrl = await readFileAsDataURL(f);
-      addLibraryItem({ name: f.name, type: f.type, size: f.size, dataUrl, kind: f.type.startsWith('image/') ? 'image' : 'file', folder });
+    const targetFolder = folder === 'All' ? 'General' : folder;
+    let uploaded = 0;
+    try {
+      for (const file of files) {
+        if (supabaseConfigured()) {
+          await uploadLibraryFile(file, { folder: targetFolder });
+        } else {
+          const dataUrl = await readFileAsDataURL(file);
+          addLibraryItem({
+            name: file.name, type: file.type, size: file.size, dataUrl,
+            kind: file.type.startsWith('image/') ? 'image' : 'file', folder: targetFolder,
+          });
+        }
+        uploaded += 1;
+      }
+      await refresh();
+      if (uploaded) notify(`${uploaded} file(s) uploaded`, 'success');
+    } catch (error) {
+      await refresh();
+      notify(error?.message || 'Upload failed', 'error');
+    } finally {
+      e.target.value = '';
     }
-    refresh(); notify(`${files.length} uploaded`, 'success'); e.target.value = '';
   }
 
-  function download(it) {
-    const a = document.createElement('a'); a.href = it.dataUrl; a.download = it.name; a.click();
+  async function download(item) {
+    try {
+      const url = await getLibraryFileUrl(item);
+      if (!url) throw new Error('File URL is unavailable.');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = item.name;
+      a.rel = 'noopener';
+      a.click();
+    } catch (error) {
+      notify(error?.message || 'Download failed', 'error');
+    }
+  }
+
+  async function remove(item) {
+    try {
+      if (supabaseConfigured()) await deleteLibraryFile(item.id);
+      else removeLibraryItem(item.id);
+      await refresh();
+      notify('Library item deleted', 'success');
+    } catch (error) {
+      notify(error?.message || 'Delete failed', 'error');
+    }
   }
 
   return (
     <div className="page page-transition">
       <PageHeader icon="library" title="Library" subtitle="Files, images, prompts, exports, assets."
-        note="Project 2 · local-first; Project 3 adds real storage"
+        note={supabaseConfigured() ? 'Private account storage · Supabase' : 'Local-only demo storage'}
         action={<label className="btn btn-primary btn-sm" style={{ cursor: 'pointer' }}><Icon name="upload" size={15} /> Upload<input type="file" multiple hidden onChange={onUpload} /></label>} />
 
       <div style={{ display: 'flex', gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>
@@ -40,22 +111,24 @@ export default function Library() {
         </select>
       </div>
 
-      {shown.length === 0 ? <GlassCard><p className="muted">Koi file nahi. Upload karein. (No fake data.)</p></GlassCard> : (
-        <div className="grid">
-          {shown.map((it) => (
-            <GlassCard key={it.id}>
-              {it.kind === 'image' ? <img src={it.dataUrl} alt={it.name} style={{ width: '100%', height: 110, objectFit: 'cover', borderRadius: 10, marginBottom: 8 }} />
-                : <div style={{ height: 110, display: 'grid', placeItems: 'center', border: '1px solid var(--border)', borderRadius: 10, marginBottom: 8 }}><Icon name="library" size={26} /></div>}
-              <h3 style={{ fontSize: '.9rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{it.name}</h3>
-              <p className="muted" style={{ fontSize: '.74rem' }}>{(it.size / 1024).toFixed(1)} KB · {it.folder}</p>
-              <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
-                <button className="btn btn-outline btn-sm" onClick={() => download(it)}><Icon name="download" size={13} /> Download</button>
-                <button className="btn btn-outline btn-sm" style={{ color: 'var(--danger)' }} onClick={() => { removeLibraryItem(it.id); refresh(); }}>Delete</button>
-              </div>
-            </GlassCard>
-          ))}
-        </div>
-      )}
+      {loadError ? <GlassCard><p className="muted">{loadError}</p><button className="btn btn-outline btn-sm" onClick={refresh}>Retry</button></GlassCard>
+        : loading ? <GlassCard><p className="muted">Loading Library…</p></GlassCard>
+          : shown.length === 0 ? <GlassCard><p className="muted">Koi file nahi. Upload karein. (No fake data.)</p></GlassCard> : (
+            <div className="grid">
+              {shown.map((item) => (
+                <GlassCard key={item.id}>
+                  {item.kind === 'image' ? <img src={item.dataUrl || item.previewUrl} alt={item.name} style={{ width: '100%', height: 110, objectFit: 'cover', borderRadius: 10, marginBottom: 8 }} />
+                    : <div style={{ height: 110, display: 'grid', placeItems: 'center', border: '1px solid var(--border)', borderRadius: 10, marginBottom: 8 }}><Icon name="library" size={26} /></div>}
+                  <h3 style={{ fontSize: '.9rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.name}</h3>
+                  <p className="muted" style={{ fontSize: '.74rem' }}>{(item.size / 1024).toFixed(1)} KB · {item.folder}</p>
+                  <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
+                    <button className="btn btn-outline btn-sm" onClick={() => download(item)}><Icon name="download" size={13} /> Download</button>
+                    <button className="btn btn-outline btn-sm" style={{ color: 'var(--danger)' }} onClick={() => remove(item)}>Delete</button>
+                  </div>
+                </GlassCard>
+              ))}
+            </div>
+          )}
     </div>
   );
 }

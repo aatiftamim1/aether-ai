@@ -1,23 +1,109 @@
+import { useState } from 'react';
 import Icon from '../components/Icon.jsx';
 import { PageHeader, GlassCard } from '../components/GlassCard.jsx';
+import { generateImage } from '../services/imageService.js';
+import { addLibraryItem, uploadLibraryFile } from '../services/libraryService.js';
+import { supabaseConfigured } from '../services/supabase.js';
+import { notify } from '../services/notify.js';
 
-// Image generation structure only. No real image API in Project 1.
 export default function ImageStudio() {
+  const [prompt, setPrompt] = useState('');
+  const [aspectRatio, setAspectRatio] = useState('1:1');
+  const [result, setResult] = useState(null);
+  const [generating, setGenerating] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  async function generate() {
+    if (generating || !prompt.trim()) return;
+    setGenerating(true);
+    setError('');
+    try {
+      const image = await generateImage({ prompt, aspectRatio });
+      setResult(image);
+      notify('Image generated', 'success');
+    } catch (generationError) {
+      setError(generationError?.message || 'Image generation failed.');
+      notify(generationError?.message || 'Image generation failed', 'error');
+    } finally {
+      setGenerating(false);
+    }
+  }
+
+  function downloadImage() {
+    if (!result?.imageDataUrl) return;
+    const mime = result.imageDataUrl.match(/^data:(image\/(?:png|jpeg|webp));base64,/)?.[1] || 'image/png';
+    const extension = mime === 'image/jpeg' ? 'jpg' : mime.split('/')[1];
+    const link = document.createElement('a');
+    link.href = result.imageDataUrl;
+    link.download = `aether-generated-${Date.now()}.${extension}`;
+    link.rel = 'noopener';
+    link.click();
+  }
+
+  async function saveToLibrary() {
+    if (!result?.imageDataUrl || saving) return;
+    setSaving(true);
+    try {
+      const response = await fetch(result.imageDataUrl);
+      const blob = await response.blob();
+      const extension = blob.type === 'image/jpeg' ? 'jpg' : (blob.type.split('/')[1] || 'png');
+      const name = `aether-generated-${Date.now()}.${extension}`;
+      if (supabaseConfigured()) {
+        await uploadLibraryFile(new File([blob], name, { type: blob.type || 'image/png' }), { folder: 'Generated', kind: 'image' });
+      } else {
+        const base64 = result.imageDataUrl.split(',')[1] || '';
+        addLibraryItem({ name, type: blob.type || 'image/png', size: Math.floor(base64.length * 3 / 4), dataUrl: result.imageDataUrl, folder: 'Generated', kind: 'image' });
+      }
+      notify('Image saved to Library', 'success');
+    } catch (saveError) {
+      notify(saveError?.message || 'Could not save image to Library.', 'error');
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
     <div className="page page-transition">
-      <PageHeader icon="image" title="Image Studio" subtitle="Generate, edit, and manage images."
-        note="No real image generation in Project 1"
-        action={<button className="btn btn-primary btn-sm" disabled title="Image generation is not configured in this build"><Icon name="sparkles" size={15} /> Generate</button>} />
+      <PageHeader icon="image" title="Image Studio" subtitle="Generate and save images with AETHER AI."
+        note="OpenRouter Image API · 5 generations per 24 hours · provider usage may cost credits"
+        action={<button className="btn btn-primary btn-sm" onClick={generate} disabled={generating || !prompt.trim()}><Icon name="sparkles" size={15} /> {generating ? 'Generating…' : 'Generate'}</button>} />
       <GlassCard style={{ marginBottom: 16 }}>
-        <div className="field"><label>Prompt</label>
-          <textarea className="textarea" placeholder="A luminous crystal castle under a violet nebula…" /></div>
-        <button className="btn btn-primary btn-sm" disabled title="Image generation is not configured in this build"><Icon name="sparkles" size={15} /> Generate (demo)</button>
+        <form onSubmit={(e) => { e.preventDefault(); void generate(); }}>
+          <div className="field"><label>Prompt</label>
+            <textarea className="textarea" rows={4} maxLength={2000} value={prompt} onChange={(e) => setPrompt(e.target.value)}
+              placeholder="A luminous crystal castle under a violet nebula, cinematic lighting, detailed fantasy concept art…" /></div>
+          <div className="field"><label>Aspect ratio</label>
+            <select className="input" style={{ maxWidth: 220 }} value={aspectRatio} onChange={(e) => setAspectRatio(e.target.value)}>
+              <option value="1:1">Square · 1:1</option>
+              <option value="3:2">Landscape · 3:2</option>
+              <option value="2:3">Portrait · 2:3</option>
+              <option value="4:3">Classic · 4:3</option>
+              <option value="3:4">Portrait · 3:4</option>
+              <option value="16:9">Wide · 16:9</option>
+              <option value="9:16">Vertical · 9:16</option>
+              <option value="21:9">Ultrawide · 21:9</option>
+            </select>
+          </div>
+          <button className="btn btn-primary btn-sm" type="submit" disabled={generating || !prompt.trim()}><Icon name="sparkles" size={15} /> {generating ? 'Generating…' : 'Generate image'}</button>
+        </form>
+        <p className="muted" style={{ fontSize: '.76rem', marginTop: 10 }}>Requires the deployed image Edge Function, server-side LLM_API_KEY, and reviewed migration 0008. Images are generated by a provider and may incur charges.</p>
+        {error ? <p className="muted" style={{ color: 'var(--danger)', marginTop: 10 }}>{error}</p> : null}
       </GlassCard>
-      <div className="grid">
-        {['Generation history', 'Variations', 'Gallery', 'Save to Library'].map((t) => (
-          <GlassCard key={t} clickable><h3>{t}</h3><p className="card-desc">Coming with image API in Project 2.</p></GlassCard>
-        ))}
-      </div>
+
+      {generating ? <GlassCard><p className="muted"><Icon name="sparkles" size={14} /> Creating your image…</p></GlassCard> : null}
+      {result?.imageDataUrl ? (
+        <GlassCard>
+          <img src={result.imageDataUrl} alt={prompt} style={{ display: 'block', width: '100%', maxHeight: 640, objectFit: 'contain', borderRadius: 12, background: 'var(--surface)' }} />
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
+            <div className="muted" style={{ fontSize: '.75rem' }}>{result.model}{typeof result.cost === 'number' ? ` · reported cost $${result.cost.toFixed(4)}` : ''}</div>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button className="btn btn-outline btn-sm" onClick={downloadImage}><Icon name="download" size={13} /> Download</button>
+              <button className="btn btn-outline btn-sm" onClick={saveToLibrary} disabled={saving}><Icon name="library" size={13} /> {saving ? 'Saving…' : 'Save to Library'}</button>
+            </div>
+          </div>
+        </GlassCard>
+      ) : null}
     </div>
   );
 }
