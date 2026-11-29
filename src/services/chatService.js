@@ -105,7 +105,7 @@ export async function updateConversation(id, patch) {
     const current = transientConversations.get(id);
     const next = { ...current, ...patch, updatedAt: Date.now() };
     transientConversations.set(id, next);
-    return { ...next, lastAddedMessage: nextMessage };
+    return next;
   }
   const user = await currentUser();
   if (user) {
@@ -211,7 +211,7 @@ export async function updateMessage(id, messageId, patch) {
     const conversation = transientConversations.get(id);
     const next = { ...conversation, messages: conversation.messages.map((message) => message.id === messageId ? { ...message, ...patch } : message), updatedAt: Date.now() };
     transientConversations.set(id, next);
-    return { ...next, lastAddedMessage: nextMessage };
+    return next;
   }
   const user = await currentUser();
   if (user) {
@@ -231,7 +231,7 @@ export async function deleteMessage(id, messageId) {
     const conversation = transientConversations.get(id);
     const next = { ...conversation, messages: conversation.messages.filter((message) => message.id !== messageId), updatedAt: Date.now() };
     transientConversations.set(id, next);
-    return { ...next, lastAddedMessage: nextMessage };
+    return next;
   }
   const user = await currentUser();
   if (user) {
