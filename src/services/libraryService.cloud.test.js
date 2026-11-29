@@ -25,7 +25,7 @@ vi.mock('./storage.js', () => ({
   uid: vi.fn((prefix) => prefix + '-test-id'),
 }));
 
-const { uploadLibraryFile, getLibraryFileUrl, listLibraryItems, LIBRARY_BUCKET } = await import('./libraryService.js');
+const { uploadLibraryFile, getLibraryFileUrl, listLibraryItems, deleteLibraryFile, LIBRARY_BUCKET } = await import('./libraryService.js');
 const USER_ID = '11111111-2222-4333-8444-555555555555';
 
 describe('private Library storage service', () => {
@@ -78,6 +78,26 @@ describe('private Library storage service', () => {
 
     await expect(getLibraryFileUrl({ storage_path: 'another-user/private-file.png' })).rejects.toThrow('not owned');
     expect(mocks.createSignedUrl).toHaveBeenCalledTimes(1);
+  });
+
+  it('deletes metadata and the private object only for the authenticated owner', async () => {
+    const item = { id: 'library-id', user_id: USER_ID, storage_path: USER_ID + '/private.txt' };
+    const maybeSingle = vi.fn().mockResolvedValue({ data: item, error: null });
+    const readEq = vi.fn(() => ({ maybeSingle }));
+    const select = vi.fn(() => ({ eq: readEq }));
+    const deleteEqUser = vi.fn().mockResolvedValue({ error: null });
+    const deleteEqId = vi.fn(() => ({ eq: deleteEqUser }));
+    const remove = vi.fn().mockResolvedValue({ error: null });
+    mocks.from.mockReturnValue({
+      select,
+      delete: vi.fn(() => ({ eq: deleteEqId })),
+    });
+    mocks.storageFrom.mockReturnValue({ remove });
+
+    await expect(deleteLibraryFile('library-id')).resolves.toBeUndefined();
+    expect(readEq).toHaveBeenCalledWith('id', 'library-id');
+    expect(deleteEqUser).toHaveBeenCalledWith('user_id', USER_ID);
+    expect(remove).toHaveBeenCalledWith([item.storage_path]);
   });
 
   it('lists cloud Library rows under the authenticated user scope', async () => {
