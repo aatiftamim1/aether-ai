@@ -40,13 +40,13 @@ async function requireUser() {
  * ownership = user.id; NOT trusting client user_id. returns metadata (no public URL).
  * progress via signed-upload + XHR; cancellation via `signal`; honest errors. NOT claiming live.
  */
-export async function uploadAttachment(file, { conversationId = 'pending', onProgress, signal } = {}) {
+export async function uploadAttachment(file, { conversationId = null, onProgress, signal } = {}) {
   const v = validateFile(file);
   if (!v.ok) throw new Error(v.error);
   if (signal?.aborted) throw new Error('cancelled');
   const user = await requireUser();
   const userId = user.id;
-  const safeConv = String(conversationId || 'pending').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 80);
+  const safeConv = String(conversationId || 'unassigned').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 80); // storage path only; NOT conversation_id
   const path = `${userId}/${safeConv}/${(crypto?.randomUUID?.() || String(Date.now()))}-${safeName(file.name)}`;
 
   // 1) get signed upload URL (private bucket; ownership path; RLS still applies)
@@ -57,7 +57,7 @@ export async function uploadAttachment(file, { conversationId = 'pending', onPro
   await uploadWithProgress(signed.signedUrl, file, { onProgress, signal });
 
   // 3) record metadata (user_id = verified user; conversation association) — requires 0004 table
-  const meta = { id: crypto?.randomUUID?.() || String(Date.now()), user_id: userId, conversation_id: conversationId || null, storage_path: path, name: file.name, type: file.type || null, size: file.size, created_at: new Date().toISOString() };
+  const meta = { id: crypto?.randomUUID?.() || String(Date.now()), user_id: userId, conversation_id: conversationId ? String(conversationId) : null, /* real id or NULL; never 'pending' */ storage_path: path, name: file.name, type: file.type || null, size: file.size, created_at: new Date().toISOString() };
   const { error: dbErr } = await supabase.from('attachments').insert(meta);
   if (dbErr) {
     // uploaded but metadata failed; do NOT claim success. (cleanup not auto-deleting user data)
@@ -79,6 +79,17 @@ function uploadWithProgress(url, file, { onProgress, signal }) {
     xhr.onabort = () => reject(new Error('cancelled'));
     xhr.send(file);
   });
+}
+
+/** Link an owned attachment to an owned message. RLS + server verify ownership; not trusting ids. NOT claiming. */
+export async function linkAttachmentToMessage(attachmentId, messageId) {
+  await requireUser();
+  // message ownership enforced by RLS on `messages` + `attachments`; both must be caller's.
+  const { data: msg } = await supabase.from('messages').select('id,user_id').eq('id', messageId).maybeSingle();
+  const { data: att } = await supabase.from('attachments').select('id,user_id').eq('id', attachmentId).maybeSingle();
+  if (!msg || !att) throw new Error('message or attachment not found / not owned');
+  const { error } = await supabase.from('attachments').update({ message_id: messageId }).eq('id', attachmentId);
+  if (error) throw new Error(error.message);
 }
 
 /** Signed download URL (private; ownership). NOT claiming. */

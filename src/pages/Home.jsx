@@ -181,7 +181,7 @@ export default function Home({ model, onModelChange }) {
       <div style={{ display: 'flex', justifyContent: 'center', gap: 8, padding: '0 16px' }}>
         {streaming ? <button className="btn btn-outline btn-sm" onClick={stop}><Icon name="x" size={13} /> Stop generation</button> : null}
       </div>
-      <ChatInput onSend={send} model={model} onModelChange={onModelChange} disabled={streaming} />
+      <ChatInput onSend={send} model={model} onModelChange={onModelChange} disabled={streaming} conversationId={conv?.id || null} />
     </div>
   );
 }

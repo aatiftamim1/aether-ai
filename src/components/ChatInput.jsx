@@ -5,12 +5,14 @@ import { MODELS } from '../data/navigation.js';
 import { uploadAttachment } from '../services/attachmentService.js';
 
 // Premium floating chat input. Visual controls only — no backend.
-export default function ChatInput({ onSend, model, onModelChange, disabled }) {
+export default function ChatInput({ onSend, model, onModelChange, disabled, conversationId, onCancelUpload }) {
   const [text, setText] = useState('');
   const [webSearch, setWebSearch] = useState(false);
   const [imageGen, setImageGen] = useState(false);
   const [attachments, setAttachments] = useState([]);
   const [attachMsg, setAttachMsg] = useState('');
+  const [uploadPct, setUploadPct] = useState(null);
+  const abortRef = useRef(null);
   const fileRef = useRef(null);
   const taRef = useRef(null);
 
@@ -19,9 +21,14 @@ export default function ChatInput({ onSend, model, onModelChange, disabled }) {
     if (!file) return;
     setAttachMsg('Uploading…');
     try {
-      const meta = await uploadAttachment(file, {}); // honest; requires private bucket + 0004 + signed-in
+      const controller = new AbortController(); abortRef.current = controller; setUploadPct(0);
+      const meta = await uploadAttachment(file, {
+        conversationId: conversationId || null, // real id or null; NOT 'pending'
+        signal: controller.signal, onProgress: (pct) => setUploadPct(pct),
+      });
       setAttachments((a) => [...a, meta]); setAttachMsg('Attached ' + meta.name);
     } catch (err) { setAttachMsg('Attach failed: ' + (err?.message || 'unknown')); } // NOT fake success
+    finally { abortRef.current = null; setUploadPct(null); }
   }
 
   function submit() {
@@ -56,6 +63,7 @@ export default function ChatInput({ onSend, model, onModelChange, disabled }) {
             <Icon name="paperclip" size={18} />
           </button>
           <input ref={fileRef} type="file" hidden onChange={onPickFile} />
+          {uploadPct !== null ? <button className="mini-btn" title="Cancel upload" aria-label="Cancel upload" onClick={() => { abortRef.current?.abort(); onCancelUpload?.(); }}>{uploadPct}% ✕</button> : null}
           {/* Image generation */}
           <button
             className={`chip tooltip ${imageGen ? 'on' : ''}`} data-tip="Image generation" type="button"
@@ -92,7 +100,7 @@ export default function ChatInput({ onSend, model, onModelChange, disabled }) {
           </span>
         </div>
       </div>
-      {attachMsg ? <div className="muted" style={{ textAlign: 'center', fontSize: '.72rem', marginTop: 4 }}>{attachMsg}</div> : null}
+      {attachMsg ? <div className="muted" style={{ textAlign: 'center', fontSize: '.72rem', marginTop: 4 }}>{attachMsg}{uploadPct !== null ? ` (${uploadPct}%)` : ''}</div> : null}
       <div className="composer-hint">Aether can make mistakes. Verify important information. · Secure AI backend when configured.</div>
     </div>
   );
