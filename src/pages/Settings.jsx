@@ -67,7 +67,7 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
 
       <GlassCard style={{ marginBottom: 14 }}>
         <h3 style={{ marginBottom: 4 }}>Privacy & Data</h3>
-        <Row label="Your data" desc="Chat history is stored in your signed-in Supabase account when configured."><span className="badge">local only</span></Row>
+        <Row label="Your data" desc="Chat history is stored in your signed-in Supabase account when configured."><span className="badge">chat backend</span></Row>
         <Row label="Clear local data"><button className="btn btn-outline btn-sm">Clear</button></Row>
       </GlassCard>
 
