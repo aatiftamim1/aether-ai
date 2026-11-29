@@ -126,6 +126,13 @@ export default function Home({ model, onModelChange }) {
               <button className="chip" style={{ marginTop: 12 }} onClick={toggleTemporary} aria-pressed={temporary}>
                 <Icon name={temporary ? 'check' : 'message'} size={14} /> {temporary ? 'Temporary chat ON' : 'Temporary chat'}
               </button>
+              <div className="starter-prompts" aria-label="Suggested prompts">
+                {['Help me build an app', 'Explain a difficult topic', 'Plan a project'].map((prompt) => (
+                  <button key={prompt} type="button" className="starter-prompt" onClick={() => void send(prompt)}>
+                    {prompt}<span aria-hidden="true">↗</span>
+                  </button>
+                ))}
+              </div>
             </div>
           </MagicReveal>
         ) : (
