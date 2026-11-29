@@ -24,7 +24,7 @@ export function getProvider() {
   return supabaseConfigured() ? { id: 'supabase-edge', name: 'AETHER Secure AI' } : localDemoProvider;
 }
 
-async function streamFromEdge({ messages, signal, onToken }) {
+async function streamFromEdge({ messages, model, signal, onToken }) {
   if (!supabase) throw new Error('Supabase is not configured. Add the public project URL and publishable key.');
   const { data, error: sessionError } = await supabase.auth.getSession();
   if (sessionError) throw new Error(sessionError.message);
@@ -38,7 +38,7 @@ async function streamFromEdge({ messages, signal, onToken }) {
       apikey: SUPABASE_PUBLIC_KEY,
       Authorization: `Bearer ${token}`,
     },
-    body: JSON.stringify({ messages }),
+    body: JSON.stringify({ messages, model }),
     signal,
   });
 
@@ -91,5 +91,5 @@ export async function streamChat({ messages, model, provider = getProvider(), on
     }
     return full;
   }
-  return streamFromEdge({ messages, signal, onToken });
+  return streamFromEdge({ messages, model, signal, onToken });
 }
