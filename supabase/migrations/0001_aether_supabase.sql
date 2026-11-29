@@ -292,7 +292,7 @@ returns boolean
 language plpgsql
 security invoker
 set search_path = ''
-as $
+as $function$
 declare
   v_user_id uuid;
   v_count integer;
@@ -318,7 +318,7 @@ begin
 
   return v_count <= 12;
 end;
-$;
+$function$;
 
 revoke all on function public.consume_chat_quota() from public, anon;
 grant execute on function public.consume_chat_quota() to authenticated;
