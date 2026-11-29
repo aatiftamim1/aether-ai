@@ -64,17 +64,37 @@ export default function Home({ model, onModelChange }) {
     setStreaming(true);
     const controller = new AbortController(); abortRef.current = controller;
     try {
-      const chatMessages = await Promise.all((historyMsgs || []).map(async (m) => {
+      const history = historyMsgs || [];
+      // Keep request payloads bounded: include only the newest three file contents.
+      // All attachment metadata remains in the conversation; older file bytes are
+      // fetched again only if the user attaches them to a new message.
+      const allAttachments = history.flatMap((message) => (message.attachments || []).map((attachment) => attachment));
+      const selectedAttachments = new Set(allAttachments.slice(-3).map((a) => a.id || a.storage_path || a.name));
+      const omittedAttachments = Math.max(0, allAttachments.length - selectedAttachments.size);
+      const chatMessages = [];
+      for (let messageIndex = 0; messageIndex < history.length; messageIndex += 1) {
+        const m = history[messageIndex];
         const role = m.role === 'ai' ? 'assistant' : 'user';
         const parts = [{ type: 'text', text: String(m.content || '') }];
         for (const a of (m.attachments || [])) {
-          const content = await readAttachmentContent(a).catch(() => null);
-          if (content?.dataUrl && String(a?.type || '').startsWith('image/')) parts.push({ type: 'image_url', image_url: { url: content.dataUrl } });
-          else if (typeof content?.text === 'string' && content.text) parts.push({ type: 'text', text: `\n\n[Attached file: ${a.name || 'file'}]\n${content.text}` });
+          const attachmentKey = a.id || a.storage_path || a.name;
+          if (!selectedAttachments.has(attachmentKey)) continue;
+          const fileContent = await readAttachmentContent(a).catch(() => null);
+          if (fileContent?.dataUrl && String(a?.type || '').startsWith('image/')) {
+            parts.push({ type: 'image_url', image_url: { url: fileContent.dataUrl } });
+          } else if (typeof fileContent?.text === 'string' && fileContent.text) {
+            const excerpt = fileContent.text.slice(0, 15_000);
+            parts.push({ type: 'text', text: `\n\n[Attached file: ${a.name || 'file'}]\n${excerpt}${fileContent.text.length > excerpt.length ? '\n[File text truncated for this request]' : ''}` });
+          } else if (a.name) {
+            parts.push({ type: 'text', text: `\n\n[Attached file: ${a.name}. Its content could not be extracted for this request.]` });
+          }
         }
-        const content = parts.length === 1 ? parts[0].text : parts;
-        return { role, content };
-      }));
+        if (messageIndex === history.length - 1 && omittedAttachments > 0) {
+          parts.push({ type: 'text', text: `\n\n[Note: ${omittedAttachments} older attachment(s) were omitted to keep this request within size limits.]` });
+        }
+        const messageContent = parts.length === 1 ? parts[0].text : parts;
+        chatMessages.push({ role, content: messageContent });
+      }
       await streamChat({
         messages: chatMessages, model, signal: controller.signal,
         onToken: (_chunk, full) => {

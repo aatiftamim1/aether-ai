@@ -24,6 +24,48 @@ export function readFileAsDataURL(file) {
   });
 }
 
+// Create a compact, bounded image payload for the AI request. The original file
+// remains in private Storage; only this temporary preview is sent to the model.
+export async function readImageForAI(file, { maxDimension = 1024, maxDataUrlChars = 350_000 } = {}) {
+  if (!file || !String(file.type || '').startsWith('image/')) throw new Error('an image file is required');
+  if (typeof document === 'undefined' || typeof URL?.createObjectURL !== 'function') {
+    const original = await readFileAsDataURL(file);
+    if (String(original).length > maxDataUrlChars) throw new Error('image preview is too large for the AI request');
+    return String(original);
+  }
+
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const image = await new Promise((resolve, reject) => {
+      const element = new Image();
+      element.onload = () => resolve(element);
+      element.onerror = () => reject(new Error('could not decode image for AI preview'));
+      element.src = objectUrl;
+    });
+    const sourceWidth = image.naturalWidth || image.width;
+    const sourceHeight = image.naturalHeight || image.height;
+    if (!sourceWidth || !sourceHeight) throw new Error('image has invalid dimensions');
+    let scale = Math.min(1, maxDimension / Math.max(sourceWidth, sourceHeight));
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('image preview is not supported in this browser');
+
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      canvas.width = Math.max(1, Math.round(sourceWidth * scale));
+      canvas.height = Math.max(1, Math.round(sourceHeight * scale));
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const quality = Math.max(0.42, 0.76 - attempt * 0.06);
+      const preview = canvas.toDataURL('image/webp', quality);
+      if (preview.length <= maxDataUrlChars) return preview;
+      scale *= 0.75;
+    }
+    throw new Error('image preview exceeds the AI request size limit');
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
 // Best-effort text extraction for supported text-like files. Never fake; returns null if unsupported.
 export async function extractText(file) {
   if (!file) return null;
@@ -167,9 +209,18 @@ export async function createSignedDownloadUrl(storagePath, expiresIn = 3600) {
 
 // Best-effort secure content read for AI analysis. Never stores content; returns null when unsupported/unavailable.
 const CONTENT_CACHE = new Map();
+const MAX_CACHE_ENTRIES = 4;
+function cacheContent(key, content) {
+  if (!key) return;
+  CONTENT_CACHE.delete(key);
+  if (content) CONTENT_CACHE.set(key, content);
+  while (CONTENT_CACHE.size > MAX_CACHE_ENTRIES) {
+    CONTENT_CACHE.delete(CONTENT_CACHE.keys().next().value);
+  }
+}
 export function rememberAttachmentContent(meta, content) {
   if (!meta?.id) return;
-  CONTENT_CACHE.set(meta.id, content ? { dataUrl: content.dataUrl || null, text: typeof content.text === 'string' ? content.text : null } : null);
+  cacheContent(meta.id, content ? { dataUrl: content.dataUrl || null, text: typeof content.text === 'string' ? content.text : null } : null);
 }
 function isTextLike(type, name) {
   const t = String(type || '').toLowerCase();
@@ -201,7 +252,7 @@ export async function readAttachmentContent(meta) {
         const res = await fetch(url);
         if (!res.ok) throw new Error('attachment download failed HTTP ' + res.status);
         const blob = await res.blob();
-        result = { dataUrl: await blobToDataURL(blob), text: null };
+        result = { dataUrl: await readImageForAI(blob), text: null };
       } else if (isTextLike(type, name)) {
         const res = await fetch(url);
         if (!res.ok) throw new Error('attachment download failed HTTP ' + res.status);
@@ -211,6 +262,6 @@ export async function readAttachmentContent(meta) {
   } catch {
     result = null;
   }
-  if (key && result) CONTENT_CACHE.set(key, result);
+  if (key && result) cacheContent(key, result);
   return result;
 }

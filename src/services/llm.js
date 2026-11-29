@@ -55,6 +55,19 @@ async function streamFromEdge({ messages, model, signal, onToken }) {
   let buffer = '';
   let full = '';
   let done = false;
+  const processLine = (line) => {
+    if (!line.startsWith('data:')) return;
+    const raw = line.slice(5).trim();
+    if (!raw || raw === '[DONE]') return;
+    let event;
+    try { event = JSON.parse(raw); } catch { return; }
+    if (event.error) throw new Error(event.error.message || 'AI provider stream failed.');
+    const tokenText = event.choices?.[0]?.delta?.content;
+    if (typeof tokenText === 'string' && tokenText) {
+      full += tokenText;
+      onToken?.(tokenText, full);
+    }
+  };
 
   while (!done) {
     if (signal?.aborted) {
@@ -66,20 +79,11 @@ async function streamFromEdge({ messages, model, signal, onToken }) {
     buffer += decoder.decode(part.value || new Uint8Array(), { stream: !done });
     const lines = buffer.split(/\r?\n/);
     buffer = lines.pop() || '';
-    for (const line of lines) {
-      if (!line.startsWith('data:')) continue;
-      const raw = line.slice(5).trim();
-      if (!raw || raw === '[DONE]') continue;
-      let event;
-      try { event = JSON.parse(raw); } catch { continue; }
-      if (event.error) throw new Error(event.error.message || 'AI provider stream failed.');
-      const tokenText = event.choices?.[0]?.delta?.content;
-      if (typeof tokenText === 'string' && tokenText) {
-        full += tokenText;
-        onToken?.(tokenText, full);
-      }
-    }
+    for (const line of lines) processLine(line);
   }
+  // Some providers close the stream without a final newline. Process the last
+  // buffered SSE event instead of silently dropping its final token.
+  if (buffer.trim()) processLine(buffer);
   return full;
 }
 

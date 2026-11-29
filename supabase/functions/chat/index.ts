@@ -44,12 +44,12 @@ Deno.serve(async (req: Request) => {
   if (authError || !authData.user) return json({ error: 'Invalid or expired session' }, 401);
 
   const length = Number(req.headers.get('content-length') || 0);
-  if (length > 100_000) return json({ error: 'Request is too large' }, 413);
+  if (length > 1_250_000) return json({ error: 'Request is too large' }, 413);
 
   let payload: { messages?: unknown; model?: unknown };
   try {
     const rawBody = await req.text();
-    if (rawBody.length > 100_000) return json({ error: 'Request is too large' }, 413);
+    if (rawBody.length > 1_250_000) return json({ error: 'Request is too large' }, 413);
     payload = JSON.parse(rawBody);
   } catch {
     return json({ error: 'Request body must be valid JSON' }, 400);
@@ -61,6 +61,7 @@ Deno.serve(async (req: Request) => {
 
   const messages: Array<{ role: 'user' | 'assistant'; content: string | Array<{ type: string; text?: string; image_url?: { url: string } }> }> = [];
   let totalChars = 0;
+  let imageCount = 0;
   for (const item of payload.messages) {
     if (!item || typeof item !== 'object') return json({ error: 'Invalid message format' }, 400);
     const role = (item as Record<string, unknown>).role;
@@ -88,7 +89,16 @@ Deno.serve(async (req: Request) => {
           if (totalChars > 80_000) return json({ error: 'Conversation context is too large' }, 413);
           parts.push({ type: 'text', text: t });
         } else if (pt === 'image_url' && (p as any).image_url && typeof (p as any).image_url.url === 'string') {
-          parts.push({ type: 'image_url', image_url: { url: String((p as any).image_url.url) } });
+          const imageUrl = String((p as any).image_url.url);
+          // Accept only compact inline image previews. Remote URLs are intentionally
+          // rejected so the provider cannot be asked to fetch arbitrary user URLs.
+          if (!/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]*={0,2}$/.test(imageUrl)) {
+            return json({ error: 'Image content must be an inline base64 image preview' }, 400);
+          }
+          if (imageUrl.length > 350_000) return json({ error: 'Image preview is too large; attach a smaller image' }, 413);
+          imageCount += 1;
+          if (imageCount > 3) return json({ error: 'Attach no more than 3 images per AI request' }, 413);
+          parts.push({ type: 'image_url', image_url: { url: imageUrl } });
         } else {
           return json({ error: 'Unsupported content part' }, 400);
         }
