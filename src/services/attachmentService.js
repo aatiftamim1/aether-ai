@@ -141,6 +141,19 @@ export async function listAttachmentsForMessage(messageId) {
   if (error) throw new Error(error.message);
   return data || [];
 }
+/** Delete an owned attachment (metadata first, then storage). Honest about partial cleanup failures. */
+export async function deleteAttachment(attachmentId) {
+  if (!attachmentId) throw new Error('attachmentId is required');
+  const user = await requireUser();
+  const { data: att, error: readErr } = await supabase.from('attachments')
+    .select('id,user_id,storage_path').eq('id', attachmentId).maybeSingle();
+  if (readErr || !att || att.user_id !== user.id) throw new Error('attachment not found / not owned');
+  const { error: dbErr } = await supabase.from('attachments').delete().eq('id', attachmentId).eq('user_id', user.id);
+  if (dbErr) throw new Error(dbErr.message);
+  const { error: storageErr } = await supabase.storage.from(ATTACHMENT_BUCKET).remove([att.storage_path]);
+  if (storageErr) throw new Error('attachment metadata deleted, but storage cleanup failed: ' + storageErr.message);
+}
+
 /** Signed download URL (private; ownership). NOT claiming. */
 export async function createSignedDownloadUrl(storagePath, expiresIn = 3600) {
   const user = await requireUser();

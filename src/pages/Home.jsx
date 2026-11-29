@@ -11,7 +11,7 @@ import {
   pinConversation, archiveConversation,
 } from '../services/chatService.js';
 import { streamChat } from '../services/llm.js';
-import { linkAttachmentToMessage, readAttachmentContent } from '../services/attachmentService.js';
+import { linkAttachmentToMessage, readAttachmentContent, deleteAttachment } from '../services/attachmentService.js';
 import { saveMessage } from '../services/savedService.js';
 
 // Main dashboard: conversation-first, ChatGPT-clean + luxury fantasy.
@@ -140,6 +140,16 @@ export default function Home({ model, onModelChange }) {
 
   async function onDelete(id) { if (!conv) return; const u = await deleteMessage(conv.id, id); setMessages(u?.messages || messages.filter((m) => m.id !== id)); }
 
+  async function onDeleteAttachment(attachmentId) {
+    if (!attachmentId) return;
+    try {
+      await deleteAttachment(attachmentId);
+      setMessages((cur) => cur.map((m) => ({ ...m, attachments: (m.attachments || []).filter((a) => a?.id !== attachmentId) })));
+    } catch (e) {
+      setMessages((cur) => [...cur, { id: `attach-delete-err-${Date.now()}`, role: 'ai', content: `[Attachment delete failed] ${e?.message || 'unknown'}`, error: true }]);
+    }
+  }
+
   function onEdit(id) { setEditingId(id); }
 
   async function submitEdit(id, newText) {
@@ -199,7 +209,7 @@ export default function Home({ model, onModelChange }) {
                 <EditBox key={m.id} initial={m.content} onSubmit={(t) => submitEdit(m.id, t)} onCancel={() => setEditingId(null)} />
               ) : (
                 <Message key={m.id} id={m.id} role={m.role} content={m.content} attachments={m.attachments}
-                  onCopy={onCopy} onRegenerate={onRegenerate} onSave={onSave} onEdit={onEdit} onDelete={onDelete} />
+                  onCopy={onCopy} onRegenerate={onRegenerate} onSave={onSave} onEdit={onEdit} onDelete={onDelete} onDeleteAttachment={onDeleteAttachment} />
               )
             ))}
             {streaming && (messages[messages.length - 1]?.role !== 'ai' || !messages[messages.length - 1]?.content) ? (
