@@ -170,7 +170,7 @@ export default function Home({ model, onModelChange }) {
     } catch (e) {
       setMessages((cur) => [...cur, { id: `error-${Date.now()}`, role: 'ai', content: `[Backend error] ${e?.message || 'Unable to save this message.'}`, error: true }]);
     }
-  }, [conv, temporary, messages, ensureConv, runAssistant]);
+  }, [ensureConv, runAssistant]);
 
   const stop = useCallback(() => { abortRef.current?.abort(); setStreaming(false); }, []);
 
