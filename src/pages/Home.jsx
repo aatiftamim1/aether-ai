@@ -57,7 +57,7 @@ export default function Home({ model, onModelChange }) {
     return c;
   }
 
-  async function runAssistant(c, historyMsgs) {
+  async function runAssistant(c, historyMsgs, { webSearch = false } = {}) {
     const aiMsg = await addMessage(c.id, { role: 'ai', content: '' });
     const aiId = aiMsg?.messages?.[aiMsg.messages.length - 1]?.id;
     setMessages(aiMsg?.messages || []);
@@ -96,7 +96,7 @@ export default function Home({ model, onModelChange }) {
         chatMessages.push({ role, content: messageContent });
       }
       await streamChat({
-        messages: chatMessages, model, signal: controller.signal,
+        messages: chatMessages, model, webSearch, signal: controller.signal,
         onToken: (_chunk, full) => {
           setMessages((cur) => cur.map((m) => (m.id === aiId ? { ...m, content: full } : m)));
         },
@@ -124,7 +124,7 @@ export default function Home({ model, onModelChange }) {
         try { if (a?.id && msgId) await linkAttachmentToMessage(a.id, msgId); }
         catch (e) { setMessages((cur) => [...cur, { id: `attach-err-${Date.now()}`, role: 'ai', content: `[Attachment link failed] ${e?.message || 'unknown'}. Message and uploaded file preserved.`, error: true }]); }
       }
-      await runAssistant(c, hist);
+      await runAssistant(c, hist, { webSearch: !!opts.webSearch });
     } catch (e) {
       setMessages((cur) => [...cur, { id: `error-${Date.now()}`, role: 'ai', content: `[Backend error] ${e?.message || 'Unable to save this message.'}`, error: true }]);
     }
