@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Icon from './Icon.jsx';
 import { NAVIGATION } from '../data/navigation.js';
 import { listConversations } from '../services/chatService.js';
@@ -48,12 +48,12 @@ export default function Sidebar({ activeRoute, onNavigate, collapsed, onToggleCo
     return () => { active = false; };
   }, []);
 
-  const live = convs.filter((c) => !c.temporary && !c.archived);
-  const pinned = live.filter((c) => c.pinned && (c.title || '').toLowerCase().includes(q)).map((c) => c.title);
-  const recent = [...live].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
-    .filter((c) => !c.pinned && (c.title || '').toLowerCase().includes(q)).slice(0, 8).map((c) => c.title);
+  const live = useMemo(() => convs.filter((c) => !c.temporary && !c.archived), [convs]);
+  const pinned = useMemo(() => live.filter((c) => c.pinned && (c.title || '').toLowerCase().includes(q)).map((c) => c.title), [live, q]);
+  const recent = useMemo(() => [...live].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+    .filter((c) => !c.pinned && (c.title || '').toLowerCase().includes(q)).slice(0, 8).map((c) => c.title), [live, q]);
   // real folders derived from conversations; no hardcoded list
-  const folders = Array.from(new Set(live.map((c) => c.folder).filter(Boolean))).sort();
+  const folders = useMemo(() => Array.from(new Set(live.map((c) => c.folder).filter(Boolean))).sort(), [live]);
 
   // top-level items (New Chat handled by dedicated button; Search Chats rendered)
   const topItems = NAVIGATION.filter((n) => !n.type && n.id !== 'new-chat');

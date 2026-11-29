@@ -1,11 +1,11 @@
-import { useRef, useState } from 'react';
+import { memo, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
 import Dropdown, { DropdownItem } from './Dropdown.jsx';
 import { MODELS } from '../data/navigation.js';
 import { uploadAttachment, readImageForAI, extractText, rememberAttachmentContent } from '../services/attachmentService.js';
 
 // Premium floating chat input. Visual controls only — no backend.
-export default function ChatInput({ onSend, model, onModelChange, disabled, conversationId, onCancelUpload }) {
+function ChatInput({ onSend, model, onModelChange, disabled, conversationId, onCancelUpload }) {
   const [text, setText] = useState('');
   const [webSearch, setWebSearch] = useState(false);
   const [attachments, setAttachments] = useState([]);
@@ -129,3 +129,5 @@ export default function ChatInput({ onSend, model, onModelChange, disabled, conv
     </div>
   );
 }
+
+export default memo(ChatInput);

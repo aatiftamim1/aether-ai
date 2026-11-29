@@ -5,16 +5,22 @@ import { listConversations, searchConversations } from '../services/chatService.
 
 export default function SearchChats() {
   const [q, setQ] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
   const [results, setResults] = useState([]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQuery(q), 250);
+    return () => clearTimeout(timer);
+  }, [q]);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const r = q.trim() ? await searchConversations(q) : await listConversations();
+      const r = debouncedQuery.trim() ? await searchConversations(debouncedQuery) : await listConversations();
       if (!cancelled) setResults(r);
     })();
     return () => { cancelled = true; };
-  }, [q]);
+  }, [debouncedQuery]);
 
   return (
     <div className="page page-transition">

@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, memo, useMemo } from 'react';
 import hljs from 'highlight.js/lib/core';
 import DOMPurify from 'dompurify';
 
@@ -80,8 +80,9 @@ function escapeHtml(s) { return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<'
 // We render highlighted code inside a pre/code; hljs returns escaped text + <span class>.
 // To stay XSS-safe WITHOUT dangerouslySetInnerHTML for arbitrary content, we
 // only use hljs output (which escapes the source) inside a code element.
-export default function Markdown({ text }) {
-  const lines = String(text ?? '').split('\n');
+export default memo(function Markdown({ text }) {
+  return useMemo(() => {
+    const lines = String(text ?? '').split('\n');
   const blocks = [];
   let i = 0; let key = 0;
 
@@ -128,5 +129,6 @@ export default function Markdown({ text }) {
     blocks.push(<p key={`p${key++}`}>{renderInline(line, `p${key}`)}</p>); i++;
   }
 
-  return <div className="md">{blocks}</div>;
-}
+    return <div className="md">{blocks}</div>;
+  }, [text]);
+});

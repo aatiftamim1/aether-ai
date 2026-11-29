@@ -1,8 +1,9 @@
+import { memo } from 'react';
 import Icon from './Icon.jsx';
 import Markdown from './Markdown.jsx';
 
 // A single chat message. User = plain; AI = safe markdown + actions.
-export default function Message({ id, role, content, attachments, onCopy, onRegenerate, onSave, onEdit, onDelete, onDeleteAttachment, streaming }) {
+function Message({ id, role, content, attachments, onCopy, onRegenerate, onSave, onEdit, onDelete, onDeleteAttachment, streaming }) {
   const isUser = role === 'user';
   return (
     <div className={`msg ${isUser ? 'user' : 'ai'}`}>
@@ -40,3 +41,5 @@ export default function Message({ id, role, content, attachments, onCopy, onRege
     </div>
   );
 }
+
+export default memo(Message);

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Icon from '../components/Icon.jsx';
 import ChatInput from '../components/ChatInput.jsx';
 import Message from '../components/Message.jsx';
@@ -50,14 +50,14 @@ export default function Home({ model, onModelChange }) {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
-  async function ensureConv() {
+  const ensureConv = useCallback(async () => {
     if (conv) return conv;
     const c = await createConversation({ title: 'New Chat', temporary });
     if (!temporary) setConv(c);
     return c;
-  }
+  }, [conv, temporary]);
 
-  async function runAssistant(c, historyMsgs, { webSearch = false } = {}) {
+  const runAssistant = useCallback(async (c, historyMsgs, { webSearch = false } = {}) => {
     const aiMsg = await addMessage(c.id, { role: 'ai', content: '' });
     const aiId = aiMsg?.messages?.[aiMsg.messages.length - 1]?.id;
     setMessages(aiMsg?.messages || []);
@@ -107,9 +107,9 @@ export default function Home({ model, onModelChange }) {
       void updateMessage(c.id, aiId, { content: `[Error] ${e?.message || e}`, error: true });
       setMessages((cur) => cur.map((m) => (m.id === aiId ? { ...m, content: `[Error] ${e?.message || e}`, error: true } : m)));
     } finally { setStreaming(false); abortRef.current = null; }
-  }
+  }, [model]);
 
-  async function send(text, opts = {}) {
+  const send = useCallback(async (text, opts = {}) => {
     if (streaming) return;
     try {
       const c = await ensureConv();
@@ -128,13 +128,13 @@ export default function Home({ model, onModelChange }) {
     } catch (e) {
       setMessages((cur) => [...cur, { id: `error-${Date.now()}`, role: 'ai', content: `[Backend error] ${e?.message || 'Unable to save this message.'}`, error: true }]);
     }
-  }
+  }, [conv, temporary, messages, ensureConv, runAssistant]);
 
-  function stop() { abortRef.current?.abort(); setStreaming(false); }
+  const stop = useCallback(() => { abortRef.current?.abort(); setStreaming(false); }, []);
 
-  function onCopy(id) { const m = messages.find((x) => x.id === id); if (m) navigator.clipboard?.writeText(m.content); }
+  const onCopy = useCallback((id) => { const m = messages.find((x) => x.id === id); if (m) navigator.clipboard?.writeText(m.content); }, [messages]);
 
-  async function onRegenerate(id) {
+  const onRegenerate = useCallback(async (id) => {
     if (!conv || streaming) return;
     // find last user message before this AI message
     const idx = messages.findIndex((m) => m.id === id);
@@ -146,9 +146,9 @@ export default function Home({ model, onModelChange }) {
     const trimmed = messages.slice(0, idx);
     setMessages(trimmed);
     await runAssistant(conv, trimmed);
-  }
+  }, [conv, streaming, messages, deleteMessage, runAssistant]);
 
-  async function onSave(id) {
+  const onSave = useCallback(async (id) => {
     const m = messages.find((x) => x.id === id); if (!m || !conv) return;
     try {
       await saveMessage({ conversationId: conv.id, messageId: id, content: m.content, title: conv.title });
@@ -156,11 +156,11 @@ export default function Home({ model, onModelChange }) {
     } catch (e) {
       setMessages((cur) => [...cur, { id: 'save-error-' + Date.now(), role: 'ai', content: '[Save error] ' + (e?.message || 'Unable to save message.'), error: true }]);
     }
-  }
+  }, [messages, conv, saveMessage]);
 
-  async function onDelete(id) { if (!conv) return; const u = await deleteMessage(conv.id, id); setMessages(u?.messages || messages.filter((m) => m.id !== id)); }
+  const onDelete = useCallback(async (id) => { if (!conv) return; const u = await deleteMessage(conv.id, id); setMessages(u?.messages || messages.filter((m) => m.id !== id)); }, [conv, messages, deleteMessage]);
 
-  async function onDeleteAttachment(attachmentId) {
+  const onDeleteAttachment = useCallback(async (attachmentId) => {
     if (!attachmentId) return;
     try {
       await deleteAttachment(attachmentId);
@@ -168,11 +168,11 @@ export default function Home({ model, onModelChange }) {
     } catch (e) {
       setMessages((cur) => [...cur, { id: `attach-delete-err-${Date.now()}`, role: 'ai', content: `[Attachment delete failed] ${e?.message || 'unknown'}`, error: true }]);
     }
-  }
+  }, [deleteAttachment]);
 
-  function onEdit(id) { setEditingId(id); }
+  const onEdit = useCallback((id) => { setEditingId(id); }, []);
 
-  async function submitEdit(id, newText) {
+  const submitEdit = useCallback(async (id, newText) => {
     if (!conv) return;
     const idx = messages.findIndex((m) => m.id === id);
     const trimmed = messages.slice(0, idx); // drop edited + everything after
@@ -182,9 +182,9 @@ export default function Home({ model, onModelChange }) {
     setMessages(withEdit?.messages || [...trimmed, { id, role: 'user', content: newText }]);
     setEditingId(null);
     await runAssistant(conv, withEdit?.messages || [...trimmed, { role: 'user', content: newText }]);
-  }
+  }, [conv, messages, updateConversation, addMessage, runAssistant]);
 
-  function toggleTemporary() { setTemporary((t) => !t); }
+  const toggleTemporary = useCallback(() => { setTemporary((t) => !t); }, []);
 
   return (
     <div className="chat">
