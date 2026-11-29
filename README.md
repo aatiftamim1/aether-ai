@@ -18,7 +18,7 @@ The repo is configured for the **AETHER AI** Supabase project. The public projec
 
 **Never add a Supabase service-role/secret key to Vite variables, frontend files, or GitHub.** Put server-only secrets in Supabase Edge Function secrets or a trusted backend environment.
 
-The Supabase client is in `src/services/supabase.js`. `supabaseConfigured()` checks whether the environment is set, and `supabasePing()` performs a lightweight Auth client check. The selected Supabase project is active; its public schema currently has no application tables, so chat/data persistence is not yet migrated to Supabase.
+The Supabase client is in `src/services/supabase.js`. `supabaseConfigured()` checks whether the environment is set, and `supabasePing()` performs a lightweight Auth client check. The selected Supabase project is active; migrations `0001_aether_supabase` + `0002_backend_hardening` are applied (9 RLS tables); `chat` is `ACTIVE` + `verify_jwt`. Server-only `LLM_*` Edge secrets still required for real AI.
 
 ## Design
 
@@ -28,6 +28,8 @@ Minimal · Clean · Elegant · Premium · Magical · Futuristic · Responsive. H
 
 Home · Explore · AI Agents · Projects · Software Studio · Image Studio · Cyber Lab · Business · Library · History · Saved · Themes · Settings.
 
-## Backend status\n\nThe `backend-deploy` branch contains the authenticated Supabase chat proxy, email authentication UI, RLS-scoped conversation/message, agent, project, saved-item and preference persistence, and the initial database migration. See [`docs/BACKEND.md`](docs/BACKEND.md) for setup. Both database migrations are applied and the `chat` Edge Function is deployed with JWT verification enabled. A server-side `LLM_API_KEY` still needs to be configured in Supabase before real AI responses work. Library file-content storage and long-term memory persistence are still pending.\n\n## Scope and honesty
+## Backend status
 
-UI/demo features remain illustrative until connected to real backend APIs. Business numbers, AI responses, and security findings are not real unless returned by their actual integrations.
+The `backend-deploy` branch contains the authenticated Supabase chat proxy (`supabase/functions/chat/index.ts`), email authentication UI (`AuthGate`/`AuthPanel`), RLS-scoped persistence, and migrations. See [`docs/BACKEND.md`](docs/BACKEND.md).
+
+Verified for project `fjzdiezqninvwvbeulnf`: migrations `0001_aether_supabase` + `0002_backend_hardening` applied; tables `profiles`, `user_settings`, `projects`, `project_files`, `agents`, `conversations`, `messages`, `saved`, `chat_rate_limits` with **RLS enabled**; `chat` Edge Function `ACTIVE`, `verify_jwt=true`. A server-only `LLM_API_KEY` (+ `LLM_API_URL`, `LLM_MODEL_CORE`, OpenRouter `https://openrouter.ai/api/v1/chat/completions`) must still be set in Supabase Edge secrets for **real AI**; not verified here and no secrets committed. Library file-content storage and long-term memory persistence remain pending.
