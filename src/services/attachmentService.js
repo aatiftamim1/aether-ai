@@ -92,6 +92,27 @@ export async function linkAttachmentToMessage(attachmentId, messageId) {
   if (error) throw new Error(error.message);
 }
 
+/** List attachments owned by the caller for a conversation (RLS-scoped). Honest; no fake. */
+export async function listAttachmentsForConversation(conversationId) {
+  await requireUser();
+  const { data, error } = await supabase.from('attachments')
+    .select('id,user_id,conversation_id,message_id,storage_path,name,type,size,created_at')
+    .eq('conversation_id', conversationId)
+    .order('created_at', { ascending: true });
+  if (error) throw new Error(error.message);
+  return data || [];
+}
+
+/** List attachments owned by the caller for a message. */
+export async function listAttachmentsForMessage(messageId) {
+  await requireUser();
+  const { data, error } = await supabase.from('attachments')
+    .select('id,user_id,conversation_id,message_id,storage_path,name,type,size,created_at')
+    .eq('message_id', messageId)
+    .order('created_at', { ascending: true });
+  if (error) throw new Error(error.message);
+  return data || [];
+}
 /** Signed download URL (private; ownership). NOT claiming. */
 export async function createSignedDownloadUrl(storagePath, expiresIn = 3600) {
   await requireUser();
