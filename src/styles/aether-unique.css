@@ -57,7 +57,7 @@ body::before {
 }
 .btn-primary { border-radius: var(--r-md); }
 .orb { position: relative; }
-.orb::after { content: ""; position: absolute; inset: -3px; border-radius: inherit; border: 1px solid var(--glow); opacity: .5; }
+.orb::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; border: 1px solid var(--glow); opacity: .5; }
 
 /* hairline violet glow border on focus/active */
 .nav-item.active { box-shadow: var(--glow-border); }

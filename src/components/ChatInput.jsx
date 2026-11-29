@@ -66,15 +66,15 @@ export default function ChatInput({ onSend, model, onModelChange, disabled }) {
             {MODELS.map((m) => <DropdownItem key={m} active={m === model} onClick={() => onModelChange?.(m)}>{m}</DropdownItem>)}
           </Dropdown>
 
-          {/* Voice input */}
-          <button className="icon-btn tooltip" data-tip="Voice input" aria-label="Voice input" type="button">
-            <Icon name="mic" size={18} />
-          </button>
-
-          {/* Send — magical energy orb */}
-          <button className="orb tooltip" data-tip="Send" aria-label="Send" type="button" onClick={submit} disabled={disabled || !text.trim()}>
-            <Icon name="send" size={17} />
-          </button>
+          {/* Voice input + Send: separate, never overlap; send on far right */}
+          <span className="composer-actions">
+            <button className="icon-btn tooltip composer-mic" data-tip="Voice input" aria-label="Voice input" type="button">
+              <Icon name="mic" size={18} />
+            </button>
+            <button className="orb tooltip composer-send" data-tip="Send" aria-label="Send" type="button" onClick={submit} disabled={disabled || !text.trim()}>
+              <Icon name="send" size={17} />
+            </button>
+          </span>
         </div>
       </div>
       <div className="composer-hint">Aether can make mistakes. Verify important information. · Secure AI backend when configured.</div>

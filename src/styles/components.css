@@ -127,8 +127,24 @@
 .composer:focus-within { box-shadow: var(--glow-accent), var(--shadow); }
 .composer-input { width: 100%; border: none; background: none; outline: none; resize: none; padding: 8px 10px; font-size: 0.95rem; color: var(--text); max-height: 160px; line-height: 1.5; }
 .composer-input::placeholder { color: var(--muted); }
-.composer-bar { display: flex; align-items: center; gap: 4px; padding: 4px 4px 2px; }
-.composer-bar .spacer { flex: 1; }
+.composer-bar { display: flex; align-items: center; gap: 8px; padding: 4px 4px 2px; flex-wrap: nowrap; min-width: 0; }
+.composer-bar .spacer { flex: 1 1 auto; min-width: 4px; }
+.composer-bar .icon-btn, .composer-bar .orb, .composer-bar .chip, .composer-bar .dropdown { flex-shrink: 0; }
+/* mic + send group: separate, spaced, send on far right, no overlap */
+.composer-actions { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; margin-left: 4px; }
+.composer-actions .composer-mic { flex-shrink: 0; }
+.composer-actions .composer-send { flex-shrink: 0; margin-left: 2px; }
+/* input never tucks under buttons; own line above bar */
+.composer-input { flex: 1 1 auto; min-width: 0; }
+@media (max-width: 880px) {
+  .composer-wrap { padding: var(--sp-3) var(--sp-3) var(--sp-4); }
+  .composer-bar { gap: 6px; }
+  .composer-actions { gap: 8px; margin-left: 4px; }
+}
+@media (max-width: 520px) {
+  .composer-bar { gap: 6px; }
+  .composer-actions { gap: 8px; }
+}
 .composer-divider { width: 1px; height: 22px; background: var(--border); margin: 0 4px; }
 
 /* toggle chip */
