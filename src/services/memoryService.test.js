@@ -20,7 +20,7 @@ vi.mock('./storage.js', () => ({
   uid: vi.fn((prefix) => prefix + '-test-id'),
 }));
 
-const { createMemory, getActiveMemoryContext, listMemories } = await import('./memoryService.js');
+const { createMemory, updateMemory, getActiveMemoryContext, listMemories } = await import('./memoryService.js');
 const USER_ID = '11111111-2222-4333-8444-555555555555';
 
 describe('user-managed Memory service', () => {
@@ -83,6 +83,21 @@ describe('user-managed Memory service', () => {
     expect(context).toContain('[preference] Prefers Roman Urdu');
     expect(context).toContain('[project] Working on AETHER AI');
     expect(limit).toHaveBeenCalledWith(2);
+  });
+
+  it('updates only the authenticated owner memory row', async () => {
+    const row = { id: 'memory-id', user_id: USER_ID, content: 'Updated note', category: 'workflow', active: true };
+    const maybeSingle = vi.fn().mockResolvedValue({ data: row, error: null });
+    const select = vi.fn(() => ({ maybeSingle }));
+    const eqUser = vi.fn(() => ({ select }));
+    const eqId = vi.fn(() => ({ eq: eqUser }));
+    const update = vi.fn(() => ({ eq: eqId }));
+    mocks.from.mockReturnValue({ update });
+
+    await expect(updateMemory('memory-id', { content: ' Updated note ', category: 'workflow' })).resolves.toEqual(row);
+    expect(update).toHaveBeenCalledWith({ content: 'Updated note', category: 'workflow' });
+    expect(eqId).toHaveBeenCalledWith('id', 'memory-id');
+    expect(eqUser).toHaveBeenCalledWith('user_id', USER_ID);
   });
 
   it('lists memories scoped to the authenticated user', async () => {
