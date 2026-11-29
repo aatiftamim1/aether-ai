@@ -73,15 +73,15 @@ Deno.serve(async (req: Request) => {
     messages.push({ role, content: clean });
   }
 
+  const providerKey = Deno.env.get('LLM_API_KEY');
+  if (!providerKey) return json({ error: 'AI provider is not configured. Add LLM_API_KEY to Supabase Edge Function secrets.' }, 503);
+
   const { data: allowed, error: quotaError } = await supabase.rpc('consume_chat_quota');
   if (quotaError) {
     console.error('Chat quota check failed:', quotaError.message);
     return json({ error: 'Chat service is not ready. Apply the reviewed database migration first.' }, 503);
   }
   if (allowed !== true) return json({ error: 'Rate limit reached. Please wait a minute and try again.' }, 429);
-
-  const providerKey = Deno.env.get('LLM_API_KEY');
-  if (!providerKey) return json({ error: 'AI provider is not configured. Add LLM_API_KEY to Supabase Edge Function secrets.' }, 503);
 
   const providerUrl = Deno.env.get('LLM_API_URL') || 'https://api.openai.com/v1/chat/completions';
   let parsedUrl: URL;
