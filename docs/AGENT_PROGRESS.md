@@ -78,3 +78,15 @@ Verified branch commit at start of this snapshot: `c3b5f6b703fdd6592f845e07a6ed7
 4. Set/verify server-side OpenRouter secrets without exposing values.
 5. Continue browser profiling on Android/mobile and reproduce the exact hang.
 6. Review migrations 0004–0008 individually before any live application.
+
+
+## Follow-up code review — 2026-11-30
+
+- Reviewed prepared migrations `0004`–`0009` against the current client adapters and Edge Function source.
+- Found that `0004_attachments.sql` lacked explicit Data API table grants even though the attachment client needs authenticated SELECT/INSERT/UPDATE/DELETE.
+- Updated `0004_attachments.sql` to grant those four privileges to `authenticated` while retaining the owner RLS policy.
+- Set the private `attachments` bucket's server-side file size limit to 10 MiB to match the client upload validator.
+- The migration remains **prepared only and NOT applied** to Supabase.
+- Follow-up commit: `6ac7ce39ba8608540334d1d359614a8151956ce4`.
+- Cloudflare Pages production build/deploy for that commit: **success**.
+- GitHub frontend build and Supabase Edge Function type-check workflows for that commit: **success**.
