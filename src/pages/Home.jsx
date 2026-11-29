@@ -70,8 +70,11 @@ export default function Home({ model, onModelChange }) {
       // user message. It is never stored in conversation history or elevated
       // to a browser-controlled system role.
       let memoryContext = '';
-      try { memoryContext = await getActiveMemoryContext(); }
-      catch (error) { console.warn('Memory context unavailable:', error?.message || error); }
+      // Temporary chats intentionally do not read saved Memory.
+      if (!c?.temporary) {
+        try { memoryContext = await getActiveMemoryContext(); }
+        catch (error) { console.warn('Memory context unavailable:', error?.message || error); }
+      }
       // Keep request payloads bounded: include only the newest three file contents.
       // All attachment metadata remains in the conversation; older file bytes are
       // fetched again only if the user attaches them to a new message.
