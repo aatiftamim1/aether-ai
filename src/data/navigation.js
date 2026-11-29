@@ -33,6 +33,7 @@ export const NAVIGATION = [
       { id: 'history', label: 'History', icon: 'history', route: 'history' },
       { id: 'saved', label: 'Saved', icon: 'bookmark', route: 'saved' },
       { id: 'themes', label: 'Themes', icon: 'palette', route: 'themes' },
+      { id: 'owner-admin', label: 'Owner Admin', icon: 'crown', route: 'owner-admin' },
       { id: 'settings', label: 'Settings', icon: 'settings', route: 'settings' },
     ],
   },
@@ -41,7 +42,7 @@ export const NAVIGATION = [
 export const PAGE_TITLES = {
   home: 'Home', 'search-chats': 'Search Chats', explore: 'Explore', agents: 'AI Agents',
   projects: 'Projects', 'software-studio': 'Software Studio', 'image-studio': 'Image Studio',
-  'cyber-lab': 'Cyber Lab', business: 'Business & Earnings', library: 'Library',
+  'cyber-lab': 'Cyber Lab', 'owner-admin': 'Owner Admin', business: 'Business & Earnings', library: 'Library',
   history: 'History', saved: 'Saved', themes: 'Themes', settings: 'Settings',
 };
 

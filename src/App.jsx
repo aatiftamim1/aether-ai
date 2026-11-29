@@ -16,6 +16,7 @@ import History from './pages/History.jsx';
 import Saved from './pages/Saved.jsx';
 import Themes from './pages/Themes.jsx';
 import Settings from './pages/Settings.jsx';
+import OwnerAdmin from './pages/OwnerAdmin.jsx';
 import { PAGE_TITLES, MODELS } from './data/navigation.js';
 import { DEFAULT_THEME, THEMES } from './data/themes.js';
 import { pickRandom, customThemeCss } from './lib/themeUtils.js';
@@ -134,6 +135,7 @@ function AppContent() {
             totalThemes={allThemes.length}
           />
         );
+      case 'owner-admin': return <OwnerAdmin />;
       case 'settings': return <Settings theme={theme} onThemeChange={applyTheme} model={model} onModelChange={setModel} />;
       default: return <Home key={chatKey} model={model} onModelChange={setModel} />;
     }
