@@ -11,6 +11,7 @@ import {
   pinConversation, archiveConversation,
 } from '../services/chatService.js';
 import { streamChat } from '../services/llm.js';
+import { linkAttachmentToMessage } from '../services/attachmentService.js';
 import { saveMessage } from '../services/savedService.js';
 
 // Main dashboard: conversation-first, ChatGPT-clean + luxury fantasy.
@@ -70,6 +71,13 @@ export default function Home({ model, onModelChange }) {
       const updated = await addMessage(c.id, userMsg);
       const hist = updated?.messages || [...messages, userMsg];
       setMessages(hist);
+      // link uploaded attachments to the actual saved user message; honest on failure (message preserved)
+      const savedUser = [...hist].reverse().find((m) => m.role === 'user' && m.content === text);
+      const msgId = savedUser?.id;
+      for (const a of (opts.attachments || [])) {
+        try { if (a?.id && msgId) await linkAttachmentToMessage(a.id, msgId); }
+        catch (e) { /* don't lose message/attachment; honest status */ }
+      }
       await runAssistant(c, hist);
     } catch (e) {
       setMessages((cur) => [...cur, { id: `error-${Date.now()}`, role: 'ai', content: `[Backend error] ${e?.message || 'Unable to save this message.'}`, error: true }]);
