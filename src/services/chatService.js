@@ -189,9 +189,7 @@ export async function addMessage(id, message) {
       attachments: message.attachments || [],
     }).select('id,role,content,attachments,created_at').single();
     if (error) throw new Error(error.message);
-    const conversation = await getConversation(id);
-    if (conversation) conversation.messages.push(fromBackendMessage(data));
-    return conversation;
+    return getConversation(id);
   }
   const conversation = localAll().find((item) => item.id === id);
   if (!conversation) return null;
