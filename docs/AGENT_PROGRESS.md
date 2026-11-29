@@ -27,8 +27,8 @@ Verified branch commit at start of this snapshot: `c3b5f6b703fdd6592f845e07a6ed7
 - Migrations `0004`–`0008` remain unapplied.
 - Image Edge Function is not deployed.
 - Migration `0009` remains unapplied until reviewed and explicitly approved.
-- Current repository chat function source has not been confirmed identical to the deployed version.
-- Real OpenRouter chat requires server-side `LLM_API_KEY` and configured model access; secret values were not inspected.
+- Deployed `chat` version 8 was compared with repository source and is stale: it defaults to OpenAI, supports text-only messages, and lacks current OpenRouter, inline-image, and web-search request behavior.
+- Real OpenRouter chat requires server-side `LLM_API_KEY` and configured model access; secret values were not inspected. Do not deploy the newer source until reviewed and explicitly approved.
 - Auth leaked-password protection is disabled and requires a dashboard setting change.
 - Website hang root cause is not fully confirmed; real Android/mobile browser reproduction and profiling are still pending.
 - Real authenticated upload/download, two-user RLS isolation, and end-to-end provider tests remain pending.
