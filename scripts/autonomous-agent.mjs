@@ -60,13 +60,16 @@ for (let attempt = 1; attempt <= 3; attempt++) {
   if (!patch.trim()) throw new Error('Agent returned no patch; stopping without commit.');
   const files = [...patch.matchAll(/^diff --git a\/(.+?) b\/(.+)$/gm)].map((m) => [m[1], m[2]]);
   if (!files.length || patch.includes('deleted file mode') || patch.includes('rename from') ||
+      patch.includes('new file mode 120000') || patch.includes('old mode 120000') ||
       files.some(([a, b]) => a !== b || !allowed(a))) {
     throw new Error('Patch contains an out-of-scope, renamed, or deleted path. No commit created.');
   }
   run('git', ['apply', '--check'], { input: patch });
   run('git', ['apply'], { input: patch });
-  const changed = run('git', ['diff', '--name-only']).split('\n').filter(Boolean);
-  if (!changed.length || changed.some((p) => !allowed(p))) {
+  const status = run('git', ['status', '--porcelain', '--untracked-files=all']).split('\n').filter(Boolean);
+  const changed = status.map((line) => line.slice(3)).filter(Boolean);
+  if (!changed.length || status.some((line) => line.startsWith(' D') || line.startsWith('D ')) ||
+      changed.some((p) => !allowed(p))) {
     throw new Error('Working diff escaped the allowed file scope. No commit created.');
   }
   try {
