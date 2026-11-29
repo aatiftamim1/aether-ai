@@ -13,6 +13,7 @@
 - Image attachment previews are compressed and bounded before sending. Only the newest three attachment contents are sent per request; PDF/Word files can be uploaded but are not text-extracted by the current client.
 - Provider URL and model are selected on the server with `LLM_API_URL`, `LLM_MODEL`, and optional per-tier model settings. The browser sends only one of the fixed Aether tier labels; it cannot select arbitrary provider model IDs.
 - The clearly labeled local demo provider is available only when explicitly selected; it is not a real AI fallback.
+- Library now has a cloud adapter for authenticated private uploads, owner-scoped metadata listing, short-lived signed download/preview URLs, and deletion. Local-only mode remains available when Supabase is not configured. Cloud Library requires migration `0005_library_storage.sql`, which is prepared but **not applied**.
 
 ## Required browser environment
 
@@ -34,11 +35,11 @@ Do not put `LLM_API_KEY` in GitHub source files, `.env.example` with a real valu
 
 ## Database setup
 
-The schema is defined by `supabase/migrations/0001_aether_supabase.sql` and the follow-up `supabase/migrations/0002_backend_hardening.sql`. Together they create the profiles, settings, projects, project-file metadata, agents, conversations, messages, saved and chat rate-limit tables; enable RLS; add ownership checks; harden function search paths; optimize RLS expressions; and grant authenticated Data API privileges.
+The core schema is defined by `supabase/migrations/0001_aether_supabase.sql` and `0002_backend_hardening.sql`. Together they create the profiles, settings, projects, project-file metadata, agents, conversations, messages, saved and chat rate-limit tables; enable RLS; add ownership checks; harden function search paths; optimize RLS expressions; and grant authenticated Data API privileges.
 
-**Migrations `0001` and `0002` have been applied** to the configured Supabase project. Read-only verification confirmed 9 application tables, all with RLS enabled. `0004_attachments.sql` is prepared in GitHub but **not applied**; the private `attachments` table/bucket are therefore not ready until it is reviewed and explicitly approved.
+**Migrations 0001 and 0002 have been applied** to the configured Supabase project. Read-only verification confirmed 9 application tables, all with RLS enabled. `0004_attachments.sql` and `0005_library_storage.sql` are prepared in GitHub but **not applied**; their private Storage buckets/tables are therefore not ready until they are reviewed and explicitly approved. Migration `0003_owner_roles.sql` is in the repository and its live status must be confirmed separately before relying on owner-role functionality.
 
-New public tables are not automatically exposed to the Data API on new Supabase projects. This migration explicitly grants the required privileges to the authenticated role; RLS remains mandatory and is enabled on every application table.
+New public tables are not automatically exposed to the Data API on new Supabase projects. Each new migration must explicitly grant the required privileges to authenticated users; RLS remains mandatory and enabled on every application table.
 
 ## Chat function deployment status
 
@@ -57,8 +58,9 @@ The workflow does not apply database migrations. No production deployment or mig
 
 - Frontend checks: run `pnpm install --frozen-lockfile`, `pnpm test`, and `pnpm build`.
 - Edge Function: type-check with Deno and exercise authenticated, unauthenticated, invalid-payload, quota-limit and provider-error paths in a non-production environment.
-- Database: after applying the migration in an approved environment, verify RLS isolation using two separate test users and run Supabase security/performance advisors.
+- Database: after applying each migration in an approved environment, verify RLS isolation using two separate test users and run Supabase security/performance advisors.
+- Library: CI unit tests cover the client adapter's ownership-scoped paths; a live upload/download/delete flow still requires migration 0005, authenticated account testing, and explicit migration approval.
 
 ## Known scope
 
-Library file-content storage and long-term memory still need dedicated storage/schema adapters. Agent, project, project-file metadata and saved-message adapters are implemented but still require live two-user RLS tests after the migration is applied.
+Long-term Memory still needs dedicated schema, persistence/retrieval adapters, user review controls, and integration into AI context. Agent, project, project-file metadata and saved-message adapters are implemented but still require live two-user RLS tests after the migration is applied.
