@@ -3,6 +3,7 @@ import SupabaseStatus from '../components/SupabaseStatus.jsx';
 import Icon from '../components/Icon.jsx';
 import { PageHeader, GlassCard } from '../components/GlassCard.jsx';
 import { MODELS } from '../data/navigation.js';
+import { supabase, supabaseConfigured } from '../services/supabase.js';
 
 function Row({ label, desc, children }) {
   return (
@@ -24,6 +25,8 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
   const [notif, setNotif] = useState(saved.notif ?? true);
   const [motion, setMotion] = useState(saved.motion ?? true);
   const [glow, setGlow] = useState(saved.glow ?? true);
+  const [accountEmail, setAccountEmail] = useState('');
+  React.useEffect(() => { if (supabaseConfigured() && supabase) supabase.auth.getUser().then(({ data }) => setAccountEmail(data.user?.email || '')); }, []);
   // persist (Project 2 §11; Project 3 syncs server-side)
   React.useEffect(() => {
     try { localStorage.setItem(SKEY, JSON.stringify({ memory, notif, motion, glow })); } catch {}
@@ -34,6 +37,13 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
   return (
     <div className="page page-transition">
       <PageHeader icon="settings" title="Settings" subtitle="Account, AI, appearance, privacy." />
+
+      <GlassCard style={{ marginBottom: 14 }}>
+        <h3 style={{ marginBottom: 4 }}>Account</h3>
+        <Row label={accountEmail || 'Signed-in account'} desc="Supabase Auth session">
+          {supabaseConfigured() ? <button className="btn btn-outline btn-sm" onClick={() => supabase?.auth.signOut()}>Sign out</button> : <span className="badge">Local demo</span>}
+        </Row>
+      </GlassCard>
 
       <GlassCard style={{ marginBottom: 14 }}>
         <h3 style={{ marginBottom: 4 }}>AI</h3>
@@ -57,7 +67,7 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
 
       <GlassCard style={{ marginBottom: 14 }}>
         <h3 style={{ marginBottom: 4 }}>Privacy & Data</h3>
-        <Row label="Your data" desc="Frontend demo — nothing stored in Project 1."><span className="badge">local only</span></Row>
+        <Row label="Your data" desc="Chat history is stored in your signed-in Supabase account when configured."><span className="badge">local only</span></Row>
         <Row label="Clear local data"><button className="btn btn-outline btn-sm">Clear</button></Row>
       </GlassCard>
 
@@ -67,7 +77,7 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
       </GlassCard>
 
       <GlassCard style={{ marginTop: 14 }}>
-        <h3 style={{ marginBottom: 4 }}>Backend & Database (Project 3)</h3>
+        <h3 style={{ marginBottom: 4 }}>Backend & Database</h3>
         <SupabaseStatus />
       </GlassCard>
     </div>
