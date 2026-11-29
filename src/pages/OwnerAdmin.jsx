@@ -24,7 +24,8 @@ export default function OwnerAdmin() {
   const { status, isOwner, reason, refresh } = useOwner();
   const [db, setDb] = useState({ ok: false, reason: 'checking…' });
 
-  useEffect(() => { supabasePing().then(setDb).catch(() => setDb({ ok: false, reason: 'unreachable' })); }, []);
+  function checkDb() { setDb({ ok: false, reason: 'checking…' }); supabasePing().then(setDb).catch(() => setDb({ ok: false, reason: 'unreachable' })); }
+  useEffect(() => { checkDb(); }, []);
 
   // gate: signed-out / non-owner / error never see admin
   if (status === 'loading') return <div className="page page-transition"><p className="muted">Checking owner access…</p></div>;
@@ -49,6 +50,7 @@ export default function OwnerAdmin() {
           <span className="stat-label">Supabase</span>
           <span className="stat-value">{supabaseConfigured() ? (db.ok ? '✓' : '—') : '—'}</span>
           <span className="muted" style={{ fontSize: '.74rem' }}>{supabaseConfigured() ? db.reason : 'not configured'}</span>
+          <button className="mini-btn" title="Re-check Supabase" aria-label="Re-check Supabase" onClick={checkDb} style={{ marginTop: 6 }}><Icon name="refresh" size={13} /></button>
         </GlassCard>
         <GlassCard className="stat">
           <span className="stat-label">AI provider</span>
