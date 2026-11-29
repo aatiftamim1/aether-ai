@@ -40,16 +40,16 @@ The schema is defined by `supabase/migrations/0001_aether_supabase.sql` and the 
 
 New public tables are not automatically exposed to the Data API on new Supabase projects. This migration explicitly grants the required privileges to the authenticated role; RLS remains mandatory and is enabled on every application table.
 
-## Deploying the chat function — NOT DEPLOYED
+## Chat function deployment status
 
-The `chat` Edge Function is deployed and ACTIVE with JWT verification enabled. The GitHub Actions workflow `.github/workflows/deploy-chat.yml` remains manual-only and deploys only the `chat` Edge Function. It expects GitHub Actions secrets `SUPABASE_ACCESS_TOKEN` and `SUPABASE_PROJECT_ID`.
+The previously deployed `chat` Edge Function was verified ACTIVE with JWT verification enabled. The latest source changes on `backend-deploy` (including web search and image payload validation) have **not** been deployed by this work. The GitHub Actions workflow `.github/workflows/deploy-chat.yml` remains manual-only and deploys only the `chat` Edge Function. It expects GitHub Actions secrets `SUPABASE_ACCESS_TOKEN` and `SUPABASE_PROJECT_ID`.
 
 Before the latest source can provide real AI chat:
 1. Review and explicitly deploy the current `chat` Edge Function source.
 2. Set `LLM_API_KEY` in Supabase Dashboard → Edge Functions → Secrets.
-2. Optionally set `LLM_API_URL` and model-tier variables.
-3. Confirm the provider account has access to the configured models.
-4. Sign in to AETHER and test an authenticated chat request.
+3. Optionally set `LLM_API_URL` and model-tier variables.
+4. Confirm the provider account has access to the configured models.
+5. Sign in to AETHER and test an authenticated chat request.
 
 The workflow does not apply database migrations. No production deployment or migration was performed during this work.
 
