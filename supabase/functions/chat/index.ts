@@ -1,25 +1,136 @@
-// PROJECT 3 — secure AI proxy skeleton (Supabase Edge Function).
-// NOT tested/deployed. Server-side key only. Verify auth + rate limit + usage.
-// Real streaming: pipe provider stream back. NOT implemented here.
+// AETHER AI — authenticated, server-side AI chat proxy.
+// User JWT is verified before any provider request. Database quota checks run
+// through the caller's RLS-scoped client. Provider credentials never reach the browser.
 
-// deno-lint-ignore no-explicit-any
-export default async function handler(req: Request): Promise<Response> {
-  if (req.method !== 'POST') return new Response('method not allowed', { status: 405 });
+import { createClient } from 'npm:@supabase/supabase-js@2';
 
-  // 1) verify caller auth (Supabase JWT) — implement
-  // const user = await verifyJwt(req.headers.get('Authorization')); if (!user) return 401;
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, apikey, x-client-info, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Vary': 'Origin',
+};
 
-  // 2) rate limit + credit check — implement
-
-  // 3) read body { messages, model } — validate — implement
-  // const { messages, model } = await req.json();
-
-  // 4) call provider with SERVER key (never exposed to client):
-  // const key = Deno.env.get('LLM_API_KEY'); // server-only secret
-  // stream provider; record usage; return streaming response.
-
-  return new Response(
-    JSON.stringify({ error: 'not implemented', note: 'scaffold; verify auth/rate-limit/provider/streaming/usage' }),
-    { status: 501, headers: { 'Content-Type': 'application/json' } }
-  );
+function json(data: unknown, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json; charset=utf-8' },
+  });
 }
+
+function getBearerToken(header: string | null) {
+  const match = header?.match(/^Bearer\s+(.+)$/i);
+  return match?.[1]?.trim() || null;
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
+
+  const token = getBearerToken(req.headers.get('Authorization'));
+  const apiKey = req.headers.get('apikey');
+  if (!token || !apiKey) return json({ error: 'Authentication required' }, 401);
+
+  const supabaseUrl = Deno.env.get('SUPABASE_URL');
+  if (!supabaseUrl) return json({ error: 'Backend is not configured' }, 503);
+
+  // This client carries the caller's JWT. All database operations remain under RLS.
+  const supabase = createClient(supabaseUrl, apiKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  });
+
+  const { data: authData, error: authError } = await supabase.auth.getUser(token);
+  if (authError || !authData.user) return json({ error: 'Invalid or expired session' }, 401);
+
+  const length = Number(req.headers.get('content-length') || 0);
+  if (length > 100_000) return json({ error: 'Request is too large' }, 413);
+
+  let payload: { messages?: unknown };
+  try {
+    payload = await req.json();
+  } catch {
+    return json({ error: 'Request body must be valid JSON' }, 400);
+  }
+
+  if (!Array.isArray(payload.messages) || payload.messages.length < 1 || payload.messages.length > 32) {
+    return json({ error: 'Provide between 1 and 32 chat messages' }, 400);
+  }
+
+  const messages: Array<{ role: 'user' | 'assistant'; content: string }> = [];
+  let totalChars = 0;
+  for (const item of payload.messages) {
+    if (!item || typeof item !== 'object') return json({ error: 'Invalid message format' }, 400);
+    const role = (item as Record<string, unknown>).role;
+    const content = (item as Record<string, unknown>).content;
+    if ((role !== 'user' && role !== 'assistant') || typeof content !== 'string') {
+      return json({ error: 'Only user and assistant text messages are accepted' }, 400);
+    }
+    const clean = content.trim();
+    if (!clean || clean.length > 20_000) return json({ error: 'Message content is empty or too long' }, 400);
+    totalChars += clean.length;
+    if (totalChars > 80_000) return json({ error: 'Conversation context is too large' }, 413);
+    messages.push({ role, content: clean });
+  }
+
+  const { data: allowed, error: quotaError } = await supabase.rpc('consume_chat_quota');
+  if (quotaError) {
+    console.error('Chat quota check failed:', quotaError.message);
+    return json({ error: 'Chat service is not ready. Apply the reviewed database migration first.' }, 503);
+  }
+  if (allowed !== true) return json({ error: 'Rate limit reached. Please wait a minute and try again.' }, 429);
+
+  const providerKey = Deno.env.get('LLM_API_KEY');
+  if (!providerKey) return json({ error: 'AI provider is not configured. Add LLM_API_KEY to Supabase Edge Function secrets.' }, 503);
+
+  const providerUrl = Deno.env.get('LLM_API_URL') || 'https://api.openai.com/v1/chat/completions';
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(providerUrl);
+  } catch {
+    return json({ error: 'LLM_API_URL must be a valid HTTPS URL' }, 500);
+  }
+  if (parsedUrl.protocol !== 'https:' && parsedUrl.hostname !== 'localhost' && parsedUrl.hostname !== '127.0.0.1') {
+    return json({ error: 'LLM_API_URL must use HTTPS' }, 500);
+  }
+
+  const model = Deno.env.get('LLM_MODEL') || 'gpt-4o-mini';
+  let upstream: Response;
+  try {
+    upstream = await fetch(providerUrl, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${providerKey}`,
+        'Content-Type': 'application/json',
+        Accept: 'text/event-stream',
+      },
+      body: JSON.stringify({
+        model,
+        messages,
+        stream: true,
+        stream_options: { include_usage: true },
+      }),
+      signal: AbortSignal.timeout(90_000),
+    });
+  } catch (error) {
+    console.error('AI provider request failed:', error instanceof Error ? error.message : 'unknown error');
+    return json({ error: 'AI provider is temporarily unavailable' }, 502);
+  }
+
+  if (!upstream.ok) {
+    // Do not forward provider response bodies: they can contain sensitive diagnostics.
+    console.error('AI provider returned HTTP', upstream.status);
+    return json({ error: 'AI provider rejected the request', providerStatus: upstream.status }, 502);
+  }
+  if (!upstream.body) return json({ error: 'AI provider returned an empty stream' }, 502);
+
+  return new Response(upstream.body, {
+    status: 200,
+    headers: {
+      ...corsHeaders,
+      'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-cache, no-transform',
+      'X-Accel-Buffering': 'no',
+    },
+  });
+});
