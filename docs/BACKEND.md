@@ -5,6 +5,7 @@
 - Supabase Auth email/password sign-up, sign-in and password reset.
 - Browser uses only the Supabase publishable key.
 - Chat history is stored in `conversations` and `messages` under the signed-in user's RLS context.
+- AI agents, projects, project-file metadata and saved messages are persisted in their own user-scoped tables with RLS.
 - AI requests go through `supabase/functions/chat`; provider credentials stay server-side.
 - Chat function validates the user JWT, validates request size/roles, enforces a database-backed quota of 12 requests per minute per user, then proxies an OpenAI-compatible streaming response.
 - Provider URL and model are selected on the server with `LLM_API_URL`, `LLM_MODEL`, and optional per-tier model settings. The browser sends only one of the fixed Aether tier labels; it cannot select arbitrary provider model IDs.
@@ -30,7 +31,7 @@ Do not put `LLM_API_KEY` in GitHub source files, `.env.example` with a real valu
 
 ## Database setup — NOT APPLIED
 
-The reviewed initial schema is `supabase/migrations/0001_aether_supabase.sql`. It creates the profiles, settings, projects, agents, conversations, messages, saved and chat rate-limit tables; enables RLS; adds ownership checks; and grants authenticated Data API privileges.
+The reviewed initial schema is `supabase/migrations/0001_aether_supabase.sql`. It creates the profiles, settings, projects, project-file metadata, agents, conversations, messages, saved and chat rate-limit tables; enables RLS; adds ownership checks; and grants authenticated Data API privileges.
 
 **This migration has not been applied to the live Supabase project.** The chat function's quota RPC will return a configuration error until the migration is applied. Review the SQL and take a database backup before applying it in the Supabase SQL Editor or via an approved migration workflow.
 
@@ -56,4 +57,4 @@ The workflow does not apply database migrations. No production deployment is per
 
 ## Known scope
 
-Agent, project, library, saved-item and memory modules still need their own Supabase persistence adapters. They must not be described as server-persisted until those adapters and RLS tests are complete.
+Library file-content storage and long-term memory still need dedicated storage/schema adapters. Agent, project, project-file metadata and saved-message adapters are implemented but still require live two-user RLS tests after the migration is applied.
