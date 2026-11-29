@@ -105,7 +105,7 @@ export async function updateConversation(id, patch) {
     const current = transientConversations.get(id);
     const next = { ...current, ...patch, updatedAt: Date.now() };
     transientConversations.set(id, next);
-    return next;
+    return { ...next, lastAddedMessage: nextMessage };
   }
   const user = await currentUser();
   if (user) {
@@ -183,7 +183,7 @@ export async function addMessage(id, message) {
     const nextMessage = { id: uid('msg'), createdAt: Date.now(), ...message };
     const next = { ...conversation, messages: [...conversation.messages, nextMessage], updatedAt: Date.now() };
     transientConversations.set(id, next);
-    return next;
+    return { ...next, lastAddedMessage: nextMessage };
   }
   const user = await currentUser();
   if (user) {
@@ -195,14 +195,15 @@ export async function addMessage(id, message) {
       attachments: message.attachments || [],
     }).select('id,role,content,attachments,created_at').single();
     if (error) throw new Error(error.message);
-    return getConversation(id);
+    const conv = await getConversation(id);
+    return conv ? { ...conv, lastAddedMessage: { id: data.id, role: data.role==='assistant'?'ai':data.role, content: data.content, attachments: data.attachments||[], createdAt: data.created_at } } : conv;
   }
   const conversation = localAll().find((item) => item.id === id);
   if (!conversation) return null;
   const nextMessage = { id: uid('msg'), createdAt: Date.now(), ...message };
   const next = { ...conversation, messages: [...(conversation.messages || []), nextMessage], updatedAt: Date.now() };
   localSave(localAll().map((item) => item.id === id ? next : item));
-  return next;
+  return { ...next, lastAddedMessage: nextMessage };
 }
 
 export async function updateMessage(id, messageId, patch) {
@@ -210,7 +211,7 @@ export async function updateMessage(id, messageId, patch) {
     const conversation = transientConversations.get(id);
     const next = { ...conversation, messages: conversation.messages.map((message) => message.id === messageId ? { ...message, ...patch } : message), updatedAt: Date.now() };
     transientConversations.set(id, next);
-    return next;
+    return { ...next, lastAddedMessage: nextMessage };
   }
   const user = await currentUser();
   if (user) {
@@ -230,7 +231,7 @@ export async function deleteMessage(id, messageId) {
     const conversation = transientConversations.get(id);
     const next = { ...conversation, messages: conversation.messages.filter((message) => message.id !== messageId), updatedAt: Date.now() };
     transientConversations.set(id, next);
-    return next;
+    return { ...next, lastAddedMessage: nextMessage };
   }
   const user = await currentUser();
   if (user) {

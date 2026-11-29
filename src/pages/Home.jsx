@@ -71,12 +71,11 @@ export default function Home({ model, onModelChange }) {
       const updated = await addMessage(c.id, userMsg);
       const hist = updated?.messages || [...messages, userMsg];
       setMessages(hist);
-      // link uploaded attachments to the actual saved user message; honest on failure (message preserved)
-      const savedUser = [...hist].reverse().find((m) => m.role === 'user' && m.content === text);
-      const msgId = savedUser?.id;
+      // link uploaded attachments to the EXACT saved user message id; honest on failure (message+file preserved)
+      const msgId = updated?.lastAddedMessage?.id || hist[hist.length - 1]?.id || null;
       for (const a of (opts.attachments || [])) {
         try { if (a?.id && msgId) await linkAttachmentToMessage(a.id, msgId); }
-        catch (e) { /* don't lose message/attachment; honest status */ }
+        catch (e) { setMessages((cur) => [...cur, { id: `attach-err-${Date.now()}`, role: 'ai', content: `[Attachment link failed] ${e?.message || 'unknown'}. Message and uploaded file preserved.`, error: true }]); }
       }
       await runAssistant(c, hist);
     } catch (e) {
