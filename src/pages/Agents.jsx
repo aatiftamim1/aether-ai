@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Icon from '../components/Icon.jsx';
 import { PageHeader, GlassCard } from '../components/GlassCard.jsx';
 import {
@@ -59,13 +59,17 @@ function AgentForm({ agent, onSave, onCancel }) {
 }
 
 export default function Agents() {
-  const [agents, setAgents] = useState(listAgents);
+  const [agents, setAgents] = useState([]);
   const [editing, setEditing] = useState(null); // null | 'new' | agent
-  const refresh = () => setAgents(listAgents());
+  const [loadError, setLoadError] = useState('');
+  const refresh = async () => { const rows = await listAgents(); setAgents(rows); return rows; };
+  useEffect(() => { refresh().catch((e) => setLoadError(e?.message || 'Unable to load agents.')); }, []);
 
-  function onSave(data) {
-    if (editing && editing !== 'new') updateAgent(editing.id, data); else createAgent(data);
-    setEditing(null); refresh();
+  async function onSave(data) {
+    try {
+      if (editing && editing !== 'new') await updateAgent(editing.id, data); else await createAgent(data);
+      setEditing(null); setLoadError(''); await refresh();
+    } catch (e) { setLoadError(e?.message || 'Unable to save agent.'); }
   }
 
   return (
@@ -74,6 +78,7 @@ export default function Agents() {
         note="Project 2 · local-first; Project 3 adds server persistence"
         action={<button className="btn btn-primary btn-sm" onClick={() => setEditing('new')}><Icon name="plus" size={15} /> New Agent</button>} />
 
+      {loadError ? <p className="muted">{loadError}</p> : null}
       {editing ? <AgentForm agent={editing === 'new' ? null : editing} onSave={onSave} onCancel={() => setEditing(null)} /> : null}
 
       {agents.length === 0 ? (
@@ -96,9 +101,9 @@ export default function Agents() {
               </div>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 <button className="btn btn-ghost btn-sm" onClick={() => setEditing(a)}>Edit</button>
-                <button className="btn btn-outline btn-sm" onClick={() => { duplicateAgent(a.id); refresh(); }}>Duplicate</button>
-                <button className="btn btn-outline btn-sm" onClick={() => { setDefaultAgent(a.id); refresh(); }}>Set default</button>
-                <button className="btn btn-outline btn-sm" style={{ color: 'var(--danger)' }} onClick={() => { deleteAgent(a.id); refresh(); }}>Delete</button>
+                <button className="btn btn-outline btn-sm" onClick={async () => { try { await duplicateAgent(a.id); await refresh(); } catch (e) { setLoadError(e?.message || 'Unable to duplicate agent.'); } }}>Duplicate</button>
+                <button className="btn btn-outline btn-sm" onClick={async () => { try { await setDefaultAgent(a.id); await refresh(); } catch (e) { setLoadError(e?.message || 'Unable to set default agent.'); } }}>Set default</button>
+                <button className="btn btn-outline btn-sm" style={{ color: 'var(--danger)' }} onClick={async () => { try { await deleteAgent(a.id); await refresh(); } catch (e) { setLoadError(e?.message || 'Unable to delete agent.'); } }}>Delete</button>
               </div>
             </GlassCard>
           ))}
