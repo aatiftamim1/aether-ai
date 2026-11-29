@@ -77,7 +77,7 @@ export default function ChatInput({ onSend, model, onModelChange, disabled }) {
           </button>
         </div>
       </div>
-      <div className="composer-hint">Aether can make mistakes. Verify important information. · Frontend demo, no backend.</div>
+      <div className="composer-hint">Aether can make mistakes. Verify important information.</div>
     </div>
   );
 }
