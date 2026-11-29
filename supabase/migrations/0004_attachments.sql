@@ -20,9 +20,11 @@ create policy attachments_owner on public.attachments
 create index if not exists idx_attachments_user on public.attachments(user_id);
 create index if not exists idx_attachments_conversation on public.attachments(conversation_id);
 
--- private bucket
-insert into storage.buckets (id, name, public) values ('attachments', 'attachments', false)
-on conflict (id) do nothing;
+-- Private bucket; enforce the same 10 MB ceiling as the client upload validator.
+insert into storage.buckets (id, name, public, file_size_limit)
+values ('attachments', 'attachments', false, 10485760)
+on conflict (id) do update
+set name = excluded.name, public = false, file_size_limit = excluded.file_size_limit;
 
 -- Storage RLS on storage.objects for `attachments` bucket; ownership = first path segment = auth.uid()
 drop policy if exists attachments_obj_read on storage.objects;
@@ -45,5 +47,8 @@ drop policy if exists attachments_obj_delete on storage.objects;
 create policy attachments_obj_delete on storage.objects
   for delete to authenticated
   using (bucket_id = 'attachments' and (select auth.uid())::text = (storage.foldername(name))[1]);
+
+-- Explicit Data API privileges are required in addition to RLS on newly-created public tables.
+grant select, insert, update, delete on table public.attachments to authenticated;
 
 commit;
