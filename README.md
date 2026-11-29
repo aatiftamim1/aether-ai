@@ -28,6 +28,6 @@ Minimal · Clean · Elegant · Premium · Magical · Futuristic · Responsive. H
 
 Home · Explore · AI Agents · Projects · Software Studio · Image Studio · Cyber Lab · Business · Library · History · Saved · Themes · Settings.
 
-## Backend status\n\nThe `backend-deploy` branch contains the authenticated Supabase chat proxy, email authentication UI, RLS-scoped conversation/message persistence, and the initial database migration. See [`docs/BACKEND.md`](docs/BACKEND.md) for setup. The migration is not applied and the Edge Function is not deployed; a server-side `LLM_API_KEY` must be configured before real AI responses work. Library file-content storage and long-term memory persistence are still pending.\n\n## Scope and honesty
+## Backend status\n\nThe `backend-deploy` branch contains the authenticated Supabase chat proxy, email authentication UI, RLS-scoped conversation/message, agent, project, saved-item and preference persistence, and the initial database migration. See [`docs/BACKEND.md`](docs/BACKEND.md) for setup. The migration is not applied and the Edge Function is not deployed; a server-side `LLM_API_KEY` must be configured before real AI responses work. Library file-content storage and long-term memory persistence are still pending.\n\n## Scope and honesty
 
 UI/demo features remain illustrative until connected to real backend APIs. Business numbers, AI responses, and security findings are not real unless returned by their actual integrations.
