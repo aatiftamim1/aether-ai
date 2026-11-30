@@ -5,6 +5,7 @@ import {
   listProjects, createProject, updateProject, renameProject, setInstructions, setNotes,
   duplicateProject, deleteProject, addProjectFile, removeProjectFile, getProjectFileUrl,
 } from '../services/projectService.js';
+import { createConversation } from '../services/chatService.js';
 import { notify } from '../services/notify.js';
 
 // Projects module (Project 2 §4). Local-first; Project 3 server persistence.
@@ -72,6 +73,15 @@ export default function Projects() {
           </div>
 
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+            <button className="btn btn-primary btn-sm" onClick={async () => {
+              try {
+                const conversation = await createConversation({ title: `${open.name} chat`, projectId: open.id });
+                notify('Conversation created for this project', 'success');
+                location.hash = `#/home?chat=${encodeURIComponent(conversation.id)}`;
+              } catch (err) { setLoadError(err?.message || 'Unable to start a project chat.'); }
+            }}>
+              <Icon name="message" size={13} /> Chat about this project
+            </button>
             <button className="btn btn-outline btn-sm" onClick={async () => { try { await duplicateProject(open.id); await refresh(); notify('Project duplicated', 'success'); } catch (err) { setLoadError(err?.message || 'Unable to duplicate project.'); } }}>Duplicate</button>
             <button className="btn btn-outline btn-sm" style={{ color: 'var(--danger)' }} onClick={async () => { try { await deleteProject(open.id); setOpenId(null); await refresh(); notify('Project deleted', 'success'); } catch (err) { setLoadError(err?.message || 'Unable to delete project.'); } }}>Delete</button>
           </div>

@@ -13,6 +13,8 @@ import {
 import { streamChat } from '../services/llm.js';
 import { linkAttachmentToMessage, readAttachmentContent, deleteAttachment, uploadAttachment, createSignedDownloadUrl } from '../services/attachmentService.js';
 import { generateImage } from '../services/imageService.js';
+import { getDefaultAgent } from '../services/agentService.js';
+import { getProject } from '../services/projectService.js';
 import { saveMessage } from '../services/savedService.js';
 import { getActiveMemoryContext } from '../services/memoryService.js';
 
@@ -58,6 +60,16 @@ export default function Home({ model, onModelChange }) {
   const [recentLoading, setRecentLoading] = useState(true);
   const [recentError, setRecentError] = useState('');
   const [opening, setOpening] = useState(false);
+  const [agent, setAgent] = useState(null);
+  const [project, setProject] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    getDefaultAgent()
+      .then((row) => { if (active) setAgent(row); })
+      .catch(() => { /* no default agent is a valid state */ });
+    return () => { active = false; };
+  }, []);
 
   const pushError = useCallback((text) => {
     setMessages((cur) => [...cur, { id: `ui-error-${Date.now()}`, role: 'ai', content: text, error: true }]);
@@ -139,15 +151,25 @@ export default function Home({ model, onModelChange }) {
     async function openFromHash() {
       const match = (location.hash || '').match(/#\/home\?(?:.*&)?chat=([^&]+)/);
       if (!match) {
-        if (active) { setConv(null); setMessages([]); setTemporary(false); setOpening(false); }
+        if (active) { setConv(null); setMessages([]); setTemporary(false); setOpening(false); setProject(null); }
         return;
       }
       setOpening(true);
       try {
         const c = await getConversation(decodeURIComponent(match[1]));
         if (!active) return;
-        if (c) { setConv(c); setMessages(await withPreviews(c.messages || [])); setTemporary(!!c.temporary); setRecentError(''); }
-        else { setConv(null); setMessages([]); setRecentError('That conversation could not be found.'); }
+        if (c) {
+          setConv(c);
+          setMessages(await withPreviews(c.messages || []));
+          setTemporary(!!c.temporary);
+          setRecentError('');
+          setProject(c.projectId ? await getProject(c.projectId).catch(() => null) : null);
+        } else {
+          setConv(null);
+          setMessages([]);
+          setProject(null);
+          setRecentError('That conversation could not be found.');
+        }
       } catch (error) {
         if (active) setRecentError(error?.message || 'Unable to open that conversation.');
       } finally {
@@ -165,10 +187,10 @@ export default function Home({ model, onModelChange }) {
 
   const ensureConv = useCallback(async (title = 'New Chat') => {
     if (conv) return conv;
-    const c = await createConversation({ title, temporary });
+    const c = await createConversation({ title, temporary, agentId: agent?.id || null, projectId: project?.id || null });
     if (!temporary) setConv(c);
     return c;
-  }, [conv, temporary]);
+  }, [conv, temporary, agent, project]);
 
   const runAssistant = useCallback(async (c, historyMsgs, { webSearch = false } = {}) => {
     const aiMsg = await addMessage(c.id, { role: 'ai', content: '' });
@@ -179,12 +201,24 @@ export default function Home({ model, onModelChange }) {
     const controller = new AbortController(); abortRef.current = controller;
     try {
       const history = historyMsgs || [];
-      // Memory is user-managed, bounded, and injected as context into the first
-      // user message. It is never stored in conversation history or elevated
-      // to a browser-controlled system role.
+      // Agent + project context is prepended once, as user context (never a
+      // system role). Memory is user-managed, bounded, and injected separately.
+      const contextLines = [];
+      if (agent) {
+        contextLines.push(`[Active agent: ${agent.name}]`);
+        if (agent.personality) contextLines.push(`Personality: ${agent.personality}`);
+        if (agent.instructions) contextLines.push(`Instructions: ${agent.instructions}`);
+        if (Array.isArray(agent.tools) && agent.tools.length) contextLines.push(`Tools: ${agent.tools.join(', ')}`);
+      }
+      if (project) {
+        contextLines.push(`[Active project: ${project.name}]`);
+        if (project.instructions) contextLines.push(`Project instructions: ${project.instructions}`);
+        if (project.notes) contextLines.push(`Project notes: ${String(project.notes).slice(0, 1000)}`);
+      }
+      const contextText = contextLines.join('\\n');
       let memoryContext = '';
       // Temporary chats intentionally do not read saved Memory.
-      if (!c?.temporary) {
+      if (!c?.temporary && agent?.memoryEnabled !== false) {
         try { memoryContext = await getActiveMemoryContext(); }
         catch (error) { console.warn('Memory context unavailable:', error?.message || error); }
       }
@@ -202,10 +236,15 @@ export default function Home({ model, onModelChange }) {
       }));
       const chatMessages = [];
       let memoryInjected = false;
+      let contextInjected = false;
       for (let messageIndex = 0; messageIndex < history.length; messageIndex += 1) {
         const m = history[messageIndex];
         const role = m.role === 'ai' ? 'assistant' : 'user';
         const parts = [];
+        if (!contextInjected && role === 'user' && contextText) {
+          parts.push({ type: 'text', text: `[Context]\n${contextText}\n[End context]` });
+          contextInjected = true;
+        }
         if (!memoryInjected && role === 'user' && memoryContext) {
           parts.push({ type: 'text', text: `[Memory context]\n${memoryContext}\n[End memory context]` });
           memoryInjected = true;
@@ -242,7 +281,7 @@ export default function Home({ model, onModelChange }) {
       void updateMessage(c.id, aiId, { content: `[Error] ${e?.message || e}`, error: true });
       setMessages((cur) => cur.map((m) => (m.id === aiId ? { ...m, content: `[Error] ${e?.message || e}`, error: true } : m)));
     } finally { setStreaming(false); abortRef.current = null; }
-  }, [model]);
+  }, [model, agent, project]);
 
   const send = useCallback(async (text, opts = {}) => {
     if (streamingRef.current) return;
@@ -456,6 +495,8 @@ export default function Home({ model, onModelChange }) {
                 </>
               ) : null}
               {temporary ? <span className="badge">temporary</span> : null}
+              {agent ? <span className="badge" title="Active agent">agent: {agent.name}</span> : null}
+              {project ? <span className="badge" title="Active project">project: {project.name}</span> : null}
             </div>
 
             {messages.map((m) => (
