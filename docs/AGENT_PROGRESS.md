@@ -157,5 +157,5 @@ Verified branch commit at start of this snapshot: `c3b5f6b703fdd6592f845e07a6ed7
 
 ### Verification limits
 - GitHub source and migration history were accessed through cloud APIs only; no Termux/local project work was performed.
-- Cloudflare previously verified a successful production deploy for commit `fa9d1e4`. The new migration-only GitHub commits may trigger another Pages deploy; latest Pages deployment after commit 0010/doc update still needs checking.
+- Cloudflare Pages production deployment for latest commit `f1f0fb55b3cad9ce81cdd53366e89b94b00e2f1e` verified successful (deployment `5e5cf5a3`; build and deploy stages both success).
 - No signed-in browser test, real OpenRouter request, cross-user RLS test, or image-generation request has been performed.
