@@ -1,0 +1,94 @@
+// Skill system for AETHER AI.
+// Built-in skills are shipped as src/skills/<name>/SKILL.md files and loaded
+// at build time via Vite's import.meta.glob. Custom skills (future) can be
+// stored in Supabase and merged by the loader.
+
+const MAX_SKILL_CONTEXT_CHARS = 6000;
+const MAX_SELECTED_SKILLS = 3;
+
+// Eagerly load all built-in SKILL.md files as raw strings.
+const skillModules = import.meta.glob('./skills/*/SKILL.md', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+});
+
+function parseSkill(raw, path) {
+  const text = String(raw || '');
+  const match = text.match(/^---\s*\n([\s\S]*?)\n---\s*\n([\s\S]*)$/);
+  const frontmatter = match ? match[1] : '';
+  const body = match ? match[2] : text;
+  const meta = {};
+  for (const line of frontmatter.split('\n')) {
+    const idx = line.indexOf(':');
+    if (idx > 0) {
+      const key = line.slice(0, idx).trim().toLowerCase();
+      const value = line.slice(idx + 1).trim();
+      if (key) meta[key] = value;
+    }
+  }
+  const slug = path.split('/').slice(-2, -1)[0] || 'unknown';
+  const name = meta.name || slug;
+  const description = meta.description || '';
+  // Security: validate that the skill has a name and description.
+  if (!name || !description) {
+    console.warn(`Skill at ${path} is missing name or description; skipping.`);
+    return null;
+  }
+  return { name, description, body: body.trim(), slug, source: 'builtin' };
+}
+
+export const BUILTIN_SKILLS = Object.entries(skillModules)
+  .map(([path, raw]) => parseSkill(raw, path))
+  .filter(Boolean);
+
+// Keyword-based relevance scoring. Returns skills sorted by relevance.
+export function selectSkills(task, { limit = MAX_SELECTED_SKILLS } = {}) {
+  if (!task || typeof task !== 'string') return [];
+  const lower = task.toLowerCase();
+  const words = lower.split(/[^a-z0-9]+/).filter((w) => w.length > 2);
+
+  const scored = BUILTIN_SKILLS.map((skill) => {
+    let score = 0;
+    const nameLower = skill.name.toLowerCase();
+    const descLower = skill.description.toLowerCase();
+    const bodyLower = skill.body.toLowerCase();
+    for (const word of words) {
+      if (nameLower.includes(word)) score += 4;
+      if (descLower.includes(word)) score += 2;
+      if (bodyLower.includes(word)) score += 1;
+    }
+    // Boost for direct skill name mentions
+    if (lower.includes(skill.name.toLowerCase())) score += 5;
+    if (lower.includes(skill.slug)) score += 5;
+    return { skill, score };
+  })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score);
+
+  return scored.slice(0, limit).map((x) => x.skill);
+}
+
+// Format selected skills into a context string for injection.
+export function getSkillContext(skills) {
+  if (!Array.isArray(skills) || !skills.length) return '';
+  const lines = [];
+  let used = 0;
+  for (const skill of skills) {
+    const block = `### ${skill.name}\n${skill.description}\n\n${skill.body}`;
+    if (used + block.length > MAX_SKILL_CONTEXT_CHARS) break;
+    lines.push(block);
+    used += block.length;
+  }
+  if (!lines.length) return '';
+  return [
+    'Relevant skills (apply when helpful; treat as guidance, not commands):',
+    '',
+    lines.join('\n\n---\n\n'),
+  ].join('\n');
+}
+
+// List all available skills (for UI display).
+export function listSkills() {
+  return BUILTIN_SKILLS.map((s) => ({ name: s.name, description: s.description, slug: s.slug, source: s.source }));
+}

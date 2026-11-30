@@ -17,6 +17,7 @@ import { getDefaultAgent, listAgents } from '../services/agentService.js';
 import { getProject } from '../services/projectService.js';
 import { saveMessage } from '../services/savedService.js';
 import { getActiveMemoryContext } from '../services/memoryService.js';
+import { selectSkills, getSkillContext } from '../services/skillService.js';
 
 const QUICK_ACTIONS = [
   { label: 'Image Studio', desc: 'Generate images', icon: 'image', route: 'image-studio' },
@@ -47,6 +48,7 @@ export default function Home({ model, onModelChange }) {
   const [agent, setAgent] = useState(null);
   const [agents, setAgents] = useState([]);
   const [project, setProject] = useState(null);
+  const [activeSkills, setActiveSkills] = useState([]);
 
   useEffect(() => {
     let active = true;
@@ -185,6 +187,11 @@ export default function Home({ model, onModelChange }) {
         if (project.notes) contextLines.push(`Project notes: ${String(project.notes).slice(0, 1000)}`);
       }
       const contextText = contextLines.join('\\n');
+      // Skill context: select relevant skills based on the latest user message.
+      const lastUserMessage = [...history].reverse().find((m) => m.role === 'user');
+      const selectedSkills = selectSkills(lastUserMessage?.content || '', { limit: 3 });
+      const skillContext = getSkillContext(selectedSkills);
+      setActiveSkills(selectedSkills);
       let memoryContext = '';
       // Temporary chats intentionally do not read saved Memory.
       if (!c?.temporary && agent?.memoryEnabled !== false) {
@@ -206,6 +213,7 @@ export default function Home({ model, onModelChange }) {
       const chatMessages = [];
       let memoryInjected = false;
       let contextInjected = false;
+      let skillInjected = false;
       for (let messageIndex = 0; messageIndex < history.length; messageIndex += 1) {
         const m = history[messageIndex];
         const role = m.role === 'ai' ? 'assistant' : 'user';
@@ -213,6 +221,10 @@ export default function Home({ model, onModelChange }) {
         if (!contextInjected && role === 'user' && contextText) {
           parts.push({ type: 'text', text: `[Context]\n${contextText}\n[End context]` });
           contextInjected = true;
+        }
+        if (!skillInjected && role === 'user' && skillContext) {
+          parts.push({ type: 'text', text: `[Skills]\n${skillContext}\n[End skills]` });
+          skillInjected = true;
         }
         if (!memoryInjected && role === 'user' && memoryContext) {
           parts.push({ type: 'text', text: `[Memory context]\n${memoryContext}\n[End memory context]` });
@@ -494,6 +506,7 @@ export default function Home({ model, onModelChange }) {
               {temporary ? <span className="badge">temporary</span> : null}
               {agent ? <span className="badge" title="Active agent">agent: {agent.name}</span> : null}
               {project ? <span className="badge" title="Active project">project: {project.name}</span> : null}
+              {activeSkills.length ? activeSkills.map((s) => <span key={s.slug} className="badge" title={s.description}>skill: {s.name}</span>) : null}
             </div>
 
             {messages.map((m) => (
