@@ -1,32 +1,58 @@
 # AETHER AI — Agent Progress
 
-Last cloud verification: **2026-11-30 04:53 PKT**  
+Last live verification: **2026-11-30 07:41 PKT** (02:41 UTC)  
 Repository: `aatiftamim1/aether-ai`  
 Working branch: `backend-deploy`  
-Verified branch commit: `63fb6e4630d2148b2b8815a830f80376b4151df3`
+Verified branch commit: `46f65759d8c1cdf2ed4b52962309e680419021ff`  
+Supabase project: `fjzdiezqninvwvbeulnf`  
+Live app: `https://aether-ai-coi.pages.dev`
 
-## Latest cloud verification
+## Current live state (verified through cloud APIs)
 
-- GitHub Actions `.github/workflows/ci.yml`: **success** for commit `63fb6e4`.
-- GitHub Actions `.github/workflows/ci-backend.yml`: **success** for commit `63fb6e4`.
-- Cloudflare Pages project `aether-ai` is connected to `backend-deploy`; latest production deployment for `63fb6e4` completed successfully.
-- Cloudflare Pages build output is `dist`; production and preview deployments are enabled.
-- Corrected Cloudflare Pages environment variable names: `VITE_SUPABASE_PUBLISHABLE_KEY` is now present in both production and preview. The production's existing `SUPABASE_PUBLISHABLE_KEY` was preserved. The stale preview publishable value was replaced with the active project's current publishable key. Key values are intentionally not recorded here.
-- **Important:** the Cloudflare environment configuration was updated after the latest deployment. The new variable will be consumed by the next Pages build/deployment; the current live deployment still points to commit `63fb6e4`.
-- Supabase project `fjzdiezqninvwvbeulnf` is `ACTIVE_HEALTHY`.
-- Live migration history contains only `0001_aether_supabase`, `0002_backend_hardening`, and `0003_owner_roles`.
-- The nine public application tables currently present have RLS enabled.
-- Supabase Storage currently has **no buckets**.
-- The only deployed Edge Function is `chat`, status `ACTIVE`, version 8, `verify_jwt=true`. The image function is not deployed.
-- Security Advisor still reports the intentional authenticated-callable `has_owner()`/`is_owner()` SECURITY DEFINER helpers and disabled leaked-password protection. The helper grants remain intentional for owner-role RLS; no database grants were changed.
+### GitHub and CI
 
-## Immediate blockers
+- Branch HEAD `46f6575` (`fix: import useCallback in sidebar`).
+- `Install and production build`: **success**.
+- `Frontend production build`: **success**.
+- `Supabase Edge Function type check`: **success**.
+- Cloudflare Pages deployment `400cde69-3116-40e4-8053-a4ddc1ebb6e6` for `46f6575`: **success**.
+- Open draft PR #1 (`design/mobile-chat-polish` → `master`) is **195 commits behind** `backend-deploy`; it is not part of the live build.
 
-- Migrations `0004`–`0009` remain prepared in GitHub and unapplied. In particular, attachment, Library, Memory, project-file storage and image quota features are not live in Supabase until their migrations are reviewed and approved.
-- No Storage buckets exist yet, so cloud attachment/library/project-file upload flows cannot be considered live.
-- Deployed `chat` version 8 remains stale versus repository source. The current OpenRouter, inline-image and web-search implementation is not live.
-- Real provider calls still require server-side `LLM_API_KEY` and model access; secret values were not inspected.
-- Live authenticated browser tests, cross-user RLS isolation, and Android performance/installability verification remain outstanding.
+### Cloudflare Pages
+
+- Production URL `https://aether-ai-coi.pages.dev` returns **200**.
+- Served bundle `assets/index-DAsBEFqt.js` contains the `ErrorBoundary` recovery UI ("Reload app"), so the live site is current with the recovery-screen fixes.
+- Known red check on the same commit: `Workers Builds: aether-ai` **failure**. This is a separate Workers build for the `aether-ai` script, not the Pages deployment. The cause could not be read because the Cloudflare token lacks `page.read`/account read scope. Treat it as an open item.
+
+### Supabase
+
+- Migration history contains **all ten** migrations `0001`–`0010`.
+- **14** public application tables, RLS enabled on **14/14**.
+- Private Storage buckets exist: `attachments`, `library-files`, `project-files` (all `public=false`).
+- Edge Functions: `chat` **v9 ACTIVE**, `image` **v1 ACTIVE**, both `verify_jwt=true`.
+- Both deployed functions match the repository source as of the rollout recorded below.
+
+### Real provider usage evidence
+
+- Database currently holds 4 users, 19 conversations, 61 messages, 0 attachments.
+- Last assistant reply was persisted on **2026-11-30 07:20 PKT** (conversation `734e87f9…`), and `POST /functions/v1/chat` returned **200** with `consume_chat_quota` succeeding.
+- This is direct evidence that the server-side `LLM_API_KEY` is configured and that a real provider completion works end-to-end. The secret value was never read.
+- The only 5xx entries are two `502`s from **2026-11-29 12:54 PKT**, before the web-search/model fixes. No 5xx since.
+
+## Open items
+
+- `attachments` has **0 rows**: upload, PDF/DOCX extraction and download flows are live in code but not exercised end-to-end.
+- Image generation has not been exercised end-to-end against `image` v1.
+- Cross-user RLS isolation has not been tested with two real signed-in accounts.
+- Android/mobile performance, installability and the earlier blank-screen hang are not fully verified.
+- Supabase Auth leaked-password protection is still disabled (dashboard setting).
+- `Workers Builds: aether-ai` failure is unexplained.
+- Draft PR #1 needs a decision: rebase onto `backend-deploy` or close.
+- Security Advisor still flags the intentional authenticated-callable `has_owner()`/`is_owner()` SECURITY DEFINER helpers; grants were kept for owner-role RLS.
+
+## Historical sections
+
+The dated sections below are kept as an audit trail. Some of them describe superseded states (for example "only migrations 0001–0003 applied", "no Storage buckets", "chat v8", "image not deployed"); the live state is the section above.
 
 ## Previous verified work and advisor notes
 
