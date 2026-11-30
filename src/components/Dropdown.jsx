@@ -2,10 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
 
 export default function Dropdown({
-  trigger, children, align = 'right', className = '', triggerClass = 'dropdown-trigger', label,
+  trigger, children, align = 'right', className = '', triggerClass = 'dropdown-trigger', label, openSignal = 0,
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
+
+  // Optional external trigger (used by the welcome-screen capability cards).
+  useEffect(() => {
+    if (openSignal > 0) setOpen(true);
+  }, [openSignal]);
 
   useEffect(() => {
     function onDoc(e) { if (ref.current && !ref.current.contains(e.target)) setOpen(false); }

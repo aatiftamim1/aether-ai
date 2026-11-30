@@ -19,15 +19,6 @@ import { saveMessage } from '../services/savedService.js';
 import { getActiveMemoryContext } from '../services/memoryService.js';
 import { selectSkills, formatSkillContextMessage } from '../services/skillService.js';
 
-const QUICK_ACTIONS = [
-  { label: 'Generate image', desc: 'Toggle Image in composer', icon: 'image', action: 'image-mode' },
-  { label: 'Web search', desc: 'Toggle Search in composer', icon: 'globe', action: 'search-mode' },
-  { label: 'Attach file', desc: 'Click paperclip in composer', icon: 'paperclip', action: 'attach' },
-  { label: 'New chat', desc: 'Start a fresh conversation', icon: 'plus', action: 'new-chat' },
-  { label: 'Search chats', desc: 'Find past conversations', icon: 'search', route: 'search-chats' },
-  { label: 'Settings', desc: 'Configure AI & appearance', icon: 'settings', route: 'settings' },
-];
-
 // Main dashboard: conversation-first, ChatGPT-clean + luxury fantasy.
 // PROJECT 2: real chat service + streaming + actions + persistence.
 // NOTHING besides minimal chat lives here. AI streaming uses a provider;
@@ -40,6 +31,7 @@ export default function Home({ model, onModelChange }) {
   const [editingId, setEditingId] = useState(null);
   const [titleDraft, setTitleDraft] = useState('');
   const endRef = useRef(null);
+  const composerRef = useRef(null);
   const abortRef = useRef(null);
   const messagesRef = useRef(messages);
   const convRef = useRef(conv);
@@ -431,6 +423,15 @@ export default function Home({ model, onModelChange }) {
 
   const toggleTemporary = useCallback(() => { setTemporary((t) => !t); }, []);
 
+  const capabilities = [
+    { icon: 'message', label: 'Start chatting', desc: 'Type your first message', run: () => composerRef.current?.focusComposer() },
+    { icon: 'image', label: 'Image generation', desc: 'Create art from a prompt', run: () => { composerRef.current?.setImageModeEnabled(true); composerRef.current?.focusComposer(); } },
+    { icon: 'globe', label: 'Web search', desc: 'Ground answers in live results', run: () => { composerRef.current?.setWebSearchEnabled(true); composerRef.current?.focusComposer(); } },
+    { icon: 'paperclip', label: 'File attachments', desc: 'Upload a document to discuss', run: () => composerRef.current?.openAttachments() },
+    { icon: 'mic', label: 'Voice input', desc: 'Dictate your message', run: () => composerRef.current?.startVoice() },
+    { icon: 'bot', label: 'AI agents', desc: 'Choose a specialist', run: () => composerRef.current?.openAgentSelector() },
+  ];
+
   return (
     <div className="chat">
       <Particles count={12} />
@@ -440,55 +441,43 @@ export default function Home({ model, onModelChange }) {
             <p className="muted">Opening conversation…</p>
           </div>
         ) : empty ? (
-          <MagicReveal className="greeting-wrap" style={{ margin: 'auto' }}>
-            <div className="greeting">
-              <span className="greeting-mark magic-glow crystal-float"><Icon name="sparkles" size={28} /></span>
-              <h1 className="glow-text">{greeting}</h1>
-              <p>AETHER AI · your magical thinking companion. Start a conversation below.</p>
-              <button className="chip" style={{ marginTop: 12 }} onClick={toggleTemporary} aria-pressed={temporary}>
-                <Icon name={temporary ? 'check' : 'message'} size={14} /> {temporary ? 'Temporary chat ON' : 'Temporary chat'}
-              </button>
+          <MagicReveal className="welcome-shell">
+            <section className="welcome" aria-label="AETHER AI welcome">
+              <span className="welcome-mark magic-glow crystal-float"><Icon name="sparkles" size={30} /></span>
+              <p className="welcome-kicker">AETHER INTELLIGENCE · MYSTIC MOTION</p>
+              <h1 className="welcome-title glow-text">{greeting}</h1>
+              <p className="welcome-subtitle">Ask anything, create images, search the web, or bring an agent into the conversation.</p>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8, marginTop: 20, width: '100%', maxWidth: 620 }}>
-                <button className="chip" style={{ justifyContent: 'center' }} onClick={() => document.querySelector('.composer-input')?.focus()}>
-                  <Icon name="message" size={14} /> Start chatting
+              <div className="welcome-primary">
+                <button type="button" className="btn btn-primary" onClick={() => composerRef.current?.focusComposer()}>
+                  <Icon name="sparkles" size={15} /> Begin a conversation
                 </button>
-                {QUICK_ACTIONS.map((action, i) => (
-                  <button key={i} className="chip" style={{ justifyContent: 'center' }} title={action.desc} onClick={() => {
-                    if (action.route) { location.hash = `#/${action.route}`; return; }
-                    if (action.action === 'image-mode') { document.querySelector('[data-tip*="Generate an image"]')?.click(); document.querySelector('.composer-input')?.focus(); }
-                    else if (action.action === 'search-mode') { document.querySelector('[data-tip*="Web search"]')?.click(); document.querySelector('.composer-input')?.focus(); }
-                    else if (action.action === 'attach') { document.querySelector('[aria-label="Attachment"]')?.click(); }
-                    else if (action.action === 'new-chat') { location.hash = '#/home'; window.dispatchEvent(new CustomEvent('aether:chat-action', { detail: { action: 'new' } })); }
-                  }}>
-                    <Icon name={action.icon} size={14} /> {action.label}
+                <button type="button" className={`welcome-mode ${temporary ? 'on' : ''}`} onClick={toggleTemporary} aria-pressed={temporary}>
+                  <Icon name={temporary ? 'check' : 'message'} size={14} />
+                  {temporary ? 'Temporary chat on' : 'Temporary chat'}
+                </button>
+              </div>
+
+              <div className="capability-head">
+                <span>Capabilities</span>
+                <span className="capability-line" />
+              </div>
+              <div className="capability-grid">
+                {capabilities.map((cap) => (
+                  <button key={cap.label} type="button" className="capability-card" onClick={cap.run}>
+                    <span className="capability-icon"><Icon name={cap.icon} size={17} /></span>
+                    <span className="capability-copy">
+                      <strong>{cap.label}</strong>
+                      <small>{cap.desc}</small>
+                    </span>
                   </button>
                 ))}
               </div>
 
-              <div style={{ marginTop: 22, width: '100%', maxWidth: 620, textAlign: 'left' }}>
-                <div className="section-label" style={{ marginBottom: 6 }}>Capabilities</div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8 }}>
-                  {[
-                    { icon: 'globe', label: 'Web search', desc: 'Toggle Search in composer', action: () => document.querySelector('[data-tip*="Web search"]')?.click() },
-                    { icon: 'image', label: 'Image generation', desc: 'Toggle Image in composer', action: () => document.querySelector('[data-tip*="Generate an image"]')?.click() },
-                    { icon: 'paperclip', label: 'File attachments', desc: 'Click paperclip to upload', action: () => document.querySelector('[aria-label="Attachment"]')?.click() },
-                    { icon: 'bookmark', label: 'Memory', desc: 'Manage in Settings', route: 'settings' },
-                    { icon: 'mic', label: 'Voice input', desc: 'Microphone button', action: () => document.querySelector('[aria-label="Voice input"]')?.click() },
-                    { icon: 'bot', label: 'AI agents', desc: 'Select in composer', action: () => document.querySelector('[aria-label="Agent selector"]')?.click() },
-                  ].map((cap) => (
-                    <button key={cap.label} type="button" className="card glass" style={{ padding: 10, textAlign: 'left', cursor: 'pointer', border: '1px solid var(--border)' }} onClick={() => { if (cap.route) location.hash = `#/${cap.route}`; else { cap.action?.(); document.querySelector('.composer-input')?.focus(); } }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
-                        <Icon name={cap.icon} size={14} />
-                        <span style={{ fontWeight: 600, fontSize: '.85rem' }}>{cap.label}</span>
-                      </div>
-                      <p className="muted" style={{ fontSize: '.72rem', margin: 0 }}>{cap.desc}</p>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-            </div>
+              <button type="button" className="welcome-link" onClick={() => { location.hash = '#/settings'; }}>
+                <Icon name="bookmark" size={14} /> Manage memory & preferences
+              </button>
+            </section>
           </MagicReveal>
         ) : (
           <div className="chat-inner">
@@ -537,7 +526,7 @@ export default function Home({ model, onModelChange }) {
       <div style={{ display: 'flex', justifyContent: 'center', gap: 8, padding: '0 16px' }}>
         {streaming ? <button className="btn btn-outline btn-sm" onClick={stop}><Icon name="x" size={13} /> Stop generation</button> : null}
       </div>
-      <ChatInput onSend={send} model={model} onModelChange={onModelChange} disabled={streaming} conversationId={conv?.id || null} agents={agents} agent={agent} onAgentChange={setAgent} />
+      <ChatInput ref={composerRef} onSend={send} model={model} onModelChange={onModelChange} disabled={streaming} conversationId={conv?.id || null} agents={agents} agent={agent} onAgentChange={setAgent} />
     </div>
   );
 }

@@ -413,3 +413,21 @@ Verified branch commit at start of this snapshot: `c3b5f6b703fdd6592f845e07a6ed7
 - CI verification for `401a43e`: frontend build ✅, Edge typecheck ✅, Cloudflare Pages ✅.
 - Deployed bundle `/assets/index-CycWy2Ik.js` contains all 10 cybersecurity skill titles and the advisory `[Skills]` block marker.
 - Full evidence: `docs/CYBERSECURITY_SKILLS_VERIFICATION.md`.
+
+---
+
+## UI Design Focus Pass — 2026-11-30
+
+### What changed
+- Replaced the cluttered instruction-style empty dashboard with a focused `welcome` experience: kicker, title, subtitle, primary CTA, temporary-chat mode, and one real capability grid.
+- Removed duplicate quick-action chips and DOM-selector hacks. Welcome cards now call real composer actions through `composerRef` (`useImperativeHandle`).
+- `ChatInput` exposes `focusComposer`, `setImageModeEnabled`, `setWebSearchEnabled`, `openAttachments`, `startVoice`, `openAgentSelector`, `clearModes`.
+- `Dropdown` supports an `openSignal` so the AI-agents card actually opens the selector.
+- Removed the disabled “Upgrade plan” button (no billing backend; no dead/fake option).
+- Mobile polish: safe-area-aware composer padding, larger touch targets, one-row composer controls, hover-independent message actions.
+- Added `src/components/uiWiring.test.js` to guard the real-action wiring and stylesheet presence.
+
+### Verification
+- `pnpm test`: 17 test files, 116 tests passed.
+- `pnpm build`: production build passed.
+- CI and Cloudflare deployment verification pending for this commit.

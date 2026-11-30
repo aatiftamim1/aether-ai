@@ -1,21 +1,37 @@
-import { memo, useRef, useState } from 'react';
+import { forwardRef, memo, useImperativeHandle, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
 import Dropdown, { DropdownItem } from './Dropdown.jsx';
 import { MODELS } from '../data/navigation.js';
 import { uploadAttachment, readImageForAI, extractText, rememberAttachmentContent } from '../services/attachmentService.js';
 
-// Premium floating chat input. Visual controls only — no backend.
-function ChatInput({ onSend, model, onModelChange, disabled, conversationId, onCancelUpload, agents = [], agent = null, onAgentChange }) {
+// Premium floating chat input, backed by real upload/search/image/voice actions.
+function ChatInputImpl({ onSend, model, onModelChange, disabled, conversationId, onCancelUpload, agents = [], agent = null, onAgentChange }, ref) {
   const [text, setText] = useState('');
   const [webSearch, setWebSearch] = useState(false);
   const [imageMode, setImageMode] = useState(false);
   const [attachments, setAttachments] = useState([]);
   const [attachMsg, setAttachMsg] = useState('');
   const [uploadPct, setUploadPct] = useState(null);
+  const [agentOpenSignal, setAgentOpenSignal] = useState(0);
   const abortRef = useRef(null);
   const voiceRef = useRef(null);
   const fileRef = useRef(null);
   const taRef = useRef(null);
+
+  // Imperative surface lets visible capability cards trigger the same real
+  // composer controls instead of relying on brittle DOM selector queries.
+  useImperativeHandle(ref, () => ({
+    focusComposer: () => taRef.current?.focus(),
+    setImageModeEnabled: (on = true) => {
+      setImageMode(Boolean(on));
+      setAttachMsg(on ? 'Image mode: your next message will generate an image.' : '');
+    },
+    setWebSearchEnabled: (on = true) => setWebSearch(Boolean(on)),
+    openAttachments: () => fileRef.current?.click(),
+    startVoice: () => startVoice(),
+    openAgentSelector: () => setAgentOpenSignal((n) => n + 1),
+    clearModes: () => { setImageMode(false); setWebSearch(false); setAttachMsg(''); },
+  }), []);
 
   async function onPickFile(e) {
     const file = e.target.files?.[0]; e.target.value = '';
@@ -112,7 +128,7 @@ function ChatInput({ onSend, model, onModelChange, disabled, conversationId, onC
           {/* Agent selector */}
           {agents.length ? (
             <Dropdown
-              triggerClass="dropdown-trigger model-select" label="Agent selector" align="right"
+              triggerClass="dropdown-trigger model-select agent-select" label="Agent selector" align="right" openSignal={agentOpenSignal}
               trigger={<><Icon name="bot" size={13} /> <span className="hide-mobile">{agent?.name || 'Agent'}</span> <Icon name="chevron-down" size={12} /></>}
             >
               <DropdownItem active={!agent} onClick={() => onAgentChange?.(null)}>Default</DropdownItem>
@@ -139,10 +155,12 @@ function ChatInput({ onSend, model, onModelChange, disabled, conversationId, onC
           </span>
         </div>
       </div>
-      {attachMsg ? <div className="muted" style={{ textAlign: 'center', fontSize: '.72rem', marginTop: 4 }}>{attachMsg}{uploadPct !== null ? ` (${uploadPct}%)` : ''}</div> : null}
-      <div className="composer-hint">Aether can make mistakes. Verify important information. · Secure AI backend when configured.</div>
+      {attachMsg ? <div className="composer-status" role="status" aria-live="polite">{attachMsg}{uploadPct !== null ? ` (${uploadPct}%)` : ''}</div> : null}
+      <div className="composer-hint">Responses stream from your configured AI provider. Verify important information.</div>
     </div>
   );
 }
 
-export default memo(ChatInput);
+const ChatInput = memo(forwardRef(ChatInputImpl));
+ChatInput.displayName = 'ChatInput';
+export default ChatInput;

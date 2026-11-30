@@ -269,9 +269,6 @@ function Sidebar({ activeRoute, onNavigate, collapsed, onToggleCollapse, onNewCh
       </div>
 
       <div className="side-footer">
-        <button type="button" className="upgrade" title="Billing is not configured in this build" disabled>
-          <Icon name="crown" size={16} /> <span className="nav-label">Upgrade plan</span>
-        </button>
         <button type="button" className="profile" title="Profile & Settings" onClick={() => onNavigate({ route: 'settings' })}>
           <span className="avatar">{(profile.name || 'A').trim().charAt(0).toUpperCase()}</span>
           <span className="nav-label" style={{ flex: 1, textAlign: 'left' }}>
