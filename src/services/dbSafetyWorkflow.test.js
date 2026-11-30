@@ -19,13 +19,11 @@ describe('read-only database-safety check', () => {
 
   it('issues only read-only queries against the Management API', () => {
     expect(script).toContain('database/query');
-    // No DDL/DML verbs in any query string.
     expect(script).not.toMatch(/\b(insert\s+into|update\s+\w+\s+set|delete\s+from|create\s+table|drop\s+table|alter\s+table|truncate)\b/i);
-    // Never read server-side files or run OS commands through SQL.
     expect(script).not.toMatch(/pg_read_file|pg_ls_dir|lo_import|COPY\s+FROM\s+PROGRAM|COPY\s+FROM\s+'/i);
   });
 
-  it('checks RLS, the custom_skills owner policy, anon privileges and SECURITY DEFINER surface', () => {
+  it('checks the custom_skills owner policy, anon privileges and SECURITY DEFINER surface', () => {
     expect(script).toContain('relrowsecurity');
     expect(script).toContain("tablename = 'custom_skills'");
     expect(script).toContain('custom_skills_owner');
