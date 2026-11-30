@@ -69,7 +69,7 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | Library | Implemented | Upload/download/delete, private bucket |
 | Memory | Implemented | CRUD + context injection; toggle in Settings |
 | Projects | Implemented | CRUD, instructions/notes, files |
-| AI Agents | Implemented | CRUD + default agent; not wired into chat |
+| AI Agents | Implemented | CRUD + default agent; selectable in chat composer |
 | Explore tools | Implemented | Text/image/math/voice tools use secure backends |
 | Voice input | Implemented | Browser SpeechRecognition only |
 | Cyber Lab | Implemented | Password strength, SHA-256, JWT decode, URL safety |
@@ -84,7 +84,7 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | General settings | In progress | Local `aether.settings` + cloud `user_settings` |
 | Theme / appearance | Implemented | 20 presets + custom themes, localStorage |
 | Default model | In progress | Not persisted |
-| Chat preferences | Not inspected | No chat-specific prefs |
+| Chat preferences | Implemented | Enter-to-send toggle, persisted |
 | Account / profile | Implemented | Editable display name in Supabase auth metadata |
 | Privacy / security | Implemented | Clear local data; sign out |
 | Save + reload behavior | Implemented | Model/theme/memory/notif/motion/glow synced |
