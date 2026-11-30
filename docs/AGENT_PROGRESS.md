@@ -587,5 +587,8 @@ User-reported screenshot issues: content squeezed into a narrow right strip with
 ### Verification
 - `pnpm test`: 24 test files, 154 tests passed.
 - `pnpm build`: production build passed (CSS `index-BDTElrcI.css`, Skills chunk `Skills-BdJklO6W.js`).
+- CI for `4e65611`: Frontend production build ✅, Install and production build ✅, Supabase Edge Function type check ✅, Cloudflare Pages ✅, Vercel Preview Comments ✅.
+- Cloudflare Pages preview: `https://5923636e.aether-ai-coi.pages.dev`; deployed CSS `/assets/index-BDTElrcI.css` contains the `.skill-row` / `.skill-content` rules and the 520px wrap query. The deployed lazy chunk `/assets/Skills-DwB9R5FE.js` contains the real page strings (`Create a skill`, `Built-in skills`, `custom_skills`, `migration 0012`, `Synced with your Aether account`), so the route is live.
+- Workers Builds ❌ still fails for the separate Workers project; the Cloudflare MCP token still cannot read that build log. No fake green workaround was added.
 - No live two-user RLS test was possible without the applied table; the client adapter is unit-tested and the migration still needs review before application.
 

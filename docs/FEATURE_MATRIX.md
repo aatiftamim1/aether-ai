@@ -132,7 +132,7 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 
 ## Verification log
 
-- `2026-11-30` — Custom skills shipped: new `Skills` page + `customSkillService` + chat merge. 154/154 tests, build ✅. Browser-local until migration 0012 is applied; no fake cloud claim.
+- `2026-11-30` — Custom skills shipped at `4e65611`: new `Skills` page + `customSkillService` + chat merge. 154/154 tests, build ✅, CI ✅, Pages ✅ (`5923636e`). Browser-local until migration 0012 is applied; no fake cloud claim.
 
 - `2026-11-30` — Settings sync fix at `f59235c`: Enter-to-send and Temperature now trigger cloud saves; Settings rows stack on phones. 139/139 tests, build ✅, CI ✅, Pages ✅ (`01c0a249`). Workers Builds ❌ unchanged.
 
