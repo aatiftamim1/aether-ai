@@ -7,7 +7,7 @@ const MAX_SKILL_CONTEXT_CHARS = 6000;
 const MAX_SELECTED_SKILLS = 3;
 
 // Eagerly load all built-in SKILL.md files as raw strings.
-const skillModules = import.meta.glob('./skills/*/SKILL.md', {
+const skillModules = import.meta.glob('../skills/*/SKILL.md', {
   eager: true,
   query: '?raw',
   import: 'default',
