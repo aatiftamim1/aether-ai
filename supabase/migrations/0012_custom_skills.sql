@@ -22,3 +22,7 @@ create policy "custom_skills_owner" on public.custom_skills
 
 create index if not exists idx_custom_skills_user on public.custom_skills(user_id);
 create index if not exists idx_custom_skills_enabled on public.custom_skills(enabled) where enabled = true;
+
+-- New public tables are not exposed to the Data API automatically; RLS still
+-- scopes every row to its owner.
+grant select, insert, update, delete on table public.custom_skills to authenticated;

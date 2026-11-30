@@ -44,6 +44,9 @@ jobs:
       - name: Check autonomous agent script syntax
         run: node --check scripts/autonomous-agent.mjs
 
+      - name: Validate reviewed migration allowlist
+        run: DRY_RUN=1 node scripts/apply-migrations.mjs
+
       - name: Run unit and regression tests
         run: pnpm test
 
