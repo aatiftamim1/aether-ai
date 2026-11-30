@@ -457,25 +457,6 @@ export default function Home({ model, onModelChange }) {
                 ))}
               </div>
 
-              <div style={{ marginTop: 22, width: '100%', maxWidth: 620, textAlign: 'left' }}>
-                <div className="section-label" style={{ marginBottom: 6 }}>Recent chats</div>
-                {recentLoading ? <p className="muted" style={{ fontSize: '.82rem' }}>Loading recent chats…</p>
-                  : recentError ? (
-                    <p className="muted" style={{ fontSize: '.82rem' }}>
-                      {recentError} <button className="mini-btn" onClick={() => void loadRecent()}>Retry</button>
-                    </p>
-                  ) : recent.length ? (
-                    <div className="chat-list">
-                      {recent.map((item) => (
-                        <button key={item.id} type="button" className="chat-row" title={item.title} onClick={() => { location.hash = `#/home?chat=${encodeURIComponent(item.id)}`; }}>
-                          <Icon name="message" size={15} className="row-icon" />
-                          <span className="chat-title">{item.title || 'New Chat'}</span>
-                          <span className="muted" style={{ fontSize: '.7rem' }}>{timeAgo(item.updatedAt)}</span>
-                        </button>
-                      ))}
-                    </div>
-                  ) : <p className="muted" style={{ fontSize: '.82rem' }}>No conversations yet. Type below to start one.</p>}
-              </div>
             </div>
           </MagicReveal>
         ) : (
