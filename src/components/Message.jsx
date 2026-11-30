@@ -14,13 +14,27 @@ function Message({ id, role, content, attachments, onCopy, onRegenerate, onSave,
           {streaming ? <span className="md-caret" aria-hidden="true">▍</span> : null}
         </div>
         {Array.isArray(attachments) && attachments.length ? (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
-            {attachments.map((a, i) => (
-              <span key={a?.id || i} className="badge" title={a?.type || 'attachment'} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                <Icon name="paperclip" size={12} /> {a?.name || 'attachment'} {a?.size ? `(${Math.round(a.size/1024)}KB)` : ''}
-                {onDeleteAttachment ? <button type="button" className="mini-btn" aria-label={`Delete ${a?.name || 'attachment'}`} onClick={() => onDeleteAttachment(a?.id)} style={{ padding: 0, minWidth: 16 }}>×</button> : null}
-              </span>
-            ))}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 6 }}>
+            {attachments.map((a, i) => {
+              const isImage = String(a?.type || '').startsWith('image/');
+              const src = a?.previewUrl || a?.dataUrl;
+              return (
+                <div key={a?.id || i} style={{ display: 'grid', gap: 4, maxWidth: '100%' }}>
+                  {isImage && src ? (
+                    <a href={src} target="_blank" rel="noreferrer" title="Open full image">
+                      <img
+                        src={src} alt={a?.name || 'generated image'} loading="lazy"
+                        style={{ display: 'block', maxWidth: '100%', maxHeight: 360, borderRadius: 10, border: '1px solid var(--border)' }}
+                      />
+                    </a>
+                  ) : null}
+                  <span className="badge" title={a?.type || 'attachment'} style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                    <Icon name="paperclip" size={12} /> {a?.name || 'attachment'} {a?.size ? `(${Math.round(a.size/1024)}KB)` : ''}
+                    {onDeleteAttachment ? <button type="button" className="mini-btn" aria-label={`Delete ${a?.name || 'attachment'}`} onClick={() => onDeleteAttachment(a?.id)} style={{ padding: 0, minWidth: 16 }}>×</button> : null}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         ) : null}
         {!streaming ? (

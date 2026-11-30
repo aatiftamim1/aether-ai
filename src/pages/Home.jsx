@@ -11,7 +11,8 @@ import {
   pinConversation, archiveConversation, deriveConversationTitle, notifyConversationsChanged,
 } from '../services/chatService.js';
 import { streamChat } from '../services/llm.js';
-import { linkAttachmentToMessage, readAttachmentContent, deleteAttachment } from '../services/attachmentService.js';
+import { linkAttachmentToMessage, readAttachmentContent, deleteAttachment, uploadAttachment, createSignedDownloadUrl } from '../services/attachmentService.js';
+import { generateImage } from '../services/imageService.js';
 import { saveMessage } from '../services/savedService.js';
 import { getActiveMemoryContext } from '../services/memoryService.js';
 
@@ -58,6 +59,10 @@ export default function Home({ model, onModelChange }) {
   const [recentError, setRecentError] = useState('');
   const [opening, setOpening] = useState(false);
 
+  const pushError = useCallback((text) => {
+    setMessages((cur) => [...cur, { id: `ui-error-${Date.now()}`, role: 'ai', content: text, error: true }]);
+  }, []);
+
   useEffect(() => { messagesRef.current = messages; }, [messages]);
   useEffect(() => { convRef.current = conv; }, [conv]);
   useEffect(() => { streamingRef.current = streaming; }, [streaming]);
@@ -80,6 +85,42 @@ export default function Home({ model, onModelChange }) {
     window.addEventListener('aether:conversations-changed', onChanged);
     return () => window.removeEventListener('aether:conversations-changed', onChanged);
   }, [loadRecent]);
+
+  const withPreviews = useCallback(async (list) => Promise.all((list || []).map(async (message) => {
+    const attachments = message.attachments || [];
+    if (!attachments.length) return message;
+    const next = await Promise.all(attachments.map(async (attachment) => {
+      if (!String(attachment?.type || '').startsWith('image/') || !attachment.storage_path) return attachment;
+      try { return { ...attachment, previewUrl: await createSignedDownloadUrl(attachment.storage_path) }; }
+      catch { return attachment; }
+    }));
+    return { ...message, attachments: next };
+  })), []);
+
+  const runImageGeneration = useCallback(async (c, prompt) => {
+    if (!c) return;
+    setStreaming(true);
+    try {
+      const result = await generateImage({ prompt, aspectRatio: '1:1' });
+      const blob = await (await fetch(result.imageDataUrl)).blob();
+      const extension = blob.type === 'image/jpeg' ? 'jpg' : (blob.type.split('/')[1] || 'png');
+      const file = new File([blob], `aether-image-${Date.now()}.${extension}`, { type: blob.type || 'image/png' });
+      const meta = await uploadAttachment(file, { conversationId: c.id });
+      const saved = await addMessage(c.id, { role: 'ai', content: '', attachments: [meta] });
+      const messageId = saved?.lastAddedMessage?.id;
+      if (messageId) await linkAttachmentToMessage(meta.id, messageId);
+      let previewUrl = null;
+      try { previewUrl = await createSignedDownloadUrl(meta.storage_path); } catch { previewUrl = null; }
+      const withPreview = { ...meta, previewUrl };
+      const rows = saved?.messages || messagesRef.current;
+      setMessages(rows.map((message) => (message.id === messageId ? { ...message, attachments: [withPreview] } : message)));
+      notifyConversationsChanged();
+    } catch (error) {
+      pushError(`[Image generation] ${error?.message || 'Image generation failed.'}`);
+    } finally {
+      setStreaming(false);
+    }
+  }, [pushError]);
 
   const empty = messages.length === 0;
   const greeting = GREETINGS[0];
@@ -105,7 +146,7 @@ export default function Home({ model, onModelChange }) {
       try {
         const c = await getConversation(decodeURIComponent(match[1]));
         if (!active) return;
-        if (c) { setConv(c); setMessages(c.messages || []); setTemporary(!!c.temporary); setRecentError(''); }
+        if (c) { setConv(c); setMessages(await withPreviews(c.messages || [])); setTemporary(!!c.temporary); setRecentError(''); }
         else { setConv(null); setMessages([]); setRecentError('That conversation could not be found.'); }
       } catch (error) {
         if (active) setRecentError(error?.message || 'Unable to open that conversation.');
@@ -224,11 +265,12 @@ export default function Home({ model, onModelChange }) {
         try { if (a?.id && msgId) await linkAttachmentToMessage(a.id, msgId); }
         catch (e) { setMessages((cur) => [...cur, { id: `attach-err-${Date.now()}`, role: 'ai', content: `[Attachment link failed] ${e?.message || 'unknown'}. Message and uploaded file preserved.`, error: true }]); }
       }
+      if (opts.imageGen) { await runImageGeneration(c, text); return; }
       await runAssistant(c, hist, { webSearch: !!opts.webSearch });
     } catch (e) {
       setMessages((cur) => [...cur, { id: `error-${Date.now()}`, role: 'ai', content: `[Backend error] ${e?.message || 'Unable to save this message.'}`, error: true }]);
     }
-  }, [ensureConv, runAssistant]);
+  }, [ensureConv, runAssistant, runImageGeneration]);
 
   const stop = useCallback(() => { abortRef.current?.abort(); setStreaming(false); }, []);
 
@@ -257,10 +299,6 @@ export default function Home({ model, onModelChange }) {
       setMessages((cur) => [...cur, { id: 'save-error-' + Date.now(), role: 'ai', content: '[Save error] ' + (e?.message || 'Unable to save message.'), error: true }]);
     }
   }, [saveMessage]);
-
-  const pushError = useCallback((text) => {
-    setMessages((cur) => [...cur, { id: `ui-error-${Date.now()}`, role: 'ai', content: text, error: true }]);
-  }, []);
 
   const onDelete = useCallback(async (id) => {
     const c = convRef.current;

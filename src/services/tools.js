@@ -6,8 +6,8 @@ export const EXPLORE_TOOLS = [
   { id: 'translation', name: 'Translation', desc: 'Translate between languages.', kind: 'text' },
   { id: 'math', name: 'Math Solver', desc: 'Solve arithmetic and equations.', kind: 'math' },
   { id: 'code', name: 'Code Assistant', desc: 'Write, explain, and refactor code.', kind: 'text' },
-  { id: 'image', name: 'Image Generator', desc: 'Generate images from prompts.', kind: 'backend', note: 'Needs real image API (Project 3).' },
-  { id: 'voice', name: 'Voice Assistant', desc: 'Speak and listen.', kind: 'backend', note: 'Needs voice API (Project 3).' },
+  { id: 'image', name: 'Image Generator', desc: 'Generate images from prompts.', kind: 'image', note: 'Authenticated image Edge Function · 5 per day.' },
+  { id: 'voice', name: 'Voice Assistant', desc: 'Speak and listen.', kind: 'voice', note: 'Browser speech recognition in the chat composer.' },
   { id: 'presentation', name: 'Presentation Maker', desc: 'Build slide outlines.', kind: 'text' },
   { id: 'spreadsheet', name: 'Spreadsheet Assistant', desc: 'Work with tables and formulas.', kind: 'text' },
 ];

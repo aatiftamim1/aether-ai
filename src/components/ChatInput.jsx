@@ -8,6 +8,7 @@ import { uploadAttachment, readImageForAI, extractText, rememberAttachmentConten
 function ChatInput({ onSend, model, onModelChange, disabled, conversationId, onCancelUpload }) {
   const [text, setText] = useState('');
   const [webSearch, setWebSearch] = useState(false);
+  const [imageMode, setImageMode] = useState(false);
   const [attachments, setAttachments] = useState([]);
   const [attachMsg, setAttachMsg] = useState('');
   const [uploadPct, setUploadPct] = useState(null);
@@ -40,8 +41,8 @@ function ChatInput({ onSend, model, onModelChange, disabled, conversationId, onC
   function submit() {
     const value = text.trim();
     if ((!value && attachments.length === 0) || disabled) return;
-    onSend?.(value || '(attachment)', { webSearch, attachments });
-    setText(''); setAttachments([]); setAttachMsg('');
+    onSend?.(value || '(attachment)', { webSearch, imageGen: imageMode, attachments });
+    setText(''); setAttachments([]); setAttachMsg(''); setImageMode(false);
     if (taRef.current) taRef.current.style.height = 'auto';
   }
 
@@ -77,7 +78,7 @@ function ChatInput({ onSend, model, onModelChange, disabled, conversationId, onC
       <div className="composer magic-border">
         <textarea
           ref={taRef} className="composer-input" rows={1}
-          placeholder="Ask Aether anything…"
+          placeholder={imageMode ? 'Describe the image you want to generate…' : 'Ask Aether anything…'}
           value={text} onChange={autosize} onKeyDown={onKeyDown}
           aria-label="Message" disabled={disabled}
         />
@@ -90,8 +91,9 @@ function ChatInput({ onSend, model, onModelChange, disabled, conversationId, onC
           {uploadPct !== null ? <button className="mini-btn" title="Cancel upload" aria-label="Cancel upload" onClick={() => { abortRef.current?.abort(); onCancelUpload?.(); }}>{uploadPct}% ✕</button> : null}
           {/* Image generation */}
           <button
-            className="chip tooltip" data-tip="Image generation is not connected to the secure backend yet" type="button"
-            onClick={() => setAttachMsg('Image generation is not connected to the secure backend yet. No image was generated.')}
+            className={`chip tooltip ${imageMode ? 'on' : ''}`} data-tip="Generate an image from your prompt (5 per day)" type="button"
+            onClick={() => { setImageMode((v) => !v); setAttachMsg(imageMode ? '' : 'Image mode: your next message will generate an image.'); }}
+            aria-pressed={imageMode}
           >
             <Icon name="image" size={16} /> <span className="hide-mobile">Image</span>
           </button>
