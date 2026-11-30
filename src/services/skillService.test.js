@@ -3,7 +3,7 @@ import { BUILTIN_SKILLS, selectSkills, getSkillContext, listSkills } from './ski
 
 describe('skill service', () => {
   it('loads built-in skills with name and description', () => {
-    expect(BUILTIN_SKILLS.length).toBeGreaterThanOrEqual(8);
+    expect(BUILTIN_SKILLS.length).toBeGreaterThanOrEqual(18);
     for (const skill of BUILTIN_SKILLS) {
       expect(typeof skill.name).toBe('string');
       expect(skill.name.length).toBeGreaterThan(0);
@@ -31,6 +31,36 @@ describe('skill service', () => {
     const skills = selectSkills('How to prevent XSS and secure my app?');
     expect(skills.length).toBeGreaterThan(0);
     expect(skills.some((s) => s.slug === 'security')).toBe(true);
+  });
+
+  it('selects OWASP skill for web security review', () => {
+    const skills = selectSkills('Review my web app for OWASP vulnerabilities');
+    expect(skills.length).toBeGreaterThan(0);
+    expect(skills.some((s) => s.slug === 'owasp-web-security')).toBe(true);
+  });
+
+  it('selects bug bounty skill for bug bounty tasks', () => {
+    const skills = selectSkills('How to start bug bounty hunting?');
+    expect(skills.length).toBeGreaterThan(0);
+    expect(skills.some((s) => s.slug === 'bug-bounty')).toBe(true);
+  });
+
+  it('selects CTF skill for CTF challenges', () => {
+    const skills = selectSkills('How to solve this CTF challenge?');
+    expect(skills.length).toBeGreaterThan(0);
+    expect(skills.some((s) => s.slug === 'ctf-solver')).toBe(true);
+  });
+
+  it('selects pentest skill for penetration testing', () => {
+    const skills = selectSkills('Penetration testing methodology for authorized target');
+    expect(skills.length).toBeGreaterThan(0);
+    expect(skills.some((s) => s.slug === 'pentest-methodology')).toBe(true);
+  });
+
+  it('selects auth security skill for authentication review', () => {
+    const skills = selectSkills('Review JWT authentication security');
+    expect(skills.length).toBeGreaterThan(0);
+    expect(skills.some((s) => s.slug === 'auth-security')).toBe(true);
   });
 
   it('selects debugging skill for error tasks', () => {

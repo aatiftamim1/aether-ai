@@ -13,6 +13,26 @@ const skillModules = import.meta.glob('../skills/*/SKILL.md', {
   import: 'default',
 });
 
+// Safety patterns that should NOT appear in skill instructions (basic check).
+const UNSAFE_PATTERNS = [
+  /rm\s+-rf\s+\//i,
+  /format\s+c:/i,
+  /curl.*\|.*sh/i,
+  /wget.*\|.*bash/i,
+  /eval\s*\(/i,
+  /child_process/i,
+];
+
+function isSafeSkillContent(text) {
+  for (const pattern of UNSAFE_PATTERNS) {
+    if (pattern.test(text)) {
+      console.warn('Skill contains potentially unsafe pattern: ' + pattern);
+      return false;
+    }
+  }
+  return true;
+}
+
 function parseSkill(raw, path) {
   const text = String(raw || '');
   const match = text.match(/^---\s*\n([\s\S]*?)\n---\s*\n([\s\S]*)$/);
@@ -35,7 +55,11 @@ function parseSkill(raw, path) {
     console.warn(`Skill at ${path} is missing name or description; skipping.`);
     return null;
   }
-  return { name, description, body: body.trim(), slug, source: 'builtin' };
+  if (!isSafeSkillContent(text)) {
+    console.warn(`Skill at ${path} contains unsafe content; skipping.`);
+    return null;
+  }
+  return { name, description, body: body.trim(), slug, source: 'builtin', safe: true };
 }
 
 export const BUILTIN_SKILLS = Object.entries(skillModules)
