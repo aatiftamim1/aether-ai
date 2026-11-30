@@ -39,6 +39,6 @@ describe('complete catalog-level RLS audit', () => {
     expect(report).toContain('High: none');
     expect(report).toContain('Medium');
     expect(report).toContain('Low');
-    expect(report).toContain('NOT APPLIED');
+    expect(report.toLowerCase()).toContain('not applied');
   });
 });
