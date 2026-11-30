@@ -37,6 +37,11 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
   const [motion, setMotion] = useState(saved.motion ?? true);
   const [glow, setGlow] = useState(saved.glow ?? true);
   const [accountEmail, setAccountEmail] = useState('');
+  const [profileName, setProfileName] = useState('');
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileMessage, setProfileMessage] = useState('');
+  const [saveState, setSaveState] = useState('idle');
+  const [notifyPermission, setNotifyPermission] = useState(() => (typeof Notification !== 'undefined' ? Notification.permission : 'unsupported'));
   const [userId, setUserId] = useState(null);
   const [remoteReady, setRemoteReady] = useState(false);
   const [memoryItems, setMemoryItems] = useState([]);
@@ -63,8 +68,12 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
         if (active) { setRemoteReady(true); setMemoryLoading(false); }
         return;
       }
-      if (active) { setUserId(authData.user.id); setAccountEmail(authData.user.email || ''); }
-      const { data: row, error } = await supabase.from('user_settings').select('preferences,memory_enabled').eq('user_id', authData.user.id).maybeSingle();
+      if (active) {
+        setUserId(authData.user.id);
+        setAccountEmail(authData.user.email || '');
+        setProfileName(authData.user.user_metadata?.full_name || (authData.user.email || '').split('@')[0] || '');
+      }
+      const { data: row, error } = await supabase.from('user_settings').select('preferences,memory_enabled,theme').eq('user_id', authData.user.id).maybeSingle();
       if (error) console.error('Unable to load account settings:', error.message);
       if (active && row) {
         const preferences = row.preferences || {};
@@ -72,6 +81,8 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
         if (typeof preferences.notif === 'boolean') setNotif(preferences.notif);
         if (typeof preferences.motion === 'boolean') setMotion(preferences.motion);
         if (typeof preferences.glow === 'boolean') setGlow(preferences.glow);
+        if (typeof preferences.model === 'string' && MODELS.includes(preferences.model)) onModelChange?.(preferences.model);
+        if (typeof row.theme === 'string' && row.theme) onThemeChange?.(row.theme);
       }
       try {
         const items = await listMemories();
@@ -94,16 +105,23 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
 
   React.useEffect(() => {
     if (!remoteReady || !userId || !supabase) return undefined;
+    setSaveState('saving');
     const timer = setTimeout(async () => {
       const { error } = await supabase.from('user_settings').upsert({
         user_id: userId,
-        preferences: { notif, motion, glow },
+        preferences: { notif, motion, glow, model },
         memory_enabled: memory,
+        theme,
       }, { onConflict: 'user_id' });
-      if (error) console.error('Unable to save account settings:', error.message);
+      if (error) {
+        console.error('Unable to save account settings:', error.message);
+        setSaveState('error');
+      } else {
+        setSaveState('saved');
+      }
     }, 300);
     return () => clearTimeout(timer);
-  }, [remoteReady, userId, memory, notif, motion, glow]);
+  }, [remoteReady, userId, memory, notif, motion, glow, model, theme]);
 
   async function addMemoryItem() {
     if (!memoryDraft.trim() || memorySaving) return;
@@ -149,6 +167,37 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
     }
   }
 
+  async function saveProfile() {
+    if (!supabase) return;
+    setProfileSaving(true);
+    setProfileMessage('');
+    try {
+      const { error } = await supabase.auth.updateUser({ data: { full_name: profileName.trim() } });
+      if (error) throw error;
+      setProfileMessage('Profile saved.');
+      window.dispatchEvent(new Event('aether:profile-changed'));
+    } catch (error) {
+      setProfileMessage(error?.message || 'Could not save profile.');
+    } finally {
+      setProfileSaving(false);
+    }
+  }
+
+  async function toggleNotifications() {
+    const next = !notif;
+    setNotif(next);
+    if (typeof Notification === 'undefined') { setNotifyPermission('unsupported'); return; }
+    if (!next) { setNotifyPermission(Notification.permission); return; }
+    try {
+      const permission = await Notification.requestPermission();
+      setNotifyPermission(permission);
+      if (permission === 'granted') notify('Browser notifications enabled', 'success');
+      else notify('Notification permission was not granted', 'error');
+    } catch {
+      setNotifyPermission(Notification.permission);
+    }
+  }
+
   return (
     <div className="page page-transition">
       <PageHeader icon="settings" title="Settings" subtitle="Account, AI, appearance, privacy." />
@@ -158,6 +207,19 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
         <Row label={accountEmail || 'Signed-in account'} desc="Supabase Auth session">
           {supabaseConfigured() ? <button className="btn btn-outline btn-sm" onClick={() => supabase?.auth.signOut()}>Sign out</button> : <span className="badge">Local demo</span>}
         </Row>
+        {supabaseConfigured() ? (
+          <div className="field" style={{ marginTop: 10 }}>
+            <label>Display name</label>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <input className="input" style={{ maxWidth: 280 }} value={profileName} onChange={(e) => setProfileName(e.target.value)} maxLength={80} placeholder="Your name" />
+              <button className="btn btn-primary btn-sm" onClick={saveProfile} disabled={profileSaving || !profileName.trim()}>
+                {profileSaving ? 'Saving…' : 'Save profile'}
+              </button>
+            </div>
+            {profileMessage ? <p className="muted" style={{ fontSize: '.76rem', marginTop: 6 }}>{profileMessage}</p> : null}
+            <p className="muted" style={{ fontSize: '.76rem', marginTop: 6 }}>Stored in your Supabase account and shown in the sidebar.</p>
+          </div>
+        ) : null}
       </GlassCard>
 
       <GlassCard style={{ marginBottom: 14 }}>
@@ -168,7 +230,12 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
           </select>
         </Row>
         <Row label="Memory" desc="Use saved memories as context in chats."><Switch on={memory} onClick={() => setMemory((v) => !v)} /></Row>
-        <Row label="Notifications"><Switch on={notif} onClick={() => setNotif((v) => !v)} /></Row>
+        <Row label="Notifications" desc={notifyPermission === 'granted' ? 'Browser notifications allowed' : notifyPermission === 'denied' ? 'Blocked in browser settings' : 'Ask for browser notification permission'}>
+          <Switch on={notif} onClick={toggleNotifications} />
+        </Row>
+        <p className="muted" style={{ fontSize: '.72rem', marginTop: 6 }}>
+          {saveState === 'saving' ? 'Saving account settings…' : saveState === 'saved' ? 'Account settings saved.' : saveState === 'error' ? 'Could not save account settings.' : ''}
+        </p>
       </GlassCard>
 
       <GlassCard style={{ marginBottom: 14 }}>

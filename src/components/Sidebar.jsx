@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import Icon from './Icon.jsx';
 import { NAVIGATION } from '../data/navigation.js';
 import { listConversations } from '../services/chatService.js';
+import { supabase, supabaseConfigured } from '../services/supabase.js';
 
 function NavItem({ item, activeRoute, onNavigate }) {
   const active = item.route === activeRoute && !item.action;
@@ -45,6 +46,7 @@ function Sidebar({ activeRoute, onNavigate, collapsed, onToggleCollapse, onNewCh
   const [query, setQuery] = useState('');
   const [folderFilter, setFolderFilter] = useState(null);
   const [convs, setConvs] = useState([]);
+  const [profile, setProfile] = useState({ name: 'Aether User', email: '' });
   const [activeChatId, setActiveChatId] = useState(activeChatFromHash);
   const q = query.trim().toLowerCase();
 
@@ -72,6 +74,32 @@ function Sidebar({ activeRoute, onNavigate, collapsed, onToggleCollapse, onNewCh
       window.removeEventListener('hashchange', onHash);
     };
   }, [refreshConversations]);
+
+  // Real signed-in profile (name from Supabase user metadata, email as subtitle).
+  useEffect(() => {
+    if (!supabase || !supabaseConfigured()) return undefined;
+    let active = true;
+    const loadProfile = async () => {
+      try {
+        const { data } = await supabase.auth.getUser();
+        const user = data?.user;
+        if (!active || !user) return;
+        setProfile({
+          name: user.user_metadata?.full_name || (user.email || '').split('@')[0] || 'Aether User',
+          email: user.email || '',
+        });
+      } catch { /* keep defaults */ }
+    };
+    void loadProfile();
+    const onChanged = () => { void loadProfile(); };
+    const { data: listener } = supabase.auth.onAuthStateChange(() => { void loadProfile(); });
+    window.addEventListener('aether:profile-changed', onChanged);
+    return () => {
+      active = false;
+      window.removeEventListener('aether:profile-changed', onChanged);
+      listener?.subscription?.unsubscribe?.();
+    };
+  }, []);
 
   const openChat = useCallback((id) => {
     onNavigate({ route: 'home' });
@@ -184,10 +212,10 @@ function Sidebar({ activeRoute, onNavigate, collapsed, onToggleCollapse, onNewCh
           <Icon name="crown" size={16} /> <span className="nav-label">Upgrade plan</span>
         </button>
         <button type="button" className="profile" title="Profile & Settings" onClick={() => onNavigate({ route: 'settings' })}>
-          <span className="avatar">A</span>
+          <span className="avatar">{(profile.name || 'A').trim().charAt(0).toUpperCase()}</span>
           <span className="nav-label" style={{ flex: 1, textAlign: 'left' }}>
-            <span className="profile-name" style={{ display: 'block' }}>Aether User</span>
-            <span className="profile-sub">Free plan</span>
+            <span className="profile-name" style={{ display: 'block' }}>{profile.name}</span>
+            <span className="profile-sub">{profile.email || (supabaseConfigured() ? 'Signed in' : 'Local demo')}</span>
           </span>
           <span className="nav-label"><Icon name="settings" size={16} /></span>
         </button>
