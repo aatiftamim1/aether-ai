@@ -88,3 +88,17 @@ The `owner_roles_select` policy is read-only. Owner-role writes remain on the pr
 - Added regression tests for public and Storage catalog audits and severity/limitations.
 - Added this report and kept both SQL proposals outside `supabase/migrations/` and outside `supabase/migrations/APPLY`.
 - **No data writes, no migration application, no policy removal/alteration, no secrets accessed, and no `master` changes.**
+
+
+## Safe code-level hardening added (2026-11-30)
+
+No SQL policy changed; no DB object altered; nothing applied. On `backend-deploy`:
+
+- `scripts/verify-db-safety.mjs` `isTrueLiteral` hardened to catch `true`, `(true)`, `((true))`, `'t'`, `t`, `true::boolean`, `(true)::boolean`, `'t'::boolean`, while not flagging `(SELECT true)` or `true AND x`. RLS/policy logic unchanged; all current checks still pass.
+- New `src/services/supabaseSecurity.test.js` regression tests: browser client uses only `VITE_SUPABASE_PUBLISHABLE_KEY`/publishable (or legacy `VITE_SUPABASE_ANON_KEY`), never `SUPABASE_SERVICE_ROLE_KEY` / `service_role` / `sb_secret_*`; shipped source has no service-role/secret-key assignment; no `verify_jwt:false`, no RLS disable, no `DROP POLICY`.
+- Reviewed low findings once more:
+  - **anon table grants (Low):** not currently exploitable; proposal `docs/proposals/0015_revoke_anon_table_grants.sql` stays review-only.
+  - **FORCE ROW LEVEL SECURITY off (Low):** not a current bypass for app roles; **not** proposing `FORCE` because `owner_stats()` is `SECURITY DEFINER` owned by `postgres`, and forcing RLS on the owner could break it until owner policies are added. No change.
+  - **`owner_stats()` `search_path=public` (Low):** proposal `docs/proposals/0016_owner_stats_search_path.sql` stays review-only.
+  - **`owner_roles` SELECT-only (Low):** intentional; no change.
+- **Medium two-user isolation still needs two real authenticated accounts; not claimed.**

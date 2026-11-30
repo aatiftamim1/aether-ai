@@ -146,7 +146,10 @@ async function main() {
   );
 
   const rolesOf = (value) => (value || '').replace(/[{}"]/g, '').split(',').map((r) => r.trim()).filter(Boolean).map((r) => r.toLowerCase());
-  const isTrueLiteral = (expr) => /^\s*\(?\s*true\s*\)?\s*$/i.test(expr || '') || /^\s*'t'\s*$/i.test(expr || '');
+  const isTrueLiteral = (expr) => {
+    const e = (expr || '').trim().replace(/::\s*boolean\s*$/i, '');
+    return /^\(*\s*true\s*\)*$/i.test(e) || /^\s*'t'\s*$/i.test(e) || /^\s*t\s*$/i.test(e);
+  };
   const grantsAnon = (roles) => roles.includes('anon') || roles.includes('public') || roles.length === 0;
 
   // No policy anywhere may grant anon / PUBLIC.
