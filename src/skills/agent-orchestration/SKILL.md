@@ -1,0 +1,25 @@
+---
+name: agent-orchestration
+description: Multi-agent coordination and orchestration patterns. Covers agent selection, context passing, and result aggregation.
+tags: [ai, agents, orchestration, multi-agent]
+source: "Original AETHER skill based on multi-agent system patterns"
+---
+
+# Agent Orchestration
+
+## When to Use
+When building systems with multiple AI agents that need to coordinate.
+
+## Instructions
+- Define clear agent boundaries: each agent has one responsibility.
+- Pass context between agents via structured data, not free text.
+- Implement a coordinator agent that routes tasks to specialists.
+- Use agent selection based on task type and required capabilities.
+- Aggregate results from multiple agents into a coherent response.
+- Handle agent failures: retry, fallback, or escalate.
+- Track agent execution for debugging and audit.
+- Implement timeouts for agent operations.
+- Use shared memory/context for cross-agent communication.
+- Avoid circular dependencies between agents.
+- Test agent interactions with mock agents.
+- Monitor agent performance and costs.

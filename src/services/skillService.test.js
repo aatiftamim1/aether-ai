@@ -3,7 +3,7 @@ import { BUILTIN_SKILLS, selectSkills, getSkillContext, listSkills } from './ski
 
 describe('skill service', () => {
   it('loads built-in skills with name and description', () => {
-    expect(BUILTIN_SKILLS.length).toBeGreaterThanOrEqual(18);
+    expect(BUILTIN_SKILLS.length).toBeGreaterThanOrEqual(38);
     for (const skill of BUILTIN_SKILLS) {
       expect(typeof skill.name).toBe('string');
       expect(skill.name.length).toBeGreaterThan(0);
