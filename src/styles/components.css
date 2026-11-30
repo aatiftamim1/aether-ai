@@ -172,6 +172,14 @@
 .split { display: grid; gap: var(--sp-4); grid-template-columns: 1.4fr 1fr; align-items: start; }
 @media (max-width: 760px) { .split { grid-template-columns: 1fr; } }
 
+/* settings rows: keep the control beside the label on desktop, wrap it below on phones */
+.pref-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); }
+.pref-copy { min-width: 0; }
+@media (max-width: 520px) {
+  .pref-row { flex-wrap: wrap; align-items: flex-start; }
+  .pref-row > :last-child { margin-left: auto; }
+}
+
 /* particles (limited areas) */
 .particles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
 .particle { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: var(--lavender); opacity: .5; animation: floatUp linear infinite; }

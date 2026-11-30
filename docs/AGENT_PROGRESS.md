@@ -551,3 +551,17 @@ User-reported screenshot issues: content squeezed into a narrow right strip with
 - CI for `7cbde5b`: Frontend production build ✅, Install and production build ✅, Supabase Edge Function type check ✅, Cloudflare Pages ✅, Vercel Preview Comments ✅.
 - Cloudflare Pages preview: `https://b9ee8444.aether-ai-coi.pages.dev`. Deployed CSS `/assets/index-C2E8F9Kd.css` verified: one mobile `[data-theme] .sidebar{position:fixed}`, zero stale relative attribute overrides, safe-area composer padding, `overflow-wrap:anywhere`, compact 380px query, horizontal guard, all six canonical tokens, no preset ids, rune glyphs intact.
 - Workers Builds ❌ remains red for the separate Workers project (check `141903970580`); the Cloudflare MCP token still lacks `workers-ci.read`, so the real log is unreadable. No fake green workaround was added.
+
+---
+
+## Settings Sync + Mobile Settings Rows — 2026-11-30
+
+### What changed
+- Fixed the Settings cloud-save effect: it already wrote `enterToSend` and `temperature` in the `user_settings.preferences` upsert, but omitted both from the dependency array, so changing those two controls never triggered a cloud save. The dependency list now includes every persisted preference.
+- Refactored the Settings `Row` component from inline flex styles to `.pref-row` / `.pref-copy` classes. On phones (`max-width: 520px`) rows now wrap instead of forcing a long label and a select/switch onto one squeezed line; desktop remains a single row.
+- Added `src/pages/settingsWiring.test.js` covering full preference dependency coverage and the mobile row styles.
+
+### Verification
+- `pnpm test`: 22 test files, 139 tests passed.
+- `pnpm build`: production build passed (CSS `index-Cj6csW6-.css`, JS `index-DzFRBH1y.js`).
+- Node dependencies were reinstalled after the storage cleanup; tests and build above were run on the restored workspace.

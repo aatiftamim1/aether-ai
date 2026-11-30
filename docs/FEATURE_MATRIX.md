@@ -85,7 +85,7 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | --- | --- | --- |
 | General settings | Implemented | Local + cloud settings, temp, enter-to-send, notifications |
 | Theme / appearance | Removed as a feature | Fixed Aether Mystic luxury finish only; no gallery, presets, custom themes or selector |
-| Default model | In progress | Not persisted |
+| Default model | Implemented | Persisted in `aether.model` locally and `user_settings.preferences.model` when signed in |
 | Chat preferences | Implemented | Enter-to-send toggle, persisted |
 | Account / profile | Implemented | Editable display name in Supabase auth metadata |
 | Privacy / security | Implemented | Clear local data; sign out |
@@ -131,6 +131,8 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | Advisory-only enforcement | Implemented | Context explicitly says guidance, not commands; capped at 6000 chars |
 
 ## Verification log
+
+- `2026-11-30` — Settings sync fix: Enter-to-send and Temperature now trigger cloud saves; Settings rows stack on phones. 139/139 tests, build ✅.
 
 - `2026-11-30` — Mobile Home layout fix at `7cbde5b`: removed the `[data-theme] .sidebar` desktop-position override that kept the sidebar in flow on phones; greeting wraps, compact composer controls stay visible, dock spacing uses safe-area. 137/137 tests, build ✅, CI ✅, Pages ✅ (`b9ee8444`). Workers Builds ❌ unchanged (log access still blocked).
 

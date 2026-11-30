@@ -10,8 +10,8 @@ import { notify } from '../services/notify.js';
 
 function Row({ label, desc, children }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '12px 0', borderTop: '1px solid var(--border)' }}>
-      <div><div style={{ fontWeight: 500, fontSize: '.9rem' }}>{label}</div>{desc ? <div className="muted" style={{ fontSize: '.78rem' }}>{desc}</div> : null}</div>
+    <div className="pref-row">
+      <div className="pref-copy"><div style={{ fontWeight: 500, fontSize: '.9rem' }}>{label}</div>{desc ? <div className="muted" style={{ fontSize: '.78rem' }}>{desc}</div> : null}</div>
       {children}
     </div>
   );
@@ -123,7 +123,7 @@ export default function Settings({ model, onModelChange }) {
       }
     }, 300);
     return () => clearTimeout(timer);
-  }, [remoteReady, userId, memory, notif, motion, glow, model]);
+  }, [remoteReady, userId, memory, notif, motion, glow, model, enterToSend, temperature]);
 
   async function addMemoryItem() {
     if (!memoryDraft.trim() || memorySaving) return;
