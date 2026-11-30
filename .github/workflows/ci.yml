@@ -47,6 +47,9 @@ jobs:
       - name: Validate reviewed migration allowlist
         run: DRY_RUN=1 node scripts/apply-migrations.mjs
 
+      - name: Check database-safety script syntax
+        run: node --check scripts/verify-db-safety.mjs
+
       - name: Run unit and regression tests
         run: pnpm test
 
@@ -57,3 +60,37 @@ jobs:
         if: success()
         shell: bash
         run: echo "Unit tests and production build passed."
+
+  db-safety:
+    name: Verify read-only database safety
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check database-safety script syntax
+        run: node --check scripts/verify-db-safety.mjs
+
+      - name: Check required repository secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$SUPABASE_ACCESS_TOKEN" || { echo "::error::Missing repository secret SUPABASE_ACCESS_TOKEN"; exit 1; }
+          test -n "$SUPABASE_PROJECT_ID" || { echo "::error::Missing repository secret SUPABASE_PROJECT_ID"; exit 1; }
+
+      - name: Verify read-only database safety
+        run: node scripts/verify-db-safety.mjs

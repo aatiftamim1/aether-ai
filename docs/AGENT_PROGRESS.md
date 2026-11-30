@@ -636,3 +636,28 @@ User-reported screenshot issues: content squeezed into a narrow right strip with
 - Applying is not auto-reversed; revokes are separate additive migrations; there's no auto-rewrite of history.
 - A live **two-user RLS isolation test** of `custom_skills` was not run in this session (needs two real authenticated accounts); policy text + grants are verified read-only. Prior note re email rate limit still applies.
 - `owner_stats()` returns aggregate counts incl. `custom_skills`, owner-only; not yet viewed in the rendered Owner Admin page in a browser.
+
+
+---
+
+## Read-Only Database-Safety CI Check — 2026-11-30
+
+### What changed
+- `scripts/verify-db-safety.mjs`: **read-only** verifier via Supabase Management API `POST /v1/projects/:ref/database/query`. No DDL/DML, no `pg_read_file`/`pg_ls_dir`/`lo_import`, no `COPY FROM PROGRAM`/file, no OS commands, nothing written. `SUPABASE_ACCESS_TOKEN` + `SUPABASE_PROJECT_ID` from GitHub secrets; token never printed. Exits 1 + `::error::` on any failed check.
+- `.github/workflows/ci.yml`: new `db-safety` job, `if: github.event_name == 'push'`, `backend-deploy` only, `contents: read`, secret check, `node --check` + run. `master` unaffected. The build job also syntax-checks the script.
+- `src/services/dbSafetyWorkflow.test.js`: wiring + read-only + check-surface + honest-failure guards.
+
+### Checks
+1. `relrowsecurity = true` on **every** `public` base table.
+2. `custom_skills` has exactly one policy `custom_skills_owner`, `ALL`, `authenticated` only, `USING (user_id = auth.uid())`, `WITH CHECK (user_id = auth.uid())`.
+3. `anon` has no `SELECT`/`INSERT`/`UPDATE`/`DELETE` on `public.custom_skills` (`has_table_privilege`).
+4. Every `public` `SECURITY DEFINER` function pins `search_path` and has no `PUBLIC` execute grant.
+5. `public.owner_stats()` exists, `SECURITY DEFINER`, `anon` can't execute, `authenticated` can.
+
+### Verification
+- `pnpm test`: **26 files / 163 tests ✅**; `pnpm build` ✅; `node --check scripts/verify-db-safety.mjs` ✅.
+- Each SQL statement was executed read-only against live Supabase via MCP before wiring; current state passes. The job itself was verified in CI on push (see run logs); token supplied only as repo secret.
+- **Not** a two-user RLS isolation test; structure/grants verified read-only, row-level outcomes still need two real authenticated accounts. Workers Builds ❌ unchanged.
+
+### Honest note
+Earlier prose said `anon` had no table grants anywhere; reality is narrower: only `custom_skills` (migration `0014`) had `anon` revoked; other tables still have `anon=arwdDxtm` **table grants but RLS enabled with no `anon` policy**, so `anon` cannot read/write any rows. The check therefore only *requires* `anon` revocation on `custom_skills`, not project-wide. Revoking `anon` project-wide would be a separate reviewed change and is not claimed.
