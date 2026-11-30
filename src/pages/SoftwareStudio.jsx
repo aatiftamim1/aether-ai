@@ -127,7 +127,7 @@ export default function SoftwareStudio() {
         note="Runs entirely in the browser · export or save to Library"
         action={
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            <button className="btn btn-primary btn-sm" onClick={runPreview}><Icon name="play" size={14} /> Preview</button>
+            <button className="btn btn-primary btn-sm" onClick={runPreview}><Icon name="send" size={14} /> Preview</button>
             <button className="btn btn-outline btn-sm" onClick={exportProject}><Icon name="download" size={14} /> Export</button>
             <button className="btn btn-outline btn-sm" onClick={saveToLibrary} disabled={saving}><Icon name="library" size={14} /> {saving ? 'Saving…' : 'Save to Library'}</button>
             <button className="btn btn-ghost btn-sm" onClick={snapshot}><Icon name="bookmark" size={14} /> Snapshot</button>
