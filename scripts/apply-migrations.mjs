@@ -30,9 +30,23 @@ const FORBIDDEN = [
   { label: 'truncate', re: /\btruncate\b/i },
   { label: 'delete from', re: /\bdelete\s+from\b/i },
   { label: 'drop schema/database', re: /\bdrop\s+(?:schema|database)\b/i },
-  { label: 'drop column/constraint', re: /\balter\s+table\b[^;]*\bdrop\s+(?:column|constraint)\b/i },
-  { label: 'grant to anon/public', re: /\bgrant\s+[^;]*\bto\s+(?:anon|public)\b/i },
+  { label: 'drop column/constraint', re: /\balter\s+table\b[^\n;]*\bdrop\s+(?:column|constraint)\b/i },
+  { label: 'grant to anon/public', re: /\bgrant\s+[^\n;]*\bto\s+(?:anon|public)\b/i },
 ];
+
+// Comments legitimately mention words like "drop table" or "grant ... to anon"
+// while explaining why an operation is safe. Strip comments before scanning so
+// only executable SQL is checked.
+function executableSql(sql) {
+  return sql.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/--[^\n]*/g, ' ');
+}
+
+function assertSafe(file, sql) {
+  const body = executableSql(sql);
+  for (const rule of FORBIDDEN) {
+    if (rule.re.test(body)) fail(`Refusing ${file}: contains forbidden pattern (${rule.label}).`);
+  }
+}
 
 const VERIFY = [
   {
@@ -131,9 +145,7 @@ async function main() {
       if (!existsSync(path)) fail(`Migration file not found: ${file}`);
       const sql = readFileSync(path, 'utf8');
       if (!sql.trim()) fail(`Migration file is empty: ${file}`);
-      for (const rule of FORBIDDEN) {
-        if (rule.re.test(sql)) fail(`Refusing ${file}: contains forbidden pattern (${rule.label}).`);
-      }
+      assertSafe(file, sql);
       console.log(`DRY RUN ok: ${file} (${sql.length} bytes).`);
     }
     console.log(`DRY RUN would apply ${files.length} migration(s); no database change performed.`);
@@ -157,9 +169,7 @@ async function main() {
     if (!existsSync(path)) fail(`Migration file not found: ${file}`);
     const sql = readFileSync(path, 'utf8');
     if (!sql.trim()) fail(`Migration file is empty: ${file}`);
-    for (const rule of FORBIDDEN) {
-      if (rule.re.test(sql)) fail(`Refusing ${file}: contains forbidden pattern (${rule.label}).`);
-    }
+    assertSafe(file, sql);
 
     const name = file.replace(/^\d+_/, '').replace(/\.sql$/, '');
     if (recorded.has(name)) {

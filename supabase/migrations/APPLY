@@ -2,5 +2,4 @@
 # Editing this file is the explicit approval signal for the apply-migrations workflow.
 # The script refuses destructive statements and skips anything already recorded
 # in supabase_migrations.schema_migrations.
-0011_owner_stats.sql
-0012_custom_skills.sql
+0013_owner_stats_anon_revoke.sql

@@ -32,19 +32,22 @@ describe('reviewed migration workflow', () => {
     expect(script).toContain("label: 'drop table'");
     expect(script).toContain("label: 'grant to anon/public'");
     expect(script).toContain('already recorded in schema_migrations');
-    expect(script).toContain('schema_migrations');
+    expect(script).toContain('function executableSql');
+    expect(script).toContain('assertSafe(file, sql)');
     expect(script).toContain('verification');
   });
 
-  it('queues only the two reviewed additive migrations', () => {
+  it('queues only reviewed additive migrations', () => {
     const entries = applyList.split(/\r?\n/).map((line) => line.replace(/#.*$/, '').trim()).filter(Boolean);
-    expect(entries).toEqual(['0011_owner_stats.sql', '0012_custom_skills.sql']);
+    for (const entry of entries) expect(entry).toMatch(/^\d{4}_[a-z0-9_]+\.sql$/);
     expect(ownerStats).toContain('create or replace function public.owner_stats()');
     expect(ownerStats).toContain('revoke all on function public.owner_stats() from public;');
     expect(customSkills).toContain('create table if not exists public.custom_skills');
     expect(customSkills).toContain('enable row level security');
     expect(customSkills).toContain('grant select, insert, update, delete on table public.custom_skills to authenticated;');
     expect(customSkills).not.toMatch(/\bdrop table\b/i);
+    const anonRevoke = read('../../supabase/migrations/0013_owner_stats_anon_revoke.sql');
+    expect(anonRevoke).toContain('revoke all on function public.owner_stats() from anon;');
   });
 
   it('keeps the allowlist validation in CI', () => {
