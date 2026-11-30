@@ -10,7 +10,7 @@ cp .env.example .env.local
 pnpm dev        # http://localhost:5173
 pnpm build      # production build -> dist/
 pnpm preview    # preview the build
-pnpm test       # Vitest unit tests
+pnpm test       # Vitest unit tests (64 tests currently pass)
 ```
 
 ## Supabase connection
