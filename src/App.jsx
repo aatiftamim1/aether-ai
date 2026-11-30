@@ -5,16 +5,6 @@ import Notifications from './components/Notifications.jsx';
 import InstallApp from './components/InstallApp.jsx';
 import Home from './pages/Home.jsx';
 const SearchChats = lazy(() => import('./pages/SearchChats.jsx'));
-const Explore = lazy(() => import('./pages/Explore.jsx'));
-const Agents = lazy(() => import('./pages/Agents.jsx'));
-const Projects = lazy(() => import('./pages/Projects.jsx'));
-const SoftwareStudio = lazy(() => import('./pages/SoftwareStudio.jsx'));
-const Business = lazy(() => import('./pages/Business.jsx'));
-const CyberLab = lazy(() => import('./pages/CyberLab.jsx'));
-const ImageStudio = lazy(() => import('./pages/ImageStudio.jsx'));
-const Library = lazy(() => import('./pages/Library.jsx'));
-const History = lazy(() => import('./pages/History.jsx'));
-const Saved = lazy(() => import('./pages/Saved.jsx'));
 const Themes = lazy(() => import('./pages/Themes.jsx'));
 const Settings = lazy(() => import('./pages/Settings.jsx'));
 const OwnerAdmin = lazy(() => import('./pages/OwnerAdmin.jsx'));
@@ -119,16 +109,6 @@ function AppContent() {
     switch (route) {
       case 'home': return <Home key={chatKey} model={model} onModelChange={setModel} />;
       case 'search-chats': return <SearchChats />;
-      case 'explore': return <Explore />;
-      case 'agents': return <Agents />;
-      case 'projects': return <Projects />;
-      case 'software-studio': return <SoftwareStudio />;
-      case 'business': return <Business />;
-      case 'cyber-lab': return <CyberLab />;
-      case 'image-studio': return <ImageStudio />;
-      case 'library': return <Library />;
-      case 'history': return <History />;
-      case 'saved': return <Saved />;
       case 'themes':
         return (
           <Themes

@@ -1,49 +1,28 @@
-// AETHER AI sidebar — final structure. Every module lives here, never on Home.
+// AETHER AI sidebar — chat-first. Every capability runs inside the chat;
+// the sidebar only holds conversation history and saved artifacts.
 //
 //   AETHER AI
 //   New Chat · Search Chats
-//   MAIN      Home · Explore · AI Agents · Projects
-//   STUDIO    Software Studio · Image Studio · Cyber Lab · Business & Earnings
-//   PERSONAL  Library · History · Saved · Themes · Settings
-//   Profile
+//   (Recent conversations)
+//   (Saved images / files)
+//   Settings · Themes · Owner Admin (config only)
 
 export const NAVIGATION = [
   { id: 'new-chat', label: 'New Chat', icon: 'plus', route: 'home', action: 'new-chat' },
   { id: 'search-chats', label: 'Search Chats', icon: 'search', route: 'search-chats' },
   { type: 'separator' },
   {
-    type: 'group', label: 'MAIN', children: [
-      { id: 'home', label: 'Home', icon: 'home', route: 'home' },
-      { id: 'explore', label: 'Explore', icon: 'compass', route: 'explore' },
-      { id: 'agents', label: 'AI Agents', icon: 'bot', route: 'agents' },
-      { id: 'projects', label: 'Projects', icon: 'folder', route: 'projects' },
-    ],
-  },
-  {
-    type: 'group', label: 'STUDIO', children: [
-      { id: 'software-studio', label: 'Software Studio', icon: 'code', route: 'software-studio' },
-      { id: 'image-studio', label: 'Image Studio', icon: 'image', route: 'image-studio' },
-      { id: 'cyber-lab', label: 'Cyber Lab', icon: 'shield', route: 'cyber-lab' },
-      { id: 'business', label: 'Business & Earnings', icon: 'chart', route: 'business' },
-    ],
-  },
-  {
-    type: 'group', label: 'PERSONAL', children: [
-      { id: 'library', label: 'Library', icon: 'library', route: 'library' },
-      { id: 'history', label: 'History', icon: 'history', route: 'history' },
-      { id: 'saved', label: 'Saved', icon: 'bookmark', route: 'saved' },
+    type: 'group', label: 'CONFIG', children: [
       { id: 'themes', label: 'Themes', icon: 'palette', route: 'themes' },
-      { id: 'owner-admin', label: 'Owner Admin', icon: 'crown', route: 'owner-admin' },
       { id: 'settings', label: 'Settings', icon: 'settings', route: 'settings' },
+      { id: 'owner-admin', label: 'Owner Admin', icon: 'crown', route: 'owner-admin' },
     ],
   },
 ];
 
 export const PAGE_TITLES = {
-  home: 'Home', 'search-chats': 'Search Chats', explore: 'Explore', agents: 'AI Agents',
-  projects: 'Projects', 'software-studio': 'Software Studio', 'image-studio': 'Image Studio',
-  'cyber-lab': 'Cyber Lab', 'owner-admin': 'Owner Admin', business: 'Business & Earnings', library: 'Library',
-  history: 'History', saved: 'Saved', themes: 'Themes', settings: 'Settings',
+  home: 'Home', 'search-chats': 'Search Chats',
+  themes: 'Themes', settings: 'Settings', 'owner-admin': 'Owner Admin',
 };
 
 // Every navigable route (for mobile bottom-nav-free fallbacks / links)

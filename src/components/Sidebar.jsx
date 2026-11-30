@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import Icon from './Icon.jsx';
 import { NAVIGATION } from '../data/navigation.js';
 import { listConversations } from '../services/chatService.js';
+import { listLibraryItems, getLibraryFileUrl } from '../services/libraryService.js';
 import { supabase, supabaseConfigured } from '../services/supabase.js';
 
 function NavItem({ item, activeRoute, onNavigate }) {
@@ -46,6 +47,7 @@ function Sidebar({ activeRoute, onNavigate, collapsed, onToggleCollapse, onNewCh
   const [query, setQuery] = useState('');
   const [folderFilter, setFolderFilter] = useState(null);
   const [convs, setConvs] = useState([]);
+  const [library, setLibrary] = useState([]);
   const [profile, setProfile] = useState({ name: 'Aether User', email: '' });
   const [activeChatId, setActiveChatId] = useState(activeChatFromHash);
   const q = query.trim().toLowerCase();
@@ -59,13 +61,19 @@ function Sidebar({ activeRoute, onNavigate, collapsed, onToggleCollapse, onNewCh
     (async () => {
       try { const rows = await listConversations(); if (active) setConvs(rows); }
       catch { if (active) setConvs([]); }
+      try { const items = await listLibraryItems(); if (active) setLibrary(items); }
+      catch { if (active) setLibrary([]); }
     })();
     return () => { active = false; };
   }, [refreshConversations]);
 
+  const refreshLibrary = useCallback(async () => {
+    try { setLibrary(await listLibraryItems()); } catch { setLibrary([]); }
+  }, []);
+
   // Refresh when chat data changes anywhere in the app.
   useEffect(() => {
-    const onChanged = () => { void refreshConversations(); };
+    const onChanged = () => { void refreshConversations(); void refreshLibrary(); };
     const onHash = () => setActiveChatId(activeChatFromHash());
     window.addEventListener('aether:conversations-changed', onChanged);
     window.addEventListener('hashchange', onHash);
@@ -199,6 +207,46 @@ function Sidebar({ activeRoute, onNavigate, collapsed, onToggleCollapse, onNewCh
             {recent.length === 0 ? <div className="chat-row muted">{q || folderFilter ? 'No matching chats' : 'No chats yet'}</div> : null}
           </div>
         </section>
+
+        {/* Saved artifacts — images and files created in chat */}
+        {library.length ? (
+          <section className="side-block">
+            <div className="section-label">Saved images</div>
+            <div className="chat-list">
+              {library.filter((item) => item.kind === 'image' || String(item.type || '').startsWith('image/')).slice(0, 6).map((item) => (
+                <button key={item.id} type="button" className="chat-row" title={item.name} onClick={async () => {
+                  try {
+                    const url = await getLibraryFileUrl(item);
+                    if (url) window.open(url, '_blank', 'noopener');
+                  } catch { /* ignore */ }
+                }}>
+                  <Icon name="image" size={15} className="row-icon" />
+                  <span className="chat-title">{item.name}</span>
+                </button>
+              ))}
+              {library.filter((item) => item.kind === 'image' || String(item.type || '').startsWith('image/')).length === 0 ? <div className="chat-row muted">No saved images</div> : null}
+            </div>
+          </section>
+        ) : null}
+
+        {library.some((item) => !(item.kind === 'image' || String(item.type || '').startsWith('image/'))) ? (
+          <section className="side-block">
+            <div className="section-label">Saved files</div>
+            <div className="chat-list">
+              {library.filter((item) => !(item.kind === 'image' || String(item.type || '').startsWith('image/'))).slice(0, 6).map((item) => (
+                <button key={item.id} type="button" className="chat-row" title={item.name} onClick={async () => {
+                  try {
+                    const url = await getLibraryFileUrl(item);
+                    if (url) { const a = document.createElement('a'); a.href = url; a.download = item.name; a.rel = 'noopener'; a.click(); }
+                  } catch { /* ignore */ }
+                }}>
+                  <Icon name="library" size={15} className="row-icon" />
+                  <span className="chat-title">{item.name}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         {/* Any extra top-level items */}
         {topItems.filter((i) => i.id !== 'search-chats').map((i) => <NavItem key={i.id} item={i} activeRoute={activeRoute} onNavigate={onNavigate} />)}
