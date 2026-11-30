@@ -152,7 +152,7 @@ export default function Skills() {
         </p>
         <form ref={formRef} onSubmit={onSubmit} className="skill-form-grid">
           <label className="field" style={{ marginBottom: 0 }}>
-            <span>Name</span>
+            <span className="field-label">Name</span>
             <input
               className="input"
               value={form.name}
@@ -164,7 +164,7 @@ export default function Skills() {
             />
           </label>
           <label className="field" style={{ marginBottom: 0 }}>
-            <span>Description</span>
+            <span className="field-label">Description</span>
             <input
               className="input"
               value={form.description}
@@ -176,7 +176,7 @@ export default function Skills() {
             />
           </label>
           <label className="field" style={{ marginBottom: 0 }}>
-            <span>Instructions</span>
+            <span className="field-label">Instructions</span>
             <textarea
               className="textarea"
               value={form.content}

@@ -191,6 +191,7 @@
 .skill-storage-note.warn { border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
 .skill-storage-note.ok { border-color: var(--border-strong); color: var(--text); }
 .skill-form-grid { display: grid; gap: 12px; }
+.field-label { font-size: .82rem; color: var(--muted); font-weight: 500; }
 .skill-form-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .skill-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 12px 0; border-top: 1px solid var(--border); }
 .skill-row:first-of-type { border-top: none; }
