@@ -160,7 +160,7 @@ Deno.serve(async (req: Request) => {
         messages,
         stream: true,
         stream_options: { include_usage: true },
-        ...(webSearch ? { tools: [{ type: 'openrouter:web_search' }] } : {}),
+        ...(webSearch ? { plugins: [{ id: 'web', max_results: 5 }] } : {}),
       }),
       signal: AbortSignal.timeout(90_000),
     });

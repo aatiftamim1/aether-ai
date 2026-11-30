@@ -61,7 +61,7 @@ Deno.serve(async (req: Request) => {
   const providerKey = Deno.env.get('LLM_API_KEY');
   if (!providerKey) return json({ error: 'AI provider is not configured. Add LLM_API_KEY to Supabase Edge Function secrets.' }, 503);
 
-  const model = Deno.env.get('LLM_IMAGE_MODEL') || 'google/gemini-3.1-flash-image';
+  const model = Deno.env.get('LLM_IMAGE_MODEL') || 'google/gemini-2.5-flash-image';
   const providerUrl = Deno.env.get('LLM_IMAGE_API_URL') || 'https://openrouter.ai/api/v1/images';
   let parsedUrl: URL;
   try { parsedUrl = new URL(providerUrl); }
