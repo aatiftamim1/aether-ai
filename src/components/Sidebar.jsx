@@ -1,4 +1,4 @@
-import { memo, useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import Icon from './Icon.jsx';
 import { NAVIGATION } from '../data/navigation.js';
 import { listConversations } from '../services/chatService.js';
