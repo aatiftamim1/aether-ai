@@ -13,7 +13,7 @@ import {
 import { streamChat } from '../services/llm.js';
 import { linkAttachmentToMessage, readAttachmentContent, deleteAttachment, uploadAttachment, createSignedDownloadUrl } from '../services/attachmentService.js';
 import { generateImage } from '../services/imageService.js';
-import { getDefaultAgent } from '../services/agentService.js';
+import { getDefaultAgent, listAgents } from '../services/agentService.js';
 import { getProject } from '../services/projectService.js';
 import { saveMessage } from '../services/savedService.js';
 import { getActiveMemoryContext } from '../services/memoryService.js';
@@ -61,6 +61,7 @@ export default function Home({ model, onModelChange }) {
   const [recentError, setRecentError] = useState('');
   const [opening, setOpening] = useState(false);
   const [agent, setAgent] = useState(null);
+  const [agents, setAgents] = useState([]);
   const [project, setProject] = useState(null);
 
   useEffect(() => {
@@ -68,6 +69,9 @@ export default function Home({ model, onModelChange }) {
     getDefaultAgent()
       .then((row) => { if (active) setAgent(row); })
       .catch(() => { /* no default agent is a valid state */ });
+    listAgents()
+      .then((rows) => { if (active) setAgents(rows); })
+      .catch(() => { /* agent list unavailable */ });
     return () => { active = false; };
   }, []);
 
@@ -520,7 +524,7 @@ export default function Home({ model, onModelChange }) {
       <div style={{ display: 'flex', justifyContent: 'center', gap: 8, padding: '0 16px' }}>
         {streaming ? <button className="btn btn-outline btn-sm" onClick={stop}><Icon name="x" size={13} /> Stop generation</button> : null}
       </div>
-      <ChatInput onSend={send} model={model} onModelChange={onModelChange} disabled={streaming} conversationId={conv?.id || null} />
+      <ChatInput onSend={send} model={model} onModelChange={onModelChange} disabled={streaming} conversationId={conv?.id || null} agents={agents} agent={agent} onAgentChange={setAgent} />
     </div>
   );
 }

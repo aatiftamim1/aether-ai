@@ -5,7 +5,7 @@ import { MODELS } from '../data/navigation.js';
 import { uploadAttachment, readImageForAI, extractText, rememberAttachmentContent } from '../services/attachmentService.js';
 
 // Premium floating chat input. Visual controls only — no backend.
-function ChatInput({ onSend, model, onModelChange, disabled, conversationId, onCancelUpload }) {
+function ChatInput({ onSend, model, onModelChange, disabled, conversationId, onCancelUpload, agents = [], agent = null, onAgentChange }) {
   const [text, setText] = useState('');
   const [webSearch, setWebSearch] = useState(false);
   const [imageMode, setImageMode] = useState(false);
@@ -65,7 +65,9 @@ function ChatInput({ onSend, model, onModelChange, disabled, conversationId, onC
   }
 
   function onKeyDown(e) {
-    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); }
+    let enterToSend = true;
+    try { enterToSend = JSON.parse(localStorage.getItem('aether.settings') || '{}').enterToSend !== false; } catch { enterToSend = true; }
+    if (enterToSend && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); }
   }
 
   function autosize(e) {
@@ -106,6 +108,17 @@ function ChatInput({ onSend, model, onModelChange, disabled, conversationId, onC
           </button>
 
           <span className="spacer" />
+
+          {/* Agent selector */}
+          {agents.length ? (
+            <Dropdown
+              triggerClass="dropdown-trigger model-select" label="Agent selector" align="right"
+              trigger={<><Icon name="bot" size={13} /> <span className="hide-mobile">{agent?.name || 'Agent'}</span> <Icon name="chevron-down" size={12} /></>}
+            >
+              <DropdownItem active={!agent} onClick={() => onAgentChange?.(null)}>Default</DropdownItem>
+              {agents.map((item) => <DropdownItem key={item.id} active={item.id === agent?.id} onClick={() => onAgentChange?.(item)}>{item.name}</DropdownItem>)}
+            </Dropdown>
+          ) : null}
 
           {/* Model selector */}
           <Dropdown

@@ -34,6 +34,7 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
   const [saved] = useState(loadS);
   const [memory, setMemory] = useState(saved.memory ?? true);
   const [notif, setNotif] = useState(saved.notif ?? true);
+  const [enterToSend, setEnterToSend] = useState(saved.enterToSend ?? true);
   const [motion, setMotion] = useState(saved.motion ?? true);
   const [glow, setGlow] = useState(saved.glow ?? true);
   const [accountEmail, setAccountEmail] = useState('');
@@ -81,6 +82,7 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
         if (typeof preferences.notif === 'boolean') setNotif(preferences.notif);
         if (typeof preferences.motion === 'boolean') setMotion(preferences.motion);
         if (typeof preferences.glow === 'boolean') setGlow(preferences.glow);
+        if (typeof preferences.enterToSend === 'boolean') setEnterToSend(preferences.enterToSend);
         if (typeof preferences.model === 'string' && MODELS.includes(preferences.model)) onModelChange?.(preferences.model);
         if (typeof row.theme === 'string' && row.theme) onThemeChange?.(row.theme);
       }
@@ -98,10 +100,10 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
   }, []);
 
   React.useEffect(() => {
-    try { localStorage.setItem(SKEY, JSON.stringify({ memory, notif, motion, glow })); } catch {}
+    try { localStorage.setItem(SKEY, JSON.stringify({ memory, notif, motion, glow, enterToSend })); } catch {}
     document.documentElement.style.setProperty('--glow-strength', glow ? '1' : '0');
     document.documentElement.classList.toggle('reduce-motion', !motion);
-  }, [memory, notif, motion, glow]);
+  }, [memory, notif, motion, glow, enterToSend]);
 
   React.useEffect(() => {
     if (!remoteReady || !userId || !supabase) return undefined;
@@ -109,7 +111,7 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
     const timer = setTimeout(async () => {
       const { error } = await supabase.from('user_settings').upsert({
         user_id: userId,
-        preferences: { notif, motion, glow, model },
+        preferences: { notif, motion, glow, model, enterToSend },
         memory_enabled: memory,
         theme,
       }, { onConflict: 'user_id' });
@@ -233,6 +235,7 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
         <Row label="Notifications" desc={notifyPermission === 'granted' ? 'Browser notifications allowed' : notifyPermission === 'denied' ? 'Blocked in browser settings' : 'Ask for browser notification permission'}>
           <Switch on={notif} onClick={toggleNotifications} />
         </Row>
+        <Row label="Enter to send" desc="Press Enter to send, Shift+Enter for a new line."><Switch on={enterToSend} onClick={() => setEnterToSend((v) => !v)} /></Row>
         <p className="muted" style={{ fontSize: '.72rem', marginTop: 6 }}>
           {saveState === 'saving' ? 'Saving account settings…' : saveState === 'saved' ? 'Account settings saved.' : saveState === 'error' ? 'Could not save account settings.' : ''}
         </p>
