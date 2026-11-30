@@ -23,9 +23,27 @@ function Unavailable({ title, note }) {
 export default function OwnerAdmin() {
   const { status, isOwner, reason, refresh } = useOwner();
   const [db, setDb] = useState({ ok: false, reason: 'checking…' });
+  const [stats, setStats] = useState(null);
+  const [statsLoading, setStatsLoading] = useState(false);
+  const [statsError, setStatsError] = useState('');
 
   function checkDb() { setDb({ ok: false, reason: 'checking…' }); supabasePing().then(setDb).catch(() => setDb({ ok: false, reason: 'unreachable' })); }
   useEffect(() => { checkDb(); }, []);
+
+  useEffect(() => {
+    if (status !== 'owner' || !isOwner || !supabaseConfigured() || !supabase) return;
+    let active = true;
+    setStatsLoading(true);
+    setStatsError('');
+    supabase.rpc('owner_stats').then(({ data, error }) => {
+      if (!active) return;
+      if (error) { setStatsError(error.message); return; }
+      if (data === null) { setStatsError('owner_stats() returned no data. Apply migration 0011 and confirm owner role.'); return; }
+      setStats(data);
+    }).catch((e) => { if (active) setStatsError(e?.message || 'Unable to load owner stats.'); })
+      .finally(() => { if (active) setStatsLoading(false); });
+    return () => { active = false; };
+  }, [status, isOwner]);
 
   // gate: signed-out / non-owner / error never see admin
   if (status === 'loading') return <div className="page page-transition"><p className="muted">Checking owner access…</p></div>;
@@ -58,13 +76,29 @@ export default function OwnerAdmin() {
           <span className="muted" style={{ fontSize: '.74rem' }}>not verified (no key shown)</span>
         </GlassCard>
         <GlassCard className="stat">
-          <span className="stat-label">User counts</span>
-          <span className="stat-value">—</span>
-          <span className="muted" style={{ fontSize: '.74rem' }}>backend not implemented</span>
+          <span className="stat-label">Conversations</span>
+          <span className="stat-value">{stats ? stats.conversations : '—'}</span>
+          <span className="muted" style={{ fontSize: '.74rem' }}>{statsLoading ? 'loading…' : stats ? 'total' : 'apply migration 0011'}</span>
         </GlassCard>
       </div>
 
       {/* Premium sections; honest unavailable, no fake data/controls */}
+      <h3 style={{ margin: '14px 0 10px' }}>Owner stats (migration 0011)</h3>
+      <GlassCard style={{ marginBottom: 16 }}>
+        {statsLoading ? <p className="muted">Loading owner stats…</p>
+          : statsError ? <p className="muted" style={{ color: 'var(--danger)', fontSize: '.82rem' }}>{statsError}</p>
+            : stats ? (
+              <div className="grid">
+                {Object.entries(stats).map(([key, value]) => (
+                  <GlassCard key={key} className="stat">
+                    <span className="stat-label">{key.replace(/_/g, ' ')}</span>
+                    <span className="stat-value">{String(value)}</span>
+                  </GlassCard>
+                ))}
+              </div>
+            ) : <p className="muted" style={{ fontSize: '.82rem' }}>No stats yet. Apply migration 0011_owner_stats.sql via the Supabase SQL editor, then refresh.</p>}
+      </GlassCard>
+
       <h3 style={{ margin: '4px 0 10px' }}>Sections</h3>
       <div className="grid" style={{ marginBottom: 16 }}>
         <GlassCard><div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Icon name="compass" size={16} /><h3>Overview</h3></div><p className="muted" style={{ fontSize: '.82rem' }}>Live signals above. totals/analytics need backend.</p></GlassCard>
