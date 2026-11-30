@@ -479,4 +479,6 @@ Verified branch commit at start of this snapshot: `c3b5f6b703fdd6592f845e07a6ed7
 ### Verification
 - `pnpm test`: 19 test files, 129 tests passed.
 - `pnpm build`: production build passed (CSS `index-0BUTGxUF.css`, JS `index-B7jOgYeb.js`).
-- CI / Cloudflare Pages verification pending for this commit.
+- CI for `b9106fc`: frontend build ✅, Edge typecheck ✅, Cloudflare Pages ✅. Workers Builds ❌ unrelated separate Workers project.
+- Cloudflare Pages preview: `https://2bfdef1a.aether-ai-coi.pages.dev`.
+- Production CSS `/assets/index-0BUTGxUF.css` verified: exact void token, fonts, canvas dust, cursor spotlight, orb runes, inspector media query `@media(min-width:1280px)`, tablet sheet query, and 64px mobile dock. JS verified: all new routes, honest unavailable-billing copy, no fake MRR, AETHER branding intact.

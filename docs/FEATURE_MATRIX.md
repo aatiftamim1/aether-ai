@@ -132,7 +132,7 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 
 ## Verification log
 
-- `2026-11-30` — Luxury design system + 3-pane shell: exact tokens, real fonts, canvas dust, spirit orb send, inspector, mobile thumb dock, 10 new real routes. 129/129 tests, build ✅.
+- `2026-11-30` — Luxury design system + 3-pane shell: exact tokens, real fonts, canvas dust, spirit orb send, inspector, mobile thumb dock, 10 new real routes. 129/129 tests, build ✅, Pages ✅ at `b9106fc`.
 
 - `2026-11-30` — Aether Mystic cinematic finish: obsidian/midnight glass, rune-gold edges, cyan spirit avatar, 19 other presets untouched. 124/124 tests, build ✅, Pages ✅ at `ac24d5f`.
 
