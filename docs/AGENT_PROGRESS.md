@@ -3,7 +3,7 @@
 Last live verification: **2026-11-30 11:40 PKT** (06:40 UTC)  
 Repository: `aatiftamim1/aether-ai`  
 Working branch: `backend-deploy`  
-Verified branch commit: `cb0ad83`  
+Verified branch commit: `e5bfa74`  
 Supabase project: `fjzdiezqninvwvbeulnf`  
 Live app: `https://aether-ai-coi.pages.dev`
 
@@ -214,3 +214,17 @@ Verified branch commit at start of this snapshot: `c3b5f6b703fdd6592f845e07a6ed7
 - CI on `cb0ad83`: install+build ✅, frontend build ✅, Edge typecheck ✅, Cloudflare Pages deploy `5a1d585e` ✅.
 - Workers Build check remains ❌ on every commit (separate Workers script `aether-ai`; Cloudflare token lacks scope to read build logs).
 - No signed-in browser test was performed by this agent; live UI paths are marked untested in `docs/FEATURE_MATRIX.md`.
+
+---
+
+## Follow-up feature pass — 2026-11-30
+
+### Commits
+- `e526d4c` feat(owner): real aggregate stats via owner_stats RPC (migration 0011)
+- `700f1e8` feat(library): create and delete empty folders
+- `e5bfa74` docs: update matrix for owner stats and library folders
+
+### Notes
+- Owner Admin now calls `public.owner_stats()` (migration 0011, prepared in repo; apply via Supabase SQL editor/CLI because MCP SQL is read-only).
+- Library supports creating and deleting empty folders.
+- Migration `0011_owner_stats.sql` added under `supabase/migrations/`.
