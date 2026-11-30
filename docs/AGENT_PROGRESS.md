@@ -311,3 +311,24 @@ Verified branch commit at start of this snapshot: `c3b5f6b703fdd6592f845e07a6ed7
 
 ### What changed
 - Dashboard now shows a Capabilities grid listing all AI features (web search, image gen, attachments, memory, voice, agents) with usage hints.
+
+---
+
+## Skills System — 2026-11-30
+
+### Commits
+- `5d9bb2e` feat(skills): built-in skill system with auto-selection and context injection
+- `28db583` fix(skills): correct glob path for skill files
+
+### What was built
+- 8 built-in skills in `src/skills/<name>/SKILL.md` (React, TypeScript, Supabase, Cloudflare, GitHub workflow, debugging, security, AI agent development). Each has YAML frontmatter (name, description) + instructions.
+- `src/services/skillService.js`: parses SKILL.md files, `selectSkills(task)` keyword-scores and returns top 3 relevant skills, `getSkillContext()` formats for injection, `listSkills()` for UI.
+- Integrated into `Home.jsx` `runAssistant`: selects skills based on the latest user message and injects as `[Skills]` context block (advisory, not commands). Active skills shown as badges in the title bar.
+- Security: skills are treated as advisory context, never as system commands. Skill files validated (must have name + description). Context size capped at 6000 chars.
+- Migration 0012 (`custom_skills` table) prepared for future custom skills (apply via SQL editor; MCP is read-only).
+- Skills verified bundled in production JS (`index-BSzabTCB.js`).
+
+### Verification
+- CI on `28db583`: build ✅, Edge typecheck ✅, Pages deploy ✅.
+- Skills content confirmed in production bundle.
+- No unit tests for skillService yet (not added to avoid breaking existing test suite).
