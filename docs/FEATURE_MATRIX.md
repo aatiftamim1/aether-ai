@@ -31,7 +31,7 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | Send / receive message | Tested | Real assistant reply persisted 2026-11-30 |
 | Conversation title | Implemented | Auto-title + inline rename |
 | Model selection | In progress | Selector works; not persisted |
-| Chat settings | Not inspected | No temperature/context controls |
+| Chat settings | Implemented | Temperature slider in Settings, applied to requests |
 | Reset / conversation state | Implemented | `New Chat` remounts Home |
 | Temporary chat | Implemented | In-memory only, no DB writes |
 
@@ -83,7 +83,7 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 
 | Item | Status | Notes |
 | --- | --- | --- |
-| General settings | In progress | Local `aether.settings` + cloud `user_settings` |
+| General settings | Implemented | Local + cloud settings, temp, enter-to-send, notifications |
 | Theme / appearance | Implemented | 20 presets + custom themes, localStorage |
 | Default model | In progress | Not persisted |
 | Chat preferences | Implemented | Enter-to-send toggle, persisted |

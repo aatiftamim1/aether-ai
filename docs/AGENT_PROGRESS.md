@@ -255,3 +255,15 @@ Verified branch commit at start of this snapshot: `c3b5f6b703fdd6592f845e07a6ed7
 
 ### What changed
 - Removed "Recent chats" list from the Home dashboard (quick actions + greeting remain). Recent conversations are still available in the sidebar.
+
+---
+
+## Settings & chat polish — 2026-11-30
+
+### Commit
+- `71a75df` feat(chat): temperature support, share link, route error boundary
+
+### What changed
+- Chat temperature support: Edge Function validates 0–2 and forwards to provider; client sends it; Settings has a slider persisted to `user_settings`.
+- TopBar Share button now copies a link to the current conversation.
+- Route-level ErrorBoundary wraps lazy pages.
