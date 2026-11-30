@@ -277,3 +277,16 @@ Verified branch commit at start of this snapshot: `c3b5f6b703fdd6592f845e07a6ed7
 
 ### What changed
 - TopBar "more" menu now performs real actions (rename, pin, save last reply, share link, delete conversation) via chat-action events instead of disabled placeholders.
+
+---
+
+## Bug fix — 2026-11-30
+
+### Commit
+- `407bc35` fix(home): resolve TDZ error from chat-action effect
+
+### What was wrong
+- After sign-in, the app crashed with "Cannot access 'ra' before initialization". The `aether:chat-action` useEffect referenced `onTogglePin`, `onSave`, `pushError`, `resetChat` in its dependency array before those `const` declarations were initialized (temporal dead zone). Moved the effect after all handler definitions.
+
+### Verification
+- CI on `407bc35`: build ✅, Edge typecheck ✅, Pages deploy ✅.
