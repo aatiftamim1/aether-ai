@@ -51,12 +51,12 @@ function TopBar({ title, onToggleSidebar, model, onModelChange, showModel = true
       {shareMsg ? <span className="muted" style={{ fontSize: '.72rem', marginLeft: 6 }}>{shareMsg}</span> : null}
 
       <Dropdown trigger={<Icon name="more" size={18} />} triggerClass="icon-btn" label="More options" align="right">
-        <DropdownItem icon="message" disabled title="Rename is not implemented in this build">Rename</DropdownItem>
-        <DropdownItem icon="pin" disabled title="Pin is not implemented in this build">Pin conversation</DropdownItem>
-        <DropdownItem icon="bookmark" disabled title="Save is not implemented in this build">Save</DropdownItem>
-        <DropdownItem icon="share" disabled title="Sharing is not implemented in this build">Share</DropdownItem>
+        <DropdownItem icon="message" onClick={() => window.dispatchEvent(new CustomEvent('aether:chat-action', { detail: { action: 'rename' } }))}>Rename</DropdownItem>
+        <DropdownItem icon="pin" onClick={() => window.dispatchEvent(new CustomEvent('aether:chat-action', { detail: { action: 'pin' } }))}>Pin conversation</DropdownItem>
+        <DropdownItem icon="bookmark" onClick={() => window.dispatchEvent(new CustomEvent('aether:chat-action', { detail: { action: 'save' } }))}>Save last reply</DropdownItem>
+        <DropdownItem icon="share" onClick={handleShare}>Share</DropdownItem>
         <DropdownSep />
-        <DropdownItem icon="trash" danger disabled title="Delete is not implemented in this build">Delete</DropdownItem>
+        <DropdownItem icon="trash" danger onClick={() => window.dispatchEvent(new CustomEvent('aether:chat-action', { detail: { action: 'delete' } }))}>Delete conversation</DropdownItem>
       </Dropdown>
     </header>
   );

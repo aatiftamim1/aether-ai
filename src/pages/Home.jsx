@@ -7,7 +7,7 @@ import MagicReveal from '../components/MagicReveal.jsx';
 import { GREETINGS } from '../data/mockData.js';
 import {
   createConversation, updateConversation, addMessage, updateMessage,
-  deleteMessage, listConversations, getConversation, renameConversation,
+  deleteMessage, deleteConversation, listConversations, getConversation, renameConversation,
   pinConversation, archiveConversation, deriveConversationTitle, notifyConversationsChanged,
 } from '../services/chatService.js';
 import { streamChat } from '../services/llm.js';
@@ -101,6 +101,29 @@ export default function Home({ model, onModelChange }) {
     window.addEventListener('aether:conversations-changed', onChanged);
     return () => window.removeEventListener('aether:conversations-changed', onChanged);
   }, [loadRecent]);
+
+  useEffect(() => {
+    const handler = (event) => {
+      const action = event?.detail?.action;
+      const current = convRef.current;
+      if (action === 'rename') {
+        if (!current) return;
+        setTitleDraft(current.title || 'New Chat');
+        setEditingId('__title__');
+      } else if (action === 'pin') {
+        void onTogglePin();
+      } else if (action === 'save') {
+        const lastAi = [...messagesRef.current].reverse().find((m) => m.role === 'ai' && !m.error);
+        if (lastAi) void onSave(lastAi.id);
+      } else if (action === 'delete') {
+        if (!current) return;
+        if (!window.confirm(`Delete “${current.title || 'New Chat'}” and all of its messages?`)) return;
+        deleteConversation(current.id).then(() => resetChat()).catch((error) => pushError(`[Delete error] ${error?.message || 'Unable to delete.'}`));
+      }
+    };
+    window.addEventListener('aether:chat-action', handler);
+    return () => window.removeEventListener('aether:chat-action', handler);
+  }, [onTogglePin, onSave, pushError, resetChat]);
 
   const withPreviews = useCallback(async (list) => Promise.all((list || []).map(async (message) => {
     const attachments = message.attachments || [];
