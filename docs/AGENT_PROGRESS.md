@@ -228,3 +228,20 @@ Verified branch commit at start of this snapshot: `c3b5f6b703fdd6592f845e07a6ed7
 - Owner Admin now calls `public.owner_stats()` (migration 0011, prepared in repo; apply via Supabase SQL editor/CLI because MCP SQL is read-only).
 - Library supports creating and deleting empty folders.
 - Migration `0011_owner_stats.sql` added under `supabase/migrations/`.
+
+---
+
+## Chat-first refactor — 2026-11-30
+
+### Commit
+- `38bc19f` refactor: chat-first architecture, remove separate feature pages from nav
+
+### What changed
+- Removed navigation to separate feature pages (Explore, Agents, Projects, Software Studio, Business, Cyber Lab, Image Studio, Library, History, Saved).
+- Sidebar now shows conversation history + saved artifacts (images/files) instead of navigation groups.
+- Config items (Themes, Settings, Owner Admin) remain in a CONFIG group.
+- All capabilities (image gen, attachments, code, memory, agent/project context) already run inside the chat.
+
+### Verification
+- CI on `38bc19f`: install+build ✅, frontend build ✅, Edge typecheck ✅, Cloudflare Pages deploy ✅.
+- Workers Build still ❌ (unrelated).

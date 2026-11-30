@@ -1,5 +1,7 @@
 # AETHER AI — Feature Matrix
 
+> Architecture note: chat-first. All capabilities run inside the chat (Home). Separate feature pages were removed from navigation; saved artifacts (images/files) appear in the sidebar.
+
 Last updated: **2026-11-30**
 Branch: `backend-deploy`
 Status values: `Not inspected` · `In progress` · `Implemented` · `Tested` · `Blocked`
