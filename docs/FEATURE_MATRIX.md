@@ -115,6 +115,19 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | Projects | Implemented | `projects`, `project_files` |
 | Storage permissions | Implemented | All buckets private; policies per owner |
 
+## 9. Skills System
+
+| Item | Status | Notes |
+| --- | --- | --- |
+| Built-in skills (8) | Implemented | React, TypeScript, Supabase, Cloudflare, GitHub workflow, debugging, security, AI agent development |
+| SKILL.md format | Implemented | YAML frontmatter (name, description) + instructions body |
+| Skill loader | Implemented | `selectSkills()` keyword scoring, top 3 selection |
+| Auto-selection by task | Implemented | Based on latest user message |
+| Context injection | Implemented | `[Skills]` block in first user message, advisory only |
+| Active skills display | Implemented | Badges in title bar |
+| Custom skills (future) | Prepared | Migration 0012 `custom_skills` table; apply via SQL editor |
+| Security (advisory only) | Implemented | Skills never override safety rules; context size capped |
+
 ## Verification log
 
 - `2026-11-30` — Inventory created from `backend-deploy` @ `e3852a0`.
