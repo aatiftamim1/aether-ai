@@ -66,7 +66,7 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | Image generation (Image Studio) | Implemented | `image` Edge v1, 5/day quota; not exercised live |
 | Image generation (chat composer) | Implemented | Generates via image Edge Function and attaches result |
 | File upload / attachments | Implemented | Private bucket + metadata + PDF/DOCX text; 0 rows so untested |
-| Library | Implemented | Upload/download/delete, private bucket |
+| Library | Implemented | Upload/download/delete, folders, private bucket |
 | Memory | Implemented | CRUD + context injection; toggle in Settings |
 | Projects | Implemented | CRUD, instructions/notes, files |
 | AI Agents | Implemented | CRUD + default agent; selectable in chat composer |
@@ -75,7 +75,7 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | Cyber Lab | Implemented | Password strength, SHA-256, JWT decode, URL safety |
 | Software Studio | Implemented | Real editor, live preview, export, snapshots |
 | Business & Earnings | Implemented | Real account usage; revenue explicitly blocked |
-| Owner Admin | Blocked | Real owner gate; admin APIs not implemented |
+| Owner Admin | Implemented | Owner gate + real aggregate stats via migration 0011 (apply via SQL editor) |
 
 ## 6. Settings
 
