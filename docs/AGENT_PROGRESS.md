@@ -90,3 +90,41 @@ Verified branch commit at start of this snapshot: `c3b5f6b703fdd6592f845e07a6ed7
 - Follow-up commit: `6ac7ce39ba8608540334d1d359614a8151956ce4`.
 - Cloudflare Pages production build/deploy for that commit: **success**.
 - GitHub frontend build and Supabase Edge Function type-check workflows for that commit: **success**.
+
+---
+
+## Follow-up code hardening — 2026-11-30
+
+### Actual code changes
+- `src/services/attachmentService.js`: added conversation/message ownership checks before attachment upload/list/link; enforced conversation consistency when linking attachments.
+- `src/services/attachmentService.js`: implemented PDF and DOCX text extraction for AI analysis using browser-only libraries; no fake extraction.
+- `src/components/Sidebar.jsx` / `src/pages/SearchChats.jsx`: refreshed sidebar chats and cancelled stale search requests.
+- `supabase/functions/chat/index.ts`: switched web search from `tools: openrouter:web_search` to the chat-completions-supported `plugins: [{ id: "web" }]`.
+- `supabase/functions/image/index.ts`: corrected default image model to `google/gemini-2.5-flash-image`.
+- `README.md` / `docs/BACKEND.md`: updated extraction status wording.
+
+### Verification
+- Tests: 64 passed, 13 files.
+- Production build: passed.
+- `git diff --check`: passed.
+
+### GitHub
+- Latest commit: `aad092a9788d8807a7564a0264463ec89348b3f0`
+- Branch: `backend-deploy`
+- Push: successful.
+
+### Supabase
+- Still only migrations `0001`–`0003` applied.
+- MCP SQL execution is read-only; migrations `0004`–`0009` were **not** applied by this agent.
+- No Storage buckets exist yet.
+- Edge Function source updated in GitHub; deployed `chat`/`image` functions may still be stale until manually deployed.
+
+### Cloudflare
+- Cannot verify Pages status due to token scope (`page.read` missing). User will update token scope.
+
+### Required user actions
+1. Apply migrations `0004`–`0009` via Supabase SQL editor or CLI (approval already given).
+2. Set Supabase Edge Function secret `LLM_API_KEY` (OpenRouter key) and optional `LLM_MODEL_*`, `LLM_IMAGE_MODEL`.
+3. Deploy `chat` and `image` Edge Functions from the latest `backend-deploy` source.
+4. Update Cloudflare token scope to verify Pages/deployments.
+5. Provide authenticated browser testing for chat, attachments, memory, library, projects, image generation, owner access.
