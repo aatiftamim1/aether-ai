@@ -132,7 +132,7 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 
 ## Verification log
 
-- `2026-11-30` — UI focus pass: welcome screen rebuilt with action-first capability cards, dead Upgrade button removed, mobile safe-area/touch safeguards added. 116/116 tests, build ✅.
+- `2026-11-30` — UI focus pass at `40b9c5f`: welcome screen rebuilt with action-first capability cards, dead Upgrade button removed, mobile safe-area/touch safeguards added. 120/120 tests, build ✅, Pages ✅.
 - `2026-11-30` — Cybersecurity skills independently verified at `401a43e`: 10/10 SKILL.md files, 112/112 tests, CI ✅, Pages bundle ✅. Evidence: `docs/CYBERSECURITY_SKILLS_VERIFICATION.md`.
 - `2026-11-30` — Inventory created from `backend-deploy` @ `e3852a0`.
 - `2026-11-30` — Home/dashboard, chat history, image generation, Explore, Settings, Software Studio, Cyber Lab, Business implemented. Latest verified commit `cb0ad83`; Cloudflare Pages deploy `5a1d585e` success. Workers Build check remains red.

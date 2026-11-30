@@ -428,6 +428,7 @@ Verified branch commit at start of this snapshot: `c3b5f6b703fdd6592f845e07a6ed7
 - Added `src/components/uiWiring.test.js` to guard the real-action wiring and stylesheet presence.
 
 ### Verification
-- `pnpm test`: 17 test files, 116 tests passed.
+- `pnpm test`: 17 test files, 120 tests passed (includes 4 new scanner-clause tests from `4031c38`).
 - `pnpm build`: production build passed.
-- CI and Cloudflare deployment verification pending for this commit.
+- CI for `40b9c5f`: frontend build ✅, Edge typecheck ✅, Cloudflare Pages ✅.
+- Production bundle `/assets/index-CJjPFVnZ.js` + CSS `/assets/index-BIOZ4Fq-.css` verified: welcome styles, imperative actions, safe-area padding present; dead Upgrade button and tooltip-selector hacks absent.
