@@ -28,7 +28,7 @@ describe('Aether Mystic signature theme', () => {
     expect(themesCss).toMatch(/--on-accent: #0a0710/);
   });
 
-  it('ships the rune-gold finish and scopes it to the default theme', () => {
+  it('ships the canonical rune-gold finish for the default theme inside the shared luxury system', () => {
     expect(main).toContain("./styles/mystic-gold.css");
     expect(mysticCss).toContain('--rune-gold: #d4af37');
     expect(mysticCss).toContain('--rune-cyan: #38bdf8');
@@ -43,7 +43,7 @@ describe('Aether Mystic signature theme', () => {
     }
     expect(mysticCss).toContain('ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ');
     expect(mysticCss).toContain('prefers-reduced-motion');
-    // Other presets must not be restyled by the signature layer.
+    // Other presets inherit the shared [data-theme] craft, not these canonical overrides.
     expect(mysticCss).not.toContain('[data-theme="dragon-realm"]');
     expect(mysticCss).not.toContain('[data-theme="golden-fantasy"]');
   });

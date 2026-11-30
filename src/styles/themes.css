@@ -1,17 +1,21 @@
 /* ============================================================
-   AETHER AI — exactly 20 theme presets.
-   Each sets background, sidebar, surfaces, buttons, borders,
-   accent colors, and glow effects.
+   AETHER AI — exactly 20 luxury fantasy theme presets.
+   Every preset shares the same obsidian/midnight glass foundation,
+   arcane hairline borders and spirit-orb craft; each keeps its own
+   signature accent and atmosphere. Each block also exposes the
+   shared luxury finish variables used by luxury-system.css.
    ============================================================ */
 
-/* ---- 1. Dark Void ---- */
+/* ---- 1. Dark Void — violet sigils on obsidian ---- */
 [data-theme="dark-void"] {
-  --bg: #050507; --bg-grad-a: #050507; --bg-grad-b: #0b0b14; --bg-grad-c: #07070c;
-  --surface: #0b0b12; --surface-2: #12121c; --glass: rgba(12,12,20,.55); --glass-strong: rgba(8,8,14,.8);
-  --border: rgba(139,92,246,.2); --border-strong: rgba(139,92,246,.42);
-  --accent: #8b5cf6; --accent-strong: #7c3aed; --accent-soft: rgba(139,92,246,.15); --lavender: #c4b5fd;
-  --glow: rgba(139,92,246,.4); --glow-soft: rgba(139,92,246,.15);
-  --text: #f4f2fb; --muted: #a8a3bd; --sidebar-bg: rgba(6,6,10,.75); --input-bg: rgba(14,14,22,.6);
+  --bg: #07060d; --bg-grad-a: #07060d; --bg-grad-b: #0f0c1d; --bg-grad-c: #0a0817;
+  --surface: #0f0c1d; --surface-2: #16122a; --glass: rgba(22,18,42,.65); --glass-strong: rgba(15,12,29,.86);
+  --border: rgba(167,139,250,.22); --border-strong: rgba(167,139,250,.65);
+  --accent: #a78bfa; --accent-strong: #c4b5fd; --accent-soft: rgba(167,139,250,.14); --lavender: #38bdf8;
+  --glow: rgba(124,58,237,.42); --glow-soft: rgba(56,189,248,.14);
+  --text: #f8fafc; --muted: #94a3b8; --sidebar-bg: rgba(7,6,13,.82); --input-bg: rgba(22,18,42,.65);
+  --on-accent: #0a0710;
+  --hairline-color: rgba(167,139,250,.22); --orb-a: #38bdf8; --orb-b: #7c3aed; --shimmer-a: #a78bfa; --shimmer-b: #c4b5fd;
 }
 
 /* ---- 2. Aether Mystic (default) — obsidian midnight glass + rune gold ----
@@ -24,214 +28,236 @@
   --glow: rgba(124,58,237,.42); --glow-soft: rgba(56,189,248,.14);
   --text: #f8fafc; --muted: #94a3b8; --sidebar-bg: rgba(7,6,13,.82); --input-bg: rgba(22,18,42,.65);
   --on-accent: #0a0710;
+  --hairline-color: rgba(212,175,55,.22); --orb-a: #38bdf8; --orb-b: #7c3aed; --shimmer-a: #d4af37; --shimmer-b: #f3e5ab;
 }
 
-/* ---- 3. Shadow Realm ---- */
+/* ---- 3. Shadow Realm — deeper violet monolith ---- */
 [data-theme="shadow-realm"] {
-  --bg: #000000; --bg-grad-a: #000; --bg-grad-b: #0a0a0d; --bg-grad-c: #050507;
-  --surface: #0a0a0d; --surface-2: #111114; --glass: rgba(10,10,14,.6); --glass-strong: rgba(5,5,8,.82);
-  --border: rgba(124,58,237,.25); --border-strong: rgba(124,58,237,.5);
-  --accent: #7c3aed; --accent-strong: #6d28d9; --accent-soft: rgba(124,58,237,.16); --lavender: #c4b5fd;
-  --glow: rgba(124,58,237,.4); --glow-soft: rgba(124,58,237,.15);
-  --text: #e8e8f0; --muted: #8b8b9e; --sidebar-bg: rgba(0,0,0,.8); --input-bg: rgba(12,12,16,.6);
+  --bg: #06060b; --bg-grad-a: #06060b; --bg-grad-b: #0f0c1d; --bg-grad-c: #090812;
+  --surface: #0f0c1d; --surface-2: #17152a; --glass: rgba(22,18,42,.65); --glass-strong: rgba(15,12,29,.86);
+  --border: rgba(139,92,246,.22); --border-strong: rgba(139,92,246,.65);
+  --accent: #8b5cf6; --accent-strong: #a78bfa; --accent-soft: rgba(139,92,246,.14); --lavender: #94a3b8;
+  --glow: rgba(109,40,217,.4); --glow-soft: rgba(148,163,184,.14);
+  --text: #f8fafc; --muted: #94a3b8; --sidebar-bg: rgba(6,6,11,.84); --input-bg: rgba(22,18,42,.65);
+  --on-accent: #0a0710;
+  --hairline-color: rgba(139,92,246,.22); --orb-a: #94a3b8; --orb-b: #6d28d9; --shimmer-a: #8b5cf6; --shimmer-b: #c4b5fd;
 }
 
-/* ---- 4. Cosmic Galaxy ---- */
+/* ---- 4. Cosmic Galaxy — cyan starlight and violet nebula ---- */
 [data-theme="cosmic-galaxy"] {
-  --bg: #04060f; --bg-grad-a: #04060f; --bg-grad-b: #0b1024; --bg-grad-c: #120a2e;
-  --surface: #0b1024; --surface-2: #131a3a; --glass: rgba(14,18,44,.55); --glass-strong: rgba(10,12,32,.8);
-  --border: rgba(139,92,246,.25); --border-strong: rgba(56,189,248,.4);
-  --accent: #8b5cf6; --accent-strong: #38bdf8; --accent-soft: rgba(139,92,246,.16); --lavender: #e9d5ff;
-  --glow: rgba(139,92,246,.45); --glow-soft: rgba(56,189,248,.16);
-  --text: #eef2ff; --muted: #9aa6d6; --sidebar-bg: rgba(5,7,20,.78); --input-bg: rgba(12,16,40,.6);
+  --bg: #07060d; --bg-grad-a: #07060d; --bg-grad-b: #0b1230; --bg-grad-c: #120a2e;
+  --surface: #0b1230; --surface-2: #131a3a; --glass: rgba(18,22,48,.65); --glass-strong: rgba(11,14,36,.86);
+  --border: rgba(56,189,248,.22); --border-strong: rgba(167,139,250,.65);
+  --accent: #38bdf8; --accent-strong: #a78bfa; --accent-soft: rgba(56,189,248,.14); --lavender: #e9d5ff;
+  --glow: rgba(124,58,237,.42); --glow-soft: rgba(56,189,248,.14);
+  --text: #f8fafc; --muted: #94a3b8; --sidebar-bg: rgba(7,6,13,.82); --input-bg: rgba(18,22,48,.65);
+  --on-accent: #071018;
+  --hairline-color: rgba(56,189,248,.22); --orb-a: #38bdf8; --orb-b: #7c3aed; --shimmer-a: #38bdf8; --shimmer-b: #e9d5ff;
 }
 
-/* ---- 5. Dark Sakura ---- */
+/* ---- 5. Dark Sakura — rose-gold petal light ---- */
 [data-theme="dark-sakura"] {
-  --bg: #0a0510; --bg-grad-a: #0a0510; --bg-grad-b: #1a0f1f; --bg-grad-c: #150818;
-  --surface: #1a0f1f; --surface-2: #241530; --glass: rgba(28,15,36,.55); --glass-strong: rgba(20,10,28,.8);
-  --border: rgba(244,114,182,.25); --border-strong: rgba(244,114,182,.45);
-  --accent: #f472b6; --accent-strong: #c084fc; --accent-soft: rgba(244,114,182,.15); --lavender: #f5d0fe;
-  --glow: rgba(244,114,182,.4); --glow-soft: rgba(192,132,252,.16);
-  --text: #fdf2f8; --muted: #d3a9c4; --sidebar-bg: rgba(10,5,14,.78); --input-bg: rgba(24,12,32,.6);
+  --bg: #0d0714; --bg-grad-a: #0d0714; --bg-grad-b: #1a0f1f; --bg-grad-c: #150818;
+  --surface: #1a0f1f; --surface-2: #241530; --glass: rgba(30,18,42,.65); --glass-strong: rgba(20,10,28,.86);
+  --border: rgba(244,114,182,.22); --border-strong: rgba(244,114,182,.65);
+  --accent: #f472b6; --accent-strong: #fbcfe8; --accent-soft: rgba(244,114,182,.14); --lavender: #c084fc;
+  --glow: rgba(192,132,252,.4); --glow-soft: rgba(244,114,182,.14);
+  --text: #f8fafc; --muted: #94a3b8; --sidebar-bg: rgba(13,7,20,.84); --input-bg: rgba(30,18,42,.65);
+  --on-accent: #140810;
+  --hairline-color: rgba(244,114,182,.22); --orb-a: #c084fc; --orb-b: #f472b6; --shimmer-a: #f472b6; --shimmer-b: #fbcfe8;
 }
 
-/* ---- 6. Inferno ---- */
+/* ---- 6. Inferno — ember gold on charred obsidian ---- */
 [data-theme="inferno"] {
-  --bg: #0a0503; --bg-grad-a: #0a0503; --bg-grad-b: #1a0d08; --bg-grad-c: #120806;
-  --surface: #1a0d08; --surface-2: #26140c; --glass: rgba(30,14,8,.55); --glass-strong: rgba(20,10,6,.8);
-  --border: rgba(239,68,68,.25); --border-strong: rgba(249,115,22,.45);
-  --accent: #ef4444; --accent-strong: #f97316; --accent-soft: rgba(239,68,68,.15); --lavender: #fecaca;
-  --glow: rgba(239,68,68,.4); --glow-soft: rgba(249,115,22,.16);
-  --text: #fff1f0; --muted: #d6a99e; --sidebar-bg: rgba(8,4,2,.8); --input-bg: rgba(24,12,8,.6);
+  --bg: #0c0705; --bg-grad-a: #0c0705; --bg-grad-b: #1a0d08; --bg-grad-c: #120806;
+  --surface: #1a0d08; --surface-2: #26140c; --glass: rgba(30,16,10,.65); --glass-strong: rgba(20,10,6,.86);
+  --border: rgba(245,158,11,.22); --border-strong: rgba(249,115,22,.65);
+  --accent: #f59e0b; --accent-strong: #f97316; --accent-soft: rgba(245,158,11,.14); --lavender: #fca5a5;
+  --glow: rgba(239,68,68,.4); --glow-soft: rgba(249,115,22,.14);
+  --text: #f8fafc; --muted: #94a3b8; --sidebar-bg: rgba(12,7,5,.84); --input-bg: rgba(30,16,10,.65);
+  --on-accent: #160a04;
+  --hairline-color: rgba(245,158,11,.22); --orb-a: #f97316; --orb-b: #b91c1c; --shimmer-a: #f59e0b; --shimmer-b: #fde68a;
 }
 
-/* ---- 7. Moonlight ---- */
+/* ---- 7. Moonlight — silver runes and midnight blue ---- */
 [data-theme="moonlight"] {
-  --bg: #05070d; --bg-grad-a: #05070d; --bg-grad-b: #0d1424; --bg-grad-c: #080b14;
-  --surface: #0d1424; --surface-2: #141d34; --glass: rgba(16,22,42,.55); --glass-strong: rgba(10,14,30,.8);
-  --border: rgba(199,210,254,.2); --border-strong: rgba(147,197,253,.4);
-  --accent: #c7d2fe; --accent-strong: #93c5fd; --accent-soft: rgba(199,210,254,.14); --lavender: #e0e7ff;
-  --glow: rgba(199,210,254,.35); --glow-soft: rgba(147,197,253,.14);
-  --text: #f1f5f9; --muted: #9fb0cf; --sidebar-bg: rgba(5,7,14,.8); --input-bg: rgba(14,20,38,.6);
+  --bg: #070a12; --bg-grad-a: #070a12; --bg-grad-b: #0f1628; --bg-grad-c: #0a0f1c;
+  --surface: #0f1628; --surface-2: #161f38; --glass: rgba(20,28,50,.65); --glass-strong: rgba(12,18,36,.86);
+  --border: rgba(226,232,240,.22); --border-strong: rgba(147,197,253,.65);
+  --accent: #e2e8f0; --accent-strong: #93c5fd; --accent-soft: rgba(226,232,240,.14); --lavender: #38bdf8;
+  --glow: rgba(99,102,241,.4); --glow-soft: rgba(147,197,253,.14);
+  --text: #f8fafc; --muted: #94a3b8; --sidebar-bg: rgba(7,10,18,.84); --input-bg: rgba(20,28,50,.65);
   --on-accent: #0a0e1a;
+  --hairline-color: rgba(226,232,240,.22); --orb-a: #93c5fd; --orb-b: #6366f1; --shimmer-a: #e2e8f0; --shimmer-b: #f8fafc;
 }
 
-/* ---- 8. Dragon Realm ---- */
+/* ---- 8. Dragon Realm — antique gilded hoard ---- */
 [data-theme="dragon-realm"] {
   --bg: #080604; --bg-grad-a: #080604; --bg-grad-b: #16100a; --bg-grad-c: #100b06;
-  --surface: #16100a; --surface-2: #21180e; --glass: rgba(26,18,10,.55); --glass-strong: rgba(16,11,6,.8);
-  --border: rgba(212,175,55,.25); --border-strong: rgba(212,175,55,.5);
-  --accent: #d4af37; --accent-strong: #f59e0b; --accent-soft: rgba(212,175,55,.15); --lavender: #fde68a;
-  --glow: rgba(212,175,55,.4); --glow-soft: rgba(249,115,22,.15);
-  --text: #faf3e0; --muted: #c9b48a; --sidebar-bg: rgba(8,6,3,.8); --input-bg: rgba(22,15,9,.6);
-  --on-accent: #1a1206;
+  --surface: #16100a; --surface-2: #21180e; --glass: rgba(28,20,12,.65); --glass-strong: rgba(18,12,7,.86);
+  --border: rgba(212,175,55,.22); --border-strong: rgba(245,158,11,.65);
+  --accent: #d4af37; --accent-strong: #f59e0b; --accent-soft: rgba(212,175,55,.14); --lavender: #fde68a;
+  --glow: rgba(180,83,9,.4); --glow-soft: rgba(245,158,11,.14);
+  --text: #f8fafc; --muted: #94a3b8; --sidebar-bg: rgba(8,6,3,.84); --input-bg: rgba(28,20,12,.65);
+  --on-accent: #120b04;
+  --hairline-color: rgba(212,175,55,.22); --orb-a: #f59e0b; --orb-b: #b45309; --shimmer-a: #d4af37; --shimmer-b: #f3e5ab;
 }
 
-/* ---- 9. Crystal Abyss ---- */
+/* ---- 9. Crystal Abyss — cyan refraction in deep water ---- */
 [data-theme="crystal-abyss"] {
   --bg: #040a12; --bg-grad-a: #040a12; --bg-grad-b: #0a1a2a; --bg-grad-c: #06121e;
-  --surface: #0a1a2a; --surface-2: #0f2438; --glass: rgba(10,26,42,.55); --glass-strong: rgba(6,18,30,.8);
-  --border: rgba(34,211,238,.25); --border-strong: rgba(34,211,238,.45);
-  --accent: #22d3ee; --accent-strong: #06b6d4; --accent-soft: rgba(34,211,238,.15); --lavender: #a5f3fc;
-  --glow: rgba(34,211,238,.4); --glow-soft: rgba(34,211,238,.15);
-  --text: #ecfeff; --muted: #9fc4d6; --sidebar-bg: rgba(3,8,14,.8); --input-bg: rgba(8,22,36,.6);
+  --surface: #0a1a2a; --surface-2: #0f2438; --glass: rgba(14,34,54,.65); --glass-strong: rgba(8,22,38,.86);
+  --border: rgba(34,211,238,.22); --border-strong: rgba(56,189,248,.65);
+  --accent: #22d3ee; --accent-strong: #38bdf8; --accent-soft: rgba(34,211,238,.14); --lavender: #a5f3fc;
+  --glow: rgba(8,145,178,.4); --glow-soft: rgba(34,211,238,.14);
+  --text: #f8fafc; --muted: #94a3b8; --sidebar-bg: rgba(4,10,18,.84); --input-bg: rgba(14,34,54,.65);
   --on-accent: #04222a;
+  --hairline-color: rgba(34,211,238,.22); --orb-a: #22d3ee; --orb-b: #0e7490; --shimmer-a: #22d3ee; --shimmer-b: #a5f3fc;
 }
 
-/* ---- 10. Eclipse ---- */
+/* ---- 10. Eclipse — blackened disc with restrained amber ---- */
 [data-theme="eclipse"] {
   --bg: #070707; --bg-grad-a: #070707; --bg-grad-b: #111114; --bg-grad-c: #0a0a0a;
-  --surface: #111114; --surface-2: #18181d; --glass: rgba(16,16,20,.6); --glass-strong: rgba(10,10,13,.82);
-  --border: rgba(161,161,170,.22); --border-strong: rgba(251,191,36,.4);
-  --accent: #a1a1aa; --accent-strong: #fbbf24; --accent-soft: rgba(161,161,170,.14); --lavender: #e4e4e7;
+  --surface: #111114; --surface-2: #18181d; --glass: rgba(22,22,28,.65); --glass-strong: rgba(14,14,18,.86);
+  --border: rgba(251,191,36,.22); --border-strong: rgba(251,191,36,.65);
+  --accent: #fbbf24; --accent-strong: #e4e4e7; --accent-soft: rgba(251,191,36,.14); --lavender: #a1a1aa;
   --glow: rgba(251,191,36,.35); --glow-soft: rgba(161,161,170,.14);
-  --text: #f4f4f5; --muted: #a1a1aa; --sidebar-bg: rgba(6,6,7,.82); --input-bg: rgba(16,16,20,.6);
+  --text: #f8fafc; --muted: #94a3b8; --sidebar-bg: rgba(7,7,7,.84); --input-bg: rgba(22,22,28,.65);
   --on-accent: #111114;
+  --hairline-color: rgba(251,191,36,.22); --orb-a: #fbbf24; --orb-b: #71717a; --shimmer-a: #fbbf24; --shimmer-b: #fef3c7;
 }
 
 /* ============================ LIGHT THEMES ============================ */
-
-/* shared light baseline applied via each block */
+/* Parchment luxury: bright, readable surfaces with the same gilded craft. */
 
 /* ---- 11. Celestial Dawn ---- */
 [data-theme="celestial-dawn"] {
-  --bg: #faf7ff; --bg-grad-a: #faf7ff; --bg-grad-b: #f3ecff; --bg-grad-c: #fdfbff;
-  --surface: #ffffff; --surface-2: #f6f1ff; --glass: rgba(255,255,255,.7); --glass-strong: rgba(255,255,255,.9);
-  --border: rgba(139,92,246,.18); --border-strong: rgba(139,92,246,.4);
-  --accent: #8b5cf6; --accent-strong: #7c3aed; --accent-soft: rgba(139,92,246,.1); --lavender: #c4b5fd;
-  --glow: rgba(139,92,246,.25); --glow-soft: rgba(139,92,246,.1);
-  --text: #1e1433; --muted: #6b5b8a; --sidebar-bg: rgba(245,240,255,.85); --input-bg: rgba(255,255,255,.8);
-  --shadow: 0 10px 40px rgba(80,50,140,.12); --on-accent: #fff;
+  --bg: #f7f4ec; --bg-grad-a: #f7f4ec; --bg-grad-b: #efeaf7; --bg-grad-c: #fffdf8;
+  --surface: #ffffff; --surface-2: #f6f1fb; --glass: rgba(255,255,255,.72); --glass-strong: rgba(255,252,245,.9);
+  --border: rgba(180,140,40,.28); --border-strong: rgba(124,58,237,.5);
+  --accent: #a16207; --accent-strong: #7c3aed; --accent-soft: rgba(161,98,7,.1); --lavender: #c4b5fd;
+  --glow: rgba(161,98,7,.25); --glow-soft: rgba(124,58,237,.1);
+  --text: #1e1433; --muted: #6b5b8a; --sidebar-bg: rgba(247,244,236,.88); --input-bg: rgba(255,255,255,.8);
+  --shadow: 0 10px 40px rgba(80,50,140,.12); --on-accent: #ffffff;
+  --hairline-color: rgba(180,140,40,.28); --orb-a: #7c3aed; --orb-b: #a16207; --shimmer-a: #a16207; --shimmer-b: #fde68a;
 }
 
 /* ---- 12. Crystal Bloom ---- */
 [data-theme="crystal-bloom"] {
-  --bg: #fdf2ff; --bg-grad-a: #fdf2ff; --bg-grad-b: #fae8ff; --bg-grad-c: #fff;
-  --surface: #ffffff; --surface-2: #faf5ff; --glass: rgba(255,255,255,.72); --glass-strong: rgba(255,255,255,.9);
-  --border: rgba(168,85,247,.2); --border-strong: rgba(168,85,247,.42);
-  --accent: #a855f7; --accent-strong: #9333ea; --accent-soft: rgba(168,85,247,.1); --lavender: #f0abfc;
-  --glow: rgba(168,85,247,.25); --glow-soft: rgba(217,70,239,.1);
-  --text: #2a0a3a; --muted: #7a5a8a; --sidebar-bg: rgba(253,242,255,.85); --input-bg: rgba(255,255,255,.8);
-  --shadow: 0 10px 40px rgba(140,60,180,.12); --on-accent: #fff;
+  --bg: #fdf2fa; --bg-grad-a: #fdf2fa; --bg-grad-b: #fae8ff; --bg-grad-c: #fff;
+  --surface: #ffffff; --surface-2: #faf5ff; --glass: rgba(255,255,255,.72); --glass-strong: rgba(255,252,253,.9);
+  --border: rgba(192,38,211,.24); --border-strong: rgba(192,38,211,.5);
+  --accent: #c026d3; --accent-strong: #a16207; --accent-soft: rgba(192,38,211,.1); --lavender: #f0abfc;
+  --glow: rgba(192,38,211,.25); --glow-soft: rgba(161,98,7,.1);
+  --text: #2a0a3a; --muted: #6b5b8a; --sidebar-bg: rgba(253,242,250,.88); --input-bg: rgba(255,255,255,.8);
+  --shadow: 0 10px 40px rgba(140,60,180,.12); --on-accent: #ffffff;
+  --hairline-color: rgba(192,38,211,.24); --orb-a: #c026d3; --orb-b: #7c3aed; --shimmer-a: #c026d3; --shimmer-b: #f0abfc;
 }
 
 /* ---- 13. Sakura Dream ---- */
 [data-theme="sakura-dream"] {
   --bg: #fff5f8; --bg-grad-a: #fff5f8; --bg-grad-b: #ffe4ec; --bg-grad-c: #fff;
-  --surface: #ffffff; --surface-2: #fff0f5; --glass: rgba(255,255,255,.72); --glass-strong: rgba(255,255,255,.9);
-  --border: rgba(236,72,153,.2); --border-strong: rgba(236,72,153,.42);
-  --accent: #ec4899; --accent-strong: #db2777; --accent-soft: rgba(236,72,153,.1); --lavender: #f9a8d4;
-  --glow: rgba(236,72,153,.25); --glow-soft: rgba(236,72,153,.1);
-  --text: #3a0a24; --muted: #8a5a72; --sidebar-bg: rgba(255,245,248,.85); --input-bg: rgba(255,255,255,.8);
-  --shadow: 0 10px 40px rgba(180,60,120,.12); --on-accent: #fff;
+  --surface: #ffffff; --surface-2: #fff0f5; --glass: rgba(255,255,255,.72); --glass-strong: rgba(255,252,253,.9);
+  --border: rgba(219,39,119,.24); --border-strong: rgba(219,39,119,.5);
+  --accent: #db2777; --accent-strong: #a16207; --accent-soft: rgba(219,39,119,.1); --lavender: #f9a8d4;
+  --glow: rgba(219,39,119,.25); --glow-soft: rgba(161,98,7,.1);
+  --text: #3a0a24; --muted: #7a5a72; --sidebar-bg: rgba(255,245,248,.88); --input-bg: rgba(255,255,255,.8);
+  --shadow: 0 10px 40px rgba(180,60,120,.12); --on-accent: #ffffff;
+  --hairline-color: rgba(219,39,119,.24); --orb-a: #db2777; --orb-b: #a16207; --shimmer-a: #db2777; --shimmer-b: #fbcfe8;
 }
 
 /* ---- 14. Angelic Sky ---- */
 [data-theme="angelic-sky"] {
   --bg: #f0f7ff; --bg-grad-a: #f0f7ff; --bg-grad-b: #e0efff; --bg-grad-c: #fff;
-  --surface: #ffffff; --surface-2: #eef5ff; --glass: rgba(255,255,255,.72); --glass-strong: rgba(255,255,255,.9);
-  --border: rgba(59,130,246,.2); --border-strong: rgba(59,130,246,.42);
-  --accent: #3b82f6; --accent-strong: #2563eb; --accent-soft: rgba(59,130,246,.1); --lavender: #bfdbfe;
-  --glow: rgba(59,130,246,.25); --glow-soft: rgba(59,130,246,.1);
-  --text: #0a1f3a; --muted: #5a7299; --sidebar-bg: rgba(240,247,255,.85); --input-bg: rgba(255,255,255,.8);
-  --shadow: 0 10px 40px rgba(50,90,160,.12); --on-accent: #fff;
+  --surface: #ffffff; --surface-2: #eef5ff; --glass: rgba(255,255,255,.72); --glass-strong: rgba(252,253,255,.9);
+  --border: rgba(37,99,235,.24); --border-strong: rgba(37,99,235,.5);
+  --accent: #2563eb; --accent-strong: #a16207; --accent-soft: rgba(37,99,235,.1); --lavender: #bfdbfe;
+  --glow: rgba(37,99,235,.25); --glow-soft: rgba(161,98,7,.1);
+  --text: #0a1f3a; --muted: #5a7299; --sidebar-bg: rgba(240,247,255,.88); --input-bg: rgba(255,255,255,.8);
+  --shadow: 0 10px 40px rgba(50,90,160,.12); --on-accent: #ffffff;
+  --hairline-color: rgba(37,99,235,.24); --orb-a: #3b82f6; --orb-b: #a16207; --shimmer-a: #2563eb; --shimmer-b: #bfdbfe;
 }
 
 /* ---- 15. Frozen Kingdom ---- */
 [data-theme="frozen-kingdom"] {
   --bg: #f0f9ff; --bg-grad-a: #f0f9ff; --bg-grad-b: #e0f2fe; --bg-grad-c: #fff;
-  --surface: #ffffff; --surface-2: #eef8ff; --glass: rgba(255,255,255,.75); --glass-strong: rgba(255,255,255,.92);
-  --border: rgba(14,165,233,.2); --border-strong: rgba(14,165,233,.42);
-  --accent: #0ea5e9; --accent-strong: #0284c7; --accent-soft: rgba(14,165,233,.1); --lavender: #bae6fd;
-  --glow: rgba(14,165,233,.25); --glow-soft: rgba(14,165,233,.1);
-  --text: #0a2238; --muted: #5a7a92; --sidebar-bg: rgba(240,249,255,.85); --input-bg: rgba(255,255,255,.8);
-  --shadow: 0 10px 40px rgba(40,110,160,.12); --on-accent: #fff;
+  --surface: #ffffff; --surface-2: #eef8ff; --glass: rgba(255,255,255,.75); --glass-strong: rgba(252,253,255,.92);
+  --border: rgba(2,132,199,.24); --border-strong: rgba(2,132,199,.5);
+  --accent: #0284c7; --accent-strong: #64748b; --accent-soft: rgba(2,132,199,.1); --lavender: #bae6fd;
+  --glow: rgba(2,132,199,.25); --glow-soft: rgba(100,116,139,.1);
+  --text: #0a2238; --muted: #5a7a92; --sidebar-bg: rgba(240,249,255,.88); --input-bg: rgba(255,255,255,.8);
+  --shadow: 0 10px 40px rgba(40,110,160,.12); --on-accent: #ffffff;
+  --hairline-color: rgba(2,132,199,.24); --orb-a: #0ea5e9; --orb-b: #475569; --shimmer-a: #0284c7; --shimmer-b: #bae6fd;
 }
 
 /* ---- 16. Golden Fantasy ---- */
 [data-theme="golden-fantasy"] {
-  --bg: #fffbeb; --bg-grad-a: #fffbeb; --bg-grad-b: #fef3c7; --bg-grad-c: #fff;
-  --surface: #ffffff; --surface-2: #fff7e6; --glass: rgba(255,255,255,.75); --glass-strong: rgba(255,255,255,.92);
-  --border: rgba(212,175,55,.25); --border-strong: rgba(212,175,55,.5);
-  --accent: #d4af37; --accent-strong: #b8860b; --accent-soft: rgba(212,175,55,.12); --lavender: #fde68a;
-  --glow: rgba(212,175,55,.3); --glow-soft: rgba(212,175,55,.12);
+  --bg: #fffbeb; --bg-grad-a: #fffbeb; --bg-grad-b: #f8f0d8; --bg-grad-c: #fff;
+  --surface: #ffffff; --surface-2: #fff7e6; --glass: rgba(255,255,255,.75); --glass-strong: rgba(255,252,240,.92);
+  --border: rgba(212,175,55,.28); --border-strong: rgba(184,134,11,.6);
+  --accent: #b8860b; --accent-strong: #d4af37; --accent-soft: rgba(212,175,55,.12); --lavender: #fde68a;
+  --glow: rgba(184,134,11,.3); --glow-soft: rgba(212,175,55,.12);
   --text: #2a1f06; --muted: #8a7338; --sidebar-bg: rgba(255,251,235,.88); --input-bg: rgba(255,255,255,.82);
   --shadow: 0 10px 40px rgba(160,120,30,.12); --on-accent: #1a1206;
+  --hairline-color: rgba(212,175,55,.28); --orb-a: #d4af37; --orb-b: #b45309; --shimmer-a: #b8860b; --shimmer-b: #f3e5ab;
 }
 
 /* ---- 17. Enchanted Forest ---- */
 [data-theme="enchanted-forest"] {
-  --bg: #f0fdf4; --bg-grad-a: #f0fdf4; --bg-grad-b: #dcfce7; --bg-grad-c: #fff;
-  --surface: #ffffff; --surface-2: #eefbf3; --glass: rgba(255,255,255,.72); --glass-strong: rgba(255,255,255,.9);
-  --border: rgba(22,163,74,.2); --border-strong: rgba(22,163,74,.42);
-  --accent: #16a34a; --accent-strong: #15803d; --accent-soft: rgba(22,163,74,.1); --lavender: #bbf7d0;
-  --glow: rgba(22,163,74,.25); --glow-soft: rgba(22,163,74,.1);
-  --text: #0a2a14; --muted: #4a7a5a; --sidebar-bg: rgba(240,253,244,.85); --input-bg: rgba(255,255,255,.8);
-  --shadow: 0 10px 40px rgba(40,120,70,.12); --on-accent: #fff;
+  --bg: #f0fdf4; --bg-grad-a: #f0fdf4; --bg-grad-b: #e7f9eb; --bg-grad-c: #fff;
+  --surface: #ffffff; --surface-2: #eefbf3; --glass: rgba(255,255,255,.72); --glass-strong: rgba(252,255,253,.9);
+  --border: rgba(21,128,61,.24); --border-strong: rgba(21,128,61,.5);
+  --accent: #15803d; --accent-strong: #a16207; --accent-soft: rgba(21,128,61,.1); --lavender: #bbf7d0;
+  --glow: rgba(21,128,61,.25); --glow-soft: rgba(161,98,7,.1);
+  --text: #0a2a14; --muted: #4a7a5a; --sidebar-bg: rgba(240,253,244,.88); --input-bg: rgba(255,255,255,.8);
+  --shadow: 0 10px 40px rgba(40,120,70,.12); --on-accent: #ffffff;
+  --hairline-color: rgba(21,128,61,.24); --orb-a: #16a34a; --orb-b: #a16207; --shimmer-a: #15803d; --shimmer-b: #bbf7d0;
 }
 
 /* ---- 18. Aurora Light ---- */
 [data-theme="aurora-light"] {
   --bg: #f0fdfa; --bg-grad-a: #f0fdfa; --bg-grad-b: #e0f2fe; --bg-grad-c: #f5f3ff;
-  --surface: #ffffff; --surface-2: #f0fdfa; --glass: rgba(255,255,255,.72); --glass-strong: rgba(255,255,255,.9);
-  --border: rgba(20,184,166,.2); --border-strong: rgba(167,139,250,.4);
-  --accent: #14b8a6; --accent-strong: #a78bfa; --accent-soft: rgba(20,184,166,.1); --lavender: #a5f3fc;
-  --glow: rgba(20,184,166,.25); --glow-soft: rgba(167,139,250,.12);
-  --text: #0a2a24; --muted: #4a7a72; --sidebar-bg: rgba(240,253,250,.85); --input-bg: rgba(255,255,255,.8);
-  --shadow: 0 10px 40px rgba(30,120,110,.12); --on-accent: #fff;
+  --surface: #ffffff; --surface-2: #f0fdfa; --glass: rgba(255,255,255,.72); --glass-strong: rgba(252,255,255,.9);
+  --border: rgba(15,118,110,.24); --border-strong: rgba(124,58,237,.5);
+  --accent: #0f766e; --accent-strong: #7c3aed; --accent-soft: rgba(15,118,110,.1); --lavender: #5eead4;
+  --glow: rgba(15,118,110,.25); --glow-soft: rgba(124,58,237,.1);
+  --text: #0a2a24; --muted: #4a7a72; --sidebar-bg: rgba(240,253,250,.88); --input-bg: rgba(255,255,255,.8);
+  --shadow: 0 10px 40px rgba(30,120,110,.12); --on-accent: #ffffff;
+  --hairline-color: rgba(15,118,110,.24); --orb-a: #14b8a6; --orb-b: #7c3aed; --shimmer-a: #0f766e; --shimmer-b: #5eead4;
 }
 
 /* ---- 19. Fairy Garden ---- */
 [data-theme="fairy-garden"] {
   --bg: #fdf4ff; --bg-grad-a: #fdf4ff; --bg-grad-b: #fae8ff; --bg-grad-c: #f0fdf4;
-  --surface: #ffffff; --surface-2: #fdf4ff; --glass: rgba(255,255,255,.72); --glass-strong: rgba(255,255,255,.9);
-  --border: rgba(217,70,239,.2); --border-strong: rgba(217,70,239,.42);
-  --accent: #d946ef; --accent-strong: #c026d3; --accent-soft: rgba(217,70,239,.1); --lavender: #f0abfc;
-  --glow: rgba(217,70,239,.25); --glow-soft: rgba(22,163,74,.1);
-  --text: #2a0a3a; --muted: #7a5a8a; --sidebar-bg: rgba(253,244,255,.85); --input-bg: rgba(255,255,255,.8);
-  --shadow: 0 10px 40px rgba(160,60,180,.12); --on-accent: #fff;
+  --surface: #ffffff; --surface-2: #fdf4ff; --glass: rgba(255,255,255,.72); --glass-strong: rgba(255,252,255,.9);
+  --border: rgba(162,28,175,.24); --border-strong: rgba(162,28,175,.5);
+  --accent: #a21caf; --accent-strong: #a16207; --accent-soft: rgba(162,28,175,.1); --lavender: #f0abfc;
+  --glow: rgba(162,28,175,.25); --glow-soft: rgba(22,163,74,.1);
+  --text: #2a0a3a; --muted: #7a5a8a; --sidebar-bg: rgba(253,244,255,.88); --input-bg: rgba(255,255,255,.8);
+  --shadow: 0 10px 40px rgba(160,60,180,.12); --on-accent: #ffffff;
+  --hairline-color: rgba(162,28,175,.24); --orb-a: #d946ef; --orb-b: #16a34a; --shimmer-a: #a21caf; --shimmer-b: #f0abfc;
 }
 
 /* ---- 20. Moonlit Garden ---- */
 [data-theme="moonlit-garden"] {
   --bg: #f5f7fb; --bg-grad-a: #f5f7fb; --bg-grad-b: #e8ecf5; --bg-grad-c: #fff;
-  --surface: #ffffff; --surface-2: #f1f3fa; --glass: rgba(255,255,255,.72); --glass-strong: rgba(255,255,255,.9);
-  --border: rgba(99,102,241,.2); --border-strong: rgba(99,102,241,.42);
-  --accent: #6366f1; --accent-strong: #4f46e5; --accent-soft: rgba(99,102,241,.1); --lavender: #c7d2fe;
-  --glow: rgba(99,102,241,.25); --glow-soft: rgba(99,102,241,.1);
-  --text: #14162e; --muted: #5a5e85; --sidebar-bg: rgba(245,247,251,.85); --input-bg: rgba(255,255,255,.8);
-  --shadow: 0 10px 40px rgba(60,60,140,.12); --on-accent: #fff;
+  --surface: #ffffff; --surface-2: #f1f3fa; --glass: rgba(255,255,255,.72); --glass-strong: rgba(252,253,255,.9);
+  --border: rgba(79,70,229,.24); --border-strong: rgba(79,70,229,.5);
+  --accent: #4f46e5; --accent-strong: #a16207; --accent-soft: rgba(79,70,229,.1); --lavender: #c7d2fe;
+  --glow: rgba(79,70,229,.25); --glow-soft: rgba(161,98,7,.1);
+  --text: #14162e; --muted: #5a5e85; --sidebar-bg: rgba(245,247,251,.88); --input-bg: rgba(255,255,255,.8);
+  --shadow: 0 10px 40px rgba(60,60,140,.12); --on-accent: #ffffff;
+  --hairline-color: rgba(79,70,229,.24); --orb-a: #6366f1; --orb-b: #a16207; --shimmer-a: #4f46e5; --shimmer-b: #c7d2fe;
 }
 
-/* ---- Extra: Ai Motion Visual (wip) — inspired by Dribbble shot by Lalit theosm.
-   Approximation in AETHER style; original artwork not pulled. Additive. ---- */
+/* ---- Extra: Ai Motion Visual (wip) — additive, not counted in core 20 ---- */
 [data-theme="ai-motion-visual"] {
   --bg: #05070a; --bg-grad-a: #05070a; --bg-grad-b: #0c1020; --bg-grad-c: #0a0618;
-  --surface: #0c1020; --surface-2: #131a30; --glass: rgba(12,16,32,.55); --glass-strong: rgba(8,10,22,.82);
-  --border: rgba(139,92,246,.28); --border-strong: rgba(34,211,238,.4);
-  --accent: #8b5cf6; --accent-strong: #22d3ee; --accent-soft: rgba(139,92,246,.16); --lavender: #c4b5fd;
-  --glow: rgba(139,92,246,.5); --glow-soft: rgba(34,211,238,.18);
-  --text: #eef2ff; --muted: #9aa6c4; --sidebar-bg: rgba(5,7,12,.8); --input-bg: rgba(12,16,32,.6);
-  --on-accent: #ffffff;
+  --surface: #0c1020; --surface-2: #131a30; --glass: rgba(18,22,48,.65); --glass-strong: rgba(10,14,32,.86);
+  --border: rgba(211,55,208,.22); --border-strong: rgba(34,211,238,.65);
+  --accent: #22d3ee; --accent-strong: #d946ef; --accent-soft: rgba(34,211,238,.14); --lavender: #a5f3fc;
+  --glow: rgba(217,70,239,.42); --glow-soft: rgba(34,211,238,.14);
+  --text: #f8fafc; --muted: #94a3b8; --sidebar-bg: rgba(5,7,10,.84); --input-bg: rgba(18,22,48,.65);
+  --on-accent: #05070a;
+  --hairline-color: rgba(211,55,208,.22); --orb-a: #22d3ee; --orb-b: #d946ef; --shimmer-a: #d946ef; --shimmer-b: #22d3ee;
 }
