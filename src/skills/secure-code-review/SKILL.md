@@ -3,6 +3,11 @@ name: secure-code-review
 description: Performs structured security code review against OWASP ASVS and CWE Top 25. Auto-invoked on code review, when code touches authentication, authorization, cryptography, or input handling. Produces findings with severity ratings and remediation guidance.
 tags: [appsec, code-review, sast, security]
 source: "Original AETHER skill inspired by OWASP ASVS 4.0 and CWE Top 25 (public standards)"
+version: "1.0.0"
+tools: "static review, OWASP/CWE references, structured reporting"
+permissions: "read-only review and advisory guidance; active testing only with explicit written scope"
+compatible_features: "chat, code review, secure coding guidance"
+restrictions: "own applications, authorized systems, or legal bug bounty scope only; no unauthorized scanning, credential theft, or destructive actions"
 ---
 
 # Secure Code Review

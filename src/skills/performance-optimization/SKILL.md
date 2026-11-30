@@ -3,6 +3,11 @@ name: performance-optimization
 description: Frontend and backend performance optimization. Covers lazy loading, memoization, caching, bundle size, and rendering performance.
 tags: [performance, optimization, frontend, backend]
 source: "Original AETHER skill based on web performance best practices"
+version: "1.0.0"
+tools: "advisory guidance and project-local inspection"
+permissions: "advisory guidance only; no automatic execution; no external side effects"
+compatible_features: "chat, project context, code guidance"
+restrictions: "own applications and authorized work only; no credential theft; no destructive operations without confirmation"
 ---
 
 # Performance Optimization

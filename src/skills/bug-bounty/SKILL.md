@@ -3,6 +3,11 @@ name: bug-bounty-methodology
 description: Structured methodology for legal bug bounty hunting and vulnerability research. Covers reconnaissance, vulnerability identification, exploitation (authorized only), and responsible disclosure.
 tags: [security, bug-bounty, pentest, recon, disclosure]
 source: "Original AETHER skill based on public bug bounty methodologies and OWASP testing guide"
+version: "1.0.0"
+tools: "static review, OWASP/CWE references, structured reporting"
+permissions: "read-only review and advisory guidance; active testing only with explicit written scope"
+compatible_features: "chat, code review, secure coding guidance"
+restrictions: "own applications, authorized systems, or legal bug bounty scope only; no unauthorized scanning, credential theft, or destructive actions"
 ---
 
 # Bug Bounty Methodology

@@ -398,3 +398,16 @@ Verified branch commit at start of this snapshot: `c3b5f6b703fdd6592f845e07a6ed7
 - Security: security, owasp-web-security, api-security, secure-code-review, threat-modeling, bug-bounty, ctf-solver, pentest-methodology, defensive-security, auth-security, web-vuln-analysis
 - Business/Media: business-logic, image-generation, code-generation
 - DevOps: cloudflare-development, github-workflow
+
+---
+
+## Cybersecurity Skills — Final Independent Verification (in progress)
+
+### Fix applied
+- Repaired CI regression from `d30dea1`: test expected 38 skills but only 37 were committed; added the missing `deployment` skill.
+- Added `src/services/skillSafety.js`: context-aware scanner that rejects actionable unsafe instructions while allowing negated/defensive guidance.
+- Added `src/services/cybersecuritySkills.test.js` and `src/services/skillSafety.test.js`.
+- Added `version`, `tools`, `permissions`, `compatible_features`, and `restrictions` metadata to built-in skills.
+- `formatSkillContextMessage()` now centralizes the `[Skills]` advisory block, and `Home.jsx` uses it for AI request injection.
+- Local verification: 16 test files, 112 tests passed; production build passed.
+- CI/deployment verification pending for this commit.

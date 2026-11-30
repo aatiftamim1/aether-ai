@@ -3,6 +3,11 @@ name: prompt-engineering
 description: Crafting effective prompts for LLMs. Covers system prompts, few-shot examples, chain-of-thought, structured output, and prompt optimization.
 tags: [ai, prompt, llm, engineering]
 source: "Original AETHER skill based on OpenAI/Anthropic prompt engineering guides (public)"
+version: "1.0.0"
+tools: "advisory guidance and project-local inspection"
+permissions: "advisory guidance only; no automatic execution; no external side effects"
+compatible_features: "chat, project context, code guidance"
+restrictions: "own applications and authorized work only; no credential theft; no destructive operations without confirmation"
 ---
 
 # Prompt Engineering

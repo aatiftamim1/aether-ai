@@ -3,6 +3,11 @@ name: streaming-responses
 description: Server-Sent Events (SSE) and streaming response patterns for real-time AI output and live data.
 tags: [frontend, backend, streaming, sse, realtime]
 source: "Original AETHER skill based on SSE and Fetch API standards (public)"
+version: "1.0.0"
+tools: "advisory guidance and project-local inspection"
+permissions: "advisory guidance only; no automatic execution; no external side effects"
+compatible_features: "chat, project context, code guidance"
+restrictions: "own applications and authorized work only; no credential theft; no destructive operations without confirmation"
 ---
 
 # Streaming Responses (SSE)

@@ -3,6 +3,11 @@ name: defensive-security
 description: Defensive security practices including hardening, incident response, detection engineering, and security monitoring. Focus on protecting systems rather than attacking them.
 tags: [security, defensive, hardening, incident-response, detection]
 source: "Original AETHER skill based on NIST, CIS, and OWASP defensive guidelines (public standards)"
+version: "1.0.0"
+tools: "static review, OWASP/CWE references, structured reporting"
+permissions: "read-only review and advisory guidance; active testing only with explicit written scope"
+compatible_features: "chat, code review, secure coding guidance"
+restrictions: "own applications, authorized systems, or legal bug bounty scope only; no unauthorized scanning, credential theft, or destructive actions"
 ---
 
 # Defensive Security

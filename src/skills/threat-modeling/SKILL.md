@@ -3,6 +3,11 @@ name: threat-modeling
 description: Systematic threat modeling using STRIDE and DREAD methodologies. Identifies attack vectors, trust boundaries, and mitigation strategies for applications and systems.
 tags: [appsec, threat-modeling, stride, dread, security]
 source: "Original AETHER skill inspired by Microsoft STRIDE and OWASP threat modeling (public methodologies)"
+version: "1.0.0"
+tools: "static review, OWASP/CWE references, structured reporting"
+permissions: "read-only review and advisory guidance; active testing only with explicit written scope"
+compatible_features: "chat, code review, secure coding guidance"
+restrictions: "own applications, authorized systems, or legal bug bounty scope only; no unauthorized scanning, credential theft, or destructive actions"
 ---
 
 # Threat Modeling

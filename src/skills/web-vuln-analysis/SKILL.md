@@ -3,6 +3,11 @@ name: web-vuln-analysis
 description: Web vulnerability analysis covering XSS, SQLi, SSRF, CSRF, path traversal, command injection, and open redirect. For authorized testing and defensive review only.
 tags: [security, web, xss, sqli, ssrf, injection]
 source: "Original AETHER skill based on OWASP and PortSwigger research (public knowledge)"
+version: "1.0.0"
+tools: "static review, OWASP/CWE references, structured reporting"
+permissions: "read-only review and advisory guidance; active testing only with explicit written scope"
+compatible_features: "chat, code review, secure coding guidance"
+restrictions: "own applications, authorized systems, or legal bug bounty scope only; no unauthorized scanning, credential theft, or destructive actions"
 ---
 
 # Web Vulnerability Analysis

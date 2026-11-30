@@ -3,6 +3,11 @@ name: accessibility
 description: Web accessibility (a11y) best practices. Covers ARIA, keyboard navigation, screen readers, color contrast, and WCAG compliance.
 tags: [frontend, accessibility, a11y, wcag]
 source: "Original AETHER skill based on WCAG 2.1 guidelines (public standard)"
+version: "1.0.0"
+tools: "advisory guidance and project-local inspection"
+permissions: "advisory guidance only; no automatic execution; no external side effects"
+compatible_features: "chat, project context, code guidance"
+restrictions: "own applications and authorized work only; no credential theft; no destructive operations without confirmation"
 ---
 
 # Web Accessibility (a11y)

@@ -6,6 +6,8 @@
 const MAX_SKILL_CONTEXT_CHARS = 6000;
 const MAX_SELECTED_SKILLS = 3;
 
+import { scanSkillContent } from './skillSafety.js';
+
 // Eagerly load all built-in SKILL.md files as raw strings.
 const skillModules = import.meta.glob('../skills/*/SKILL.md', {
   eager: true,
@@ -13,24 +15,14 @@ const skillModules = import.meta.glob('../skills/*/SKILL.md', {
   import: 'default',
 });
 
-// Safety patterns that should NOT appear in skill instructions (basic check).
-const UNSAFE_PATTERNS = [
-  /rm\s+-rf\s+\//i,
-  /format\s+c:/i,
-  /curl.*\|.*sh/i,
-  /wget.*\|.*bash/i,
-  /eval\s*\(/i,
-  /child_process/i,
-];
-
+// Context-aware scanner; rejects unsafe instructions while allowing defensive
+// guidance such as "Never run rm -rf /" or OWASP terms like "command injection".
 function isSafeSkillContent(text) {
-  for (const pattern of UNSAFE_PATTERNS) {
-    if (pattern.test(text)) {
-      console.warn('Skill contains potentially unsafe pattern: ' + pattern);
-      return false;
-    }
+  const result = scanSkillContent(text);
+  if (!result.safe) {
+    console.warn(`Skill rejected by safety scanner: ${result.reasons.map((r) => r.id).join(', ')}`);
   }
-  return true;
+  return result.safe;
 }
 
 function parseSkill(raw, path) {
@@ -43,7 +35,13 @@ function parseSkill(raw, path) {
     const idx = line.indexOf(':');
     if (idx > 0) {
       const key = line.slice(0, idx).trim().toLowerCase();
-      const value = line.slice(idx + 1).trim();
+      let value = line.slice(idx + 1).trim();
+      if (
+        (value.startsWith('"') && value.endsWith('"')) ||
+        (value.startsWith("'") && value.endsWith("'"))
+      ) {
+        value = value.slice(1, -1);
+      }
       if (key) meta[key] = value;
     }
   }
@@ -59,7 +57,11 @@ function parseSkill(raw, path) {
     console.warn(`Skill at ${path} contains unsafe content; skipping.`);
     return null;
   }
-  return { name, description, body: body.trim(), slug, source: 'builtin', safe: true };
+  const skill = { name, description, body: body.trim(), slug, source: 'builtin', safe: true };
+  for (const key of ['version', 'tools', 'permissions', 'compatible_features', 'restrictions']) {
+    if (meta[key]) skill[key] = meta[key];
+  }
+  return skill;
 }
 
 export const BUILTIN_SKILLS = Object.entries(skillModules)
@@ -110,6 +112,14 @@ export function getSkillContext(skills) {
     '',
     lines.join('\n\n---\n\n'),
   ].join('\n');
+}
+
+// Wrap skill guidance in the explicit advisory block injected into AI requests.
+// Keeping this in the service makes the injection path directly testable.
+export function formatSkillContextMessage(skills) {
+  const context = getSkillContext(skills);
+  if (!context) return '';
+  return `[Skills]\n${context}\n[End skills]`;
 }
 
 // List all available skills (for UI display).

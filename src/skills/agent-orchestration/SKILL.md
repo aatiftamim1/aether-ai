@@ -3,6 +3,11 @@ name: agent-orchestration
 description: Multi-agent coordination and orchestration patterns. Covers agent selection, context passing, and result aggregation.
 tags: [ai, agents, orchestration, multi-agent]
 source: "Original AETHER skill based on multi-agent system patterns"
+version: "1.0.0"
+tools: "advisory guidance and project-local inspection"
+permissions: "advisory guidance only; no automatic execution; no external side effects"
+compatible_features: "chat, project context, code guidance"
+restrictions: "own applications and authorized work only; no credential theft; no destructive operations without confirmation"
 ---
 
 # Agent Orchestration

@@ -3,6 +3,11 @@ name: auth-security
 description: Authentication and authorization security review. Covers JWT, OAuth, session management, MFA, RBAC, and access control patterns.
 tags: [security, auth, jwt, oauth, rbac, session]
 source: "Original AETHER skill based on OWASP ASVS and OAuth 2.0 best practices (public standards)"
+version: "1.0.0"
+tools: "static review, OWASP/CWE references, structured reporting"
+permissions: "read-only review and advisory guidance; active testing only with explicit written scope"
+compatible_features: "chat, code review, secure coding guidance"
+restrictions: "own applications, authorized systems, or legal bug bounty scope only; no unauthorized scanning, credential theft, or destructive actions"
 ---
 
 # Authentication & Authorization Security

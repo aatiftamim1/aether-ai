@@ -17,7 +17,7 @@ import { getDefaultAgent, listAgents } from '../services/agentService.js';
 import { getProject } from '../services/projectService.js';
 import { saveMessage } from '../services/savedService.js';
 import { getActiveMemoryContext } from '../services/memoryService.js';
-import { selectSkills, getSkillContext } from '../services/skillService.js';
+import { selectSkills, formatSkillContextMessage } from '../services/skillService.js';
 
 const QUICK_ACTIONS = [
   { label: 'Generate image', desc: 'Toggle Image in composer', icon: 'image', action: 'image-mode' },
@@ -191,7 +191,7 @@ export default function Home({ model, onModelChange }) {
       // Skill context: select relevant skills based on the latest user message.
       const lastUserMessage = [...history].reverse().find((m) => m.role === 'user');
       const selectedSkills = selectSkills(lastUserMessage?.content || '', { limit: 3 });
-      const skillContext = getSkillContext(selectedSkills);
+      const skillContext = formatSkillContextMessage(selectedSkills);
       setActiveSkills(selectedSkills);
       let memoryContext = '';
       // Temporary chats intentionally do not read saved Memory.
@@ -224,7 +224,7 @@ export default function Home({ model, onModelChange }) {
           contextInjected = true;
         }
         if (!skillInjected && role === 'user' && skillContext) {
-          parts.push({ type: 'text', text: `[Skills]\n${skillContext}\n[End skills]` });
+          parts.push({ type: 'text', text: skillContext });
           skillInjected = true;
         }
         if (!memoryInjected && role === 'user' && memoryContext) {

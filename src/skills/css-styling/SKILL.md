@@ -3,6 +3,11 @@ name: css-styling
 description: CSS styling, responsive design, theming, and visual polish. Covers custom CSS, CSS variables, media queries, and accessibility.
 tags: [frontend, css, styling, responsive, theme]
 source: "Original AETHER skill based on CSS best practices and AETHER design system"
+version: "1.0.0"
+tools: "advisory guidance and project-local inspection"
+permissions: "advisory guidance only; no automatic execution; no external side effects"
+compatible_features: "chat, project context, code guidance"
+restrictions: "own applications and authorized work only; no credential theft; no destructive operations without confirmation"
 ---
 
 # CSS Styling & Theming

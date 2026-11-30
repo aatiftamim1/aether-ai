@@ -119,14 +119,16 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 
 | Item | Status | Notes |
 | --- | --- | --- |
-| Built-in skills (8) | Implemented | React, TypeScript, Supabase, Cloudflare, GitHub workflow, debugging, security, AI agent development |
-| SKILL.md format | Implemented | YAML frontmatter (name, description) + instructions body |
+| Built-in skills (38) | Implemented | 8 original + 10 cybersecurity + 20 core/production/business/media skills |
+| SKILL.md format | Implemented | Frontmatter: name, description, tags, source, version, tools, permissions, compatible_features, restrictions + advisory body |
 | Skill loader | Implemented | `selectSkills()` keyword scoring, top 3 selection |
-| Auto-selection by task | Implemented | Based on latest user message |
-| Context injection | Implemented | `[Skills]` block in first user message, advisory only |
+| Auto-selection by task | Implemented | Based on latest user message; verified per cybersecurity skill |
+| Context injection | Implemented | `[Skills]` advisory block in first user message; full skill body injected, not just badges |
 | Active skills display | Implemented | Badges in title bar |
 | Custom skills (future) | Prepared | Migration 0012 `custom_skills` table; apply via SQL editor |
-| Security (advisory only) | Implemented | Skills never override safety rules; context size capped |
+| Security scanner | Implemented | Context-aware detection of destructive commands, pipe-to-shell, encoded payloads, prompt injection, secret exfiltration, unauthorized testing |
+| Cybersecurity scope controls | Implemented | Own apps, authorized systems, and legal bug bounty scope only; no credential theft or destructive actions |
+| Advisory-only enforcement | Implemented | Context explicitly says guidance, not commands; capped at 6000 chars |
 
 ## Verification log
 

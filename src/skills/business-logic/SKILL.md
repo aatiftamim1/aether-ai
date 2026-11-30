@@ -3,6 +3,11 @@ name: business-logic
 description: Business logic validation, workflow design, and domain modeling. Covers rules, state machines, and validation patterns.
 tags: [business, logic, validation, workflow]
 source: "Original AETHER skill based on domain-driven design principles"
+version: "1.0.0"
+tools: "advisory guidance and project-local inspection"
+permissions: "advisory guidance only; no automatic execution; no external side effects"
+compatible_features: "chat, project context, code guidance"
+restrictions: "own applications and authorized work only; no credential theft; no destructive operations without confirmation"
 ---
 
 # Business Logic

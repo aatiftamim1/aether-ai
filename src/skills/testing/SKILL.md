@@ -3,6 +3,11 @@ name: testing
 description: Testing strategies and patterns. Covers unit tests, integration tests, mocking, and test-driven development.
 tags: [testing, quality, vitest, jest]
 source: "Original AETHER skill based on testing best practices"
+version: "1.0.0"
+tools: "advisory guidance and project-local inspection"
+permissions: "advisory guidance only; no automatic execution; no external side effects"
+compatible_features: "chat, project context, code guidance"
+restrictions: "own applications and authorized work only; no credential theft; no destructive operations without confirmation"
 ---
 
 # Testing

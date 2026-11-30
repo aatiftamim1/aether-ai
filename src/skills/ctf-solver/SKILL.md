@@ -3,6 +3,11 @@ name: ctf-solver
 description: Methodology for solving Capture The Flag (CTF) challenges across web, crypto, reverse engineering, forensics, and pwn categories. Educational and competitive use only.
 tags: [security, ctf, hacking, education, challenges]
 source: "Original AETHER skill based on public CTF methodologies and OWASP testing guide"
+version: "1.0.0"
+tools: "static review, OWASP/CWE references, structured reporting"
+permissions: "read-only review and advisory guidance; active testing only with explicit written scope"
+compatible_features: "chat, code review, secure coding guidance"
+restrictions: "own applications, authorized systems, or legal bug bounty scope only; no unauthorized scanning, credential theft, or destructive actions"
 ---
 
 # CTF Challenge Solver

@@ -3,6 +3,11 @@ name: api-security
 description: Reviews REST and GraphQL APIs against the OWASP API Security Top 10. Covers BOLA, BFLA, authentication, rate limiting, SSRF, and mass assignment. Produces findings mapped to API1-API10 with remediation guidance.
 tags: [appsec, api, rest, graphql, security]
 source: "Original AETHER skill inspired by OWASP API Security Top 10:2023 (public standard)"
+version: "1.0.0"
+tools: "static review, OWASP/CWE references, structured reporting"
+permissions: "read-only review and advisory guidance; active testing only with explicit written scope"
+compatible_features: "chat, code review, secure coding guidance"
+restrictions: "own applications, authorized systems, or legal bug bounty scope only; no unauthorized scanning, credential theft, or destructive actions"
 ---
 
 # API Security Review — OWASP API Security Top 10:2023

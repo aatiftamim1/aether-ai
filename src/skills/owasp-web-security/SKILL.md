@@ -3,6 +3,11 @@ name: owasp-web-security
 description: Reviews web applications against the OWASP Top 10 vulnerability categories. Auto-invoked when reviewing web application code, server configurations, or when a user asks for a general security review. Produces structured findings with CWE references, severity ratings, and remediation guidance.
 tags: [appsec, web, owasp, security]
 source: "Original AETHER skill inspired by OWASP Top 10:2021 (public standard)"
+version: "1.0.0"
+tools: "static review, OWASP/CWE references, structured reporting"
+permissions: "read-only review and advisory guidance; active testing only with explicit written scope"
+compatible_features: "chat, code review, secure coding guidance"
+restrictions: "own applications, authorized systems, or legal bug bounty scope only; no unauthorized scanning, credential theft, or destructive actions"
 ---
 
 # OWASP Top 10:2021 — Web Application Security Review

@@ -2,6 +2,11 @@
 name: debugging
 description: Systematic debugging, error diagnosis, log analysis, and root cause identification
 source: "Original AETHER skill based on public best practices"
+version: "1.0.0"
+tools: "advisory guidance and project-local inspection"
+permissions: "advisory guidance only; no automatic execution; no external side effects"
+compatible_features: "chat, project context, code guidance"
+restrictions: "own applications and authorized work only; no credential theft; no destructive operations without confirmation"
 ---
 
 # Debugging Skill
