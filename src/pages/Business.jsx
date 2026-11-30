@@ -1,22 +1,76 @@
+import { useEffect, useState } from 'react';
+import Icon from '../components/Icon.jsx';
 import { PageHeader, GlassCard } from '../components/GlassCard.jsx';
+import { listConversations } from '../services/chatService.js';
+import { listLibraryItems } from '../services/libraryService.js';
+import { listProjects } from '../services/projectService.js';
+import { listMemories } from '../services/memoryService.js';
+import { supabaseConfigured } from '../services/supabase.js';
 
-// NOTE: real revenue/profit are NEVER fabricated. No fake $0/'demo' numbers.
-// No fabricated data; real business metrics require a verified backend. Not connected.
 export default function Business() {
+  const [stats, setStats] = useState({ conversations: 0, messages: 0, library: 0, projects: 0, memories: 0 });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      setLoading(true);
+      setError('');
+      try {
+        const [conversations, library, projects, memories] = await Promise.all([
+          listConversations().catch(() => []),
+          listLibraryItems().catch(() => []),
+          listProjects().catch(() => []),
+          listMemories().catch(() => []),
+        ]);
+        if (active) {
+          setStats({
+            conversations: conversations.length,
+            messages: conversations.reduce((sum, item) => sum + (item.messages?.length || 0), 0),
+            library: library.length,
+            projects: projects.length,
+            memories: memories.length,
+          });
+        }
+      } catch (loadError) {
+        if (active) setError(loadError?.message || 'Unable to load usage data.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => { active = false; };
+  }, []);
+
   return (
     <div className="page page-transition">
-      <PageHeader icon="chart" title="Business & Earnings" subtitle="Subscriptions, credits, marketplace, analytics."
-        note="No fabricated revenue · not connected" />
+      <PageHeader icon="chart" title="Business & Earnings" subtitle="Your real usage plus revenue configuration status."
+        note="No fabricated revenue · payments backend not configured" />
+
       <GlassCard style={{ marginBottom: 18 }}>
-        <h3 style={{ marginBottom: 8 }}>No verified business data</h3>
-        <p className="card-desc">
-          MRR / revenue / active users / credits are NOT shown because they are not returned by a real verified backend.
-          Nothing is fabricated. Connect real subscriptions/payments (with approval + verified webhooks) to show metrics.
-        </p>
+        <h3 style={{ marginBottom: 8 }}>Your account usage</h3>
+        {loading ? <p className="muted">Loading usage…</p>
+          : error ? <p className="muted" style={{ color: 'var(--danger)' }}>{error}</p>
+            : (
+              <div className="grid" style={{ marginTop: 8 }}>
+                <GlassCard className="stat"><span className="stat-label">Conversations</span><span className="stat-value">{stats.conversations}</span></GlassCard>
+                <GlassCard className="stat"><span className="stat-label">Messages</span><span className="stat-value">{stats.messages}</span></GlassCard>
+                <GlassCard className="stat"><span className="stat-label">Library items</span><span className="stat-value">{stats.library}</span></GlassCard>
+                <GlassCard className="stat"><span className="stat-label">Projects</span><span className="stat-value">{stats.projects}</span></GlassCard>
+                <GlassCard className="stat"><span className="stat-label">Memories</span><span className="stat-value">{stats.memories}</span></GlassCard>
+              </div>
+            )}
       </GlassCard>
+
       <GlassCard>
-        <h3 style={{ marginBottom: 8 }}>Business Agent</h3>
-        <p className="card-desc">Market research, digital-product drafting, marketing content, sales analysis, customer support, recommendations. Requires approval for financial actions. Real data not connected.</p>
+        <h3 style={{ marginBottom: 8 }}>Revenue & subscriptions</h3>
+        <p className="card-desc">
+          MRR, revenue, credits and subscription metrics are not shown because no payment provider or billing backend is configured.
+          Nothing is fabricated. Connect a verified payment provider with approved webhooks before enabling billing features.
+        </p>
+        <p className="muted" style={{ fontSize: '.76rem', marginTop: 8 }}>
+          {supabaseConfigured() ? 'Supabase is configured, but billing tables and webhooks are not part of this build.' : 'Supabase is not configured.'}
+        </p>
       </GlassCard>
     </div>
   );
