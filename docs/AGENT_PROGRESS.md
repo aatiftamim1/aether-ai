@@ -348,3 +348,30 @@ Verified branch commit at start of this snapshot: `c3b5f6b703fdd6592f845e07a6ed7
 ### Final status
 - Skills system: fully implemented, tested, and deployed.
 - All code-level work complete. Remaining items require external action (see blocked list).
+
+---
+
+## Cybersecurity Skills — 2026-11-30
+
+### Commits
+- `591bd76` feat(skills): add safety scanner for unsafe patterns
+- (plus 10 new SKILL.md files)
+
+### What was added
+- 10 new cybersecurity/ethical hacking skills: OWASP web security, API security, secure code review, threat modeling, bug bounty methodology, CTF solver, pentest methodology, defensive security, auth security, web vuln analysis.
+- All skills include safety constraints: authorized targets only, no unauthorized attacks, no credential theft, no destructive actions.
+- Safety scanner in skillService: rejects skills containing dangerous patterns (rm -rf, curl|sh, eval, etc.).
+- Skills auto-select based on task keywords (e.g., "XSS" → web-vuln-analysis, "bug bounty" → bug-bounty).
+- Migration 0012 prepared for custom skills storage.
+
+### Repositories researched
+- UnitOneAI/SecuritySkills (MIT) — OWASP, NIST, MITRE concepts
+- securityfortech/hacking-skills (no license) — only concepts used, no content copied
+- trailofbits/skills (CC-BY-SA-4.0) — only concepts used, no content copied
+- Cybermind repo (404) — skipped
+
+### Safety
+- All skills are advisory (guidance, not commands)
+- No exploit code for unauthorized targets
+- Safety scanner rejects unsafe patterns
+- Skills only for own apps, authorized targets, legal bug bounty scope
