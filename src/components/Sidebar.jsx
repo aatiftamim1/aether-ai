@@ -41,12 +41,18 @@ function Sidebar({ activeRoute, onNavigate, collapsed, onToggleCollapse, onNewCh
   const [convs, setConvs] = useState([]);
   const q = query.trim().toLowerCase();
 
-  // real authenticated user data (no hardcoded fake chats)
+  const refreshConversations = useCallback(async () => {
+    try { setConvs(await listConversations()); } catch { setConvs([]); }
+  }, []);
+
   useEffect(() => {
     let active = true;
-    listConversations().then((c) => { if (active) setConvs(c); }).catch(() => { if (active) setConvs([]); });
+    (async () => {
+      try { const rows = await listConversations(); if (active) setConvs(rows); }
+      catch { if (active) setConvs([]); }
+    })();
     return () => { active = false; };
-  }, []);
+  }, [refreshConversations]);
 
   const live = useMemo(() => convs.filter((c) => !c.temporary && !c.archived), [convs]);
   const pinned = useMemo(() => live.filter((c) => c.pinned && (c.title || '').toLowerCase().includes(q)).map((c) => c.title), [live, q]);
@@ -70,7 +76,7 @@ function Sidebar({ activeRoute, onNavigate, collapsed, onToggleCollapse, onNewCh
       </div>
 
       {/* New Chat */}
-      <button type="button" className="new-chat" onClick={onNewChat} title="New Chat">
+      <button type="button" className="new-chat" onClick={() => { onNewChat?.(); void refreshConversations(); }} title="New Chat">
         <Icon name="plus" size={17} /> <span className="nav-label">New Chat</span>
       </button>
 

@@ -14,12 +14,15 @@ export default function SearchChats() {
   }, [q]);
 
   useEffect(() => {
+    const controller = new AbortController();
     let cancelled = false;
     (async () => {
-      const r = debouncedQuery.trim() ? await searchConversations(debouncedQuery) : await listConversations();
-      if (!cancelled) setResults(r);
+      try {
+        const r = debouncedQuery.trim() ? await searchConversations(debouncedQuery) : await listConversations();
+        if (!cancelled && !controller.signal.aborted) setResults(r);
+      } catch {}
     })();
-    return () => { cancelled = true; };
+    return () => { cancelled = true; controller.abort(); };
   }, [debouncedQuery]);
 
   return (
