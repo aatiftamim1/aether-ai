@@ -84,7 +84,7 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | Item | Status | Notes |
 | --- | --- | --- |
 | General settings | Implemented | Local + cloud settings, temp, enter-to-send, notifications |
-| Theme / appearance | Implemented | 20 presets + custom themes, localStorage |
+| Theme / appearance | Implemented | 20 presets + custom themes, localStorage; all presets share the luxury fantasy craft while keeping distinct palettes |
 | Default model | In progress | Not persisted |
 | Chat preferences | Implemented | Enter-to-send toggle, persisted |
 | Account / profile | Implemented | Editable display name in Supabase auth metadata |
@@ -131,6 +131,8 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | Advisory-only enforcement | Implemented | Context explicitly says guidance, not commands; capped at 6000 chars |
 
 ## Verification log
+
+- `2026-11-30` — All-theme luxury finish at `5435727`: 20 core presets + 1 extra share glass/rune/orb/shimmer craft with distinct palettes; real Worker entrypoint added. 137/137 tests, build ✅, Pages ✅. Workers Builds ❌ pending log access.
 
 - `2026-11-30` — Luxury design system + 3-pane shell: exact tokens, real fonts, canvas dust, spirit orb send, inspector, mobile thumb dock, 10 new real routes. 129/129 tests, build ✅, Pages ✅ at `b9106fc`.
 

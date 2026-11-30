@@ -482,3 +482,23 @@ Verified branch commit at start of this snapshot: `c3b5f6b703fdd6592f845e07a6ed7
 - CI for `b9106fc`: frontend build ✅, Edge typecheck ✅, Cloudflare Pages ✅. Workers Builds ❌ unrelated separate Workers project.
 - Cloudflare Pages preview: `https://2bfdef1a.aether-ai-coi.pages.dev`.
 - Production CSS `/assets/index-0BUTGxUF.css` verified: exact void token, fonts, canvas dust, cursor spotlight, orb runes, inspector media query `@media(min-width:1280px)`, tablet sheet query, and 64px mobile dock. JS verified: all new routes, honest unavailable-billing copy, no fake MRR, AETHER branding intact.
+
+---
+
+## All-Theme Luxury Finish + Workers Entrypoint — 2026-11-30
+
+### What changed
+- The luxury fantasy craft now applies to **all 20 core presets** (plus the extra `ai-motion-visual`), not just Aether Mystic. Every theme keeps its own id, name, mode, palette and atmosphere, but shares obsidian/midnight glass, gilded hairlines, rune bands, spirit avatars, orb send button, shimmer skeletons and serif display typography.
+- `themes.css` rewrote all 21 token blocks with the shared craft variables (`--glass`, `--hairline-color`, `--orb-a`, `--orb-b`, `--shimmer-a`, `--shimmer-b`, `--on-accent`), preserving the canonical default `#07060D`, `#0F0C1D`, `#D4AF37 → #F3E5AB`, cyan and violet values.
+- `theme-worlds.css` now defines a distinct animated atmosphere, radius, edge and shadow for every preset on the same luxury foundation.
+- `mystic-gold.css` changed from default-only to a shared `[data-theme]` signature layer driven by theme-owned tokens; canonical Aether Mystic overrides remain at the end so saved preferences and exact colors are unchanged.
+- `luxury-system.css` generalized glass blur, cursor spotlight, orb, spinner, shimmer, inspector and mobile dock to all themes. Light presets now use their own `--text`, `--muted`, `--glass` and `--surface` values instead of inherited dark-only colors.
+- Added `src/styles/allThemesLuxury.test.js` to guard the 20-core/1-extra inventory, distinctness, shared craft tokens, generic selectors and removal of hard-coded dark-panel colors.
+- Added a real Cloudflare Worker entrypoint (`worker/index.js`) with `wrangler.toml`, a `deploy:worker` script and `worker/index.test.js`. It exposes only honest real endpoints (`GET /`, `GET /health`); the chat UI remains on Cloudflare Pages. This gives the connected Workers Builds project a real deployable module instead of no entrypoint.
+
+### Verification
+- `pnpm test`: 21 test files, 137 tests passed.
+- `pnpm build`: production build passed (CSS `index-B4mkyKC7.css`, JS `index-D2wCD8TH.js` locally).
+- CI for `5435727`: Frontend production build ✅, Install and production build ✅, Supabase Edge Function type check ✅, Cloudflare Pages ✅.
+- Cloudflare Pages preview: `https://59d48045.aether-ai-coi.pages.dev`. Deployed CSS `/assets/index-B4mkyKC7.css` verified: shared `[data-theme]` craft, rune glyphs, all-theme shimmer/orb/hairline variables and new theme ids present.
+- Workers Builds ❌ still failing immediately. GitHub check `141862796294` gives only the Cloudflare build id `676ce3a9-0fff-4739-b088-0fd4b600b813`; the connected Cloudflare MCP token lacks `workers-ci.read`, so the build log cannot be read. No fake/success-by-rename workaround was added. Next fix requires Cloudflare log access or a token with `user:read account:read workers-ci.read workers-scripts.read`.
