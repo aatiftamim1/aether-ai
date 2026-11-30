@@ -132,7 +132,7 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 
 ## Verification log
 
-- `2026-11-30` — Theme feature removed: gallery/presets/custom themes/selector deleted; fixed Aether Mystic finish only. 134/134 tests, build ✅, no theme chunks/preset ids in production bundle. Workers Builds ❌ unchanged (log access still blocked).
+- `2026-11-30` — Theme feature removed at `36b0352`: gallery/presets/custom themes/selector deleted; fixed Aether Mystic finish only. 134/134 tests, build ✅, CI ✅, Pages ✅ (`b1b7ab2f`), no theme chunks/preset ids in deployed bundle. Workers Builds ❌ unchanged (log access still blocked).
 
 - `2026-11-30` — All-theme luxury finish at `5435727`: 20 core presets + 1 extra share glass/rune/orb/shimmer craft with distinct palettes; real Worker entrypoint added. 137/137 tests, build ✅, Pages ✅. Workers Builds ❌ pending log access.
 

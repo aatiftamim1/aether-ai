@@ -522,4 +522,6 @@ This change supersedes the all-theme work above. The user chose to remove the th
 - `pnpm test`: 20 test files, 134 tests passed.
 - `pnpm build`: production build passed (CSS `index-CN8lpcdm.css`, JS `index-DoQOahgR.js`).
 - Production bundle verified: no `Themes` chunk, no gallery strings/localStorage keys, no preset ids, and `dist/index.html` keeps only `data-theme="mystic-purple"`.
+- CI for `36b0352`: Frontend production build ✅, Install and production build ✅, Supabase Edge Function type check ✅, Cloudflare Pages ✅, Vercel Preview Comments ✅.
+- Cloudflare Pages preview: `https://b1b7ab2f.aether-ai-coi.pages.dev`. Deployed CSS `/assets/index-CN8lpcdm.css` contains only `[data-theme=mystic-purple]` (plus the shared `[data-theme]` craft), no preset ids, no gallery classes, all six canonical tokens and the rune glyphs. Deployed JS `/assets/index-DVkHUBqK.js` contains no gallery strings or `#/themes` route.
 - Workers Builds remains ❌ for the separate Workers check; the Cloudflare MCP token still lacks `workers-ci.read`, so its log is unreadable. This frontend-only change does not alter that status.
