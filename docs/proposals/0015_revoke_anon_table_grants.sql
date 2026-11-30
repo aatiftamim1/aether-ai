@@ -1,0 +1,11 @@
+-- PROPOSAL ONLY — NOT APPLIED, NOT in supabase/migrations/APPLY.
+--
+-- Live read-only check (2026-11-30): `anon` holds table-level
+-- SELECT/INSERT/UPDATE/DELETE grants on every public table except
+-- `custom_skills`, while RLS is enabled on all tables with no `anon` policy,
+-- so `anon` cannot currently read or write any row. This is defense-in-depth
+-- only. Review, then apply separately if desired; verify with
+-- `node scripts/verify-db-safety.mjs` and a two-user test afterwards.
+--
+-- Keep `authenticated` grants unchanged. Keep RLS unchanged.
+revoke all on all tables in schema public from anon;

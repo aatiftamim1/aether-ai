@@ -661,3 +661,47 @@ User-reported screenshot issues: content squeezed into a narrow right strip with
 
 ### Honest note
 Earlier prose said `anon` had no table grants anywhere; reality is narrower: only `custom_skills` (migration `0014`) had `anon` revoked; other tables still have `anon=arwdDxtm` **table grants but RLS enabled with no `anon` policy**, so `anon` cannot read/write any rows. The check therefore only *requires* `anon` revocation on `custom_skills`, not project-wide. Revoking `anon` project-wide would be a separate reviewed change and is not claimed.
+
+
+---
+
+## Complete RLS Policy Audit (read-only, catalog-level) — 2026-11-30
+
+Extends the existing `db-safety` check in `scripts/verify-db-safety.mjs`; **no duplicate checker**, no policy removed/modified, no migration applied.
+
+### New read-only checks (already passing live)
+**Public schema:** all 15 base tables RLS on; **15 policies total**; no policy grants `anon`/`PUBLIC`; no `USING (true)` / `WITH CHECK (true)`; every policy `PERMISSIVE`, targets `authenticated` only; sensitive tables owner-restricted via `auth.uid()`. **Storage:** `storage.objects` RLS on; **12 policies**; 3 private buckets; no `anon`; no `true`; `auth.uid()` + `storage.foldername(name)[1]` scoping.
+
+### Exact tables + policy names (live read-only)
+- `agents` — `agents_owner` ALL auth (`(SELECT auth.uid()) = user_id`, WC same)
+- `attachments` — `attachments_owner` ALL auth (`(SELECT auth.uid()) = user_id`, WC same)
+- `chat_rate_limits` — `chat_rate_limits_owner` ALL auth (`(SELECT auth.uid()) = user_id`, WC same)
+- `conversations` — `conversations_owner` ALL auth (`(SELECT auth.uid()) = user_id` + project `projects.user_id=auth.uid()` + agent `agents.user_id=auth.uid()`, WC same)
+- `custom_skills` — `custom_skills_owner` ALL auth (`user_id = auth.uid()`, WC same)
+- `image_generation_rate_limits` — `image_generation_rate_limits_owner` ALL auth (`(SELECT auth.uid()) = user_id`, WC same)
+- `library_items` — `library_items_owner` ALL auth (`(SELECT auth.uid()) = user_id`, WC same)
+- `memories` — `memories_owner` ALL auth (`(SELECT auth.uid()) = user_id`, WC same)
+- `messages` — `messages_owner` ALL auth (`(SELECT auth.uid()) = user_id` + `conversation.user_id=auth.uid()`, WC same)
+- `owner_roles` — `owner_roles_select` SELECT auth (`(SELECT auth.uid()) = user_id OR has_owner()`); no write policy
+- `profiles` — `profiles_owner` ALL auth (`(SELECT auth.uid()) = id`, WC same)
+- `project_files` — `project_files_owner` ALL auth (`(SELECT auth.uid()) = user_id` + project owned, WC same)
+- `projects` — `projects_owner` ALL auth (`(SELECT auth.uid()) = user_id`, WC same)
+- `saved` — `saved_owner` ALL auth (`(SELECT auth.uid()) = user_id` + owned conversation/message, WC same)
+- `user_settings` — `user_settings_owner` ALL auth (`(SELECT auth.uid()) = user_id`, WC same)
+
+Storage `storage.objects`: `attachments_obj_read/insert/update/delete`, `library_files_obj_read/insert/update/delete`, `project_files_obj_read/insert/update/delete`; authenticated; `bucket_id=...` + `auth.uid()=storage.foldername(name)[1]`; INSERT uses WC only; SELECT/DELETE using only. Buckets `attachments`, `library-files`, `project-files`, all `public=false`.
+
+### SECURITY DEFINER
+- `public.has_owner()`, `public.is_owner()`, `public.owner_stats()`. No `PUBLIC` execute; not `anon`. `has_owner`/`is_owner` `search_path=""`; `owner_stats` `search_path=public`, schema-qualified `auth.*`/`public.*`, owner-only NULL. (Only these 3 are `SECURITY DEFINER`.)
+
+### Findings (severity)
+- **Critical: none.** **High: none.** (No `USING(true)`, no `WITH CHECK(true)`, no `anon`/`PUBLIC` policy, no unowned sensitive table, no `SECURITY DEFINER` without pinned `search_path`, no `PUBLIC` execute, storage private + owner-scoped.)
+- **Medium: needs two-user test.** Catalog proves structure, not runtime. Two real authenticated accounts required to prove user A cannot read/write user B across `conversations`, `messages`, `memories`, `attachments`, `projects`, `custom_skills`, `profiles`, `user_settings`, `agents`, `saved`, `project_files`, `library_items`, and Storage. Prior attempts blocked by Supabase email rate limit. Marked **needs two-user test**.
+- **Low:** `anon` retains table-level grants on 14/15 public tables (not `custom_skills`); RLS on + no `anon` policy → no exposure. Defense-in-depth revoke proposal: `docs/proposals/0015_revoke_anon_table_grants.sql`. **Not applied.**
+- **Low:** `FORCE ROW LEVEL SECURITY` off on all 15; table owner `postgres` bypasses RLS; app uses non-owner `anon`/`authenticated`. Not exploitable here. No change proposed.
+- **Low:** `owner_stats()` uses `search_path=public` vs `''`; schema-qualified + owner-gated. Hardening proposal `docs/proposals/0016_owner_stats_search_path.sql`. **Not applied.** Current CI only requires *pinned* `search_path`.
+- **Low:** `owner_roles` has SELECT-only RLS; writes rely on service role/`has_owner()`; not user-exposed. No `anon`. Not changed.
+- Supabase `anon` key remains publishable + safe only because RLS + no anon policy; revocation proposal would harden but isn't required for current exposure. Leaked-password protection still dashboard-disabled (unrelated, pre-existing).
+
+### No action taken
+No data writes. No migrations. No policy removal/alteration. No secrets read/written. No `master`. Proposals under `docs/proposals/` are **not** in `supabase/migrations/` and **not** in `APPLY`.
