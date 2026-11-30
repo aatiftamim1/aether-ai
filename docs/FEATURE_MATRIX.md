@@ -106,7 +106,7 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 
 | Item | Status | Notes |
 | --- | --- | --- |
-| Tables + RLS | Tested | 14/14 tables RLS enabled |
+| Tables + RLS | Tested | 15/15 public base tables RLS enabled; full catalog audit in `docs/RLS_POLICY_AUDIT.md` |
 | User isolation | Implemented | Owner-scoped policies; not two-user tested |
 | Chat persistence | Tested | Live rows |
 | Attachments | Implemented | Bucket `attachments`, 0 rows |
@@ -131,6 +131,8 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | Advisory-only enforcement | Implemented | Context explicitly says guidance, not commands; capped at 6000 chars |
 
 ## Verification log
+
+- `2026-11-30` — Full public + Storage RLS policy audit: 15/15 public tables RLS on; no anon/PUBLIC policies or literal-true predicates; all sensitive owner predicates and 12 private Storage policies catalog-verified. Severity: Critical none, High none, Medium two-user runtime test pending, Low defense-in-depth proposals not applied. Details: `docs/RLS_POLICY_AUDIT.md`; proposals `docs/proposals/0015_revoke_anon_table_grants.sql` and `0016_owner_stats_search_path.sql` remain review-only. CI regression coverage added. No policy or data changes.
 
 - `2026-11-30` — Reviewed Supabase migration workflow shipped (`295237c`, `902065d`, `36b8650`): `.github/workflows/apply-migrations.yml` + `scripts/apply-migrations.mjs` apply only `supabase/migrations/APPLY`, backend-deploy only, secrets `SUPABASE_ACCESS_TOKEN`/`SUPABASE_PROJECT_ID`, no token output, comment-aware destructive-pattern refusal, skip-if-recorded, post-apply verification. Applied + verified: `0011 owner_stats`, `0012 custom_skills`, `0013 owner_stats_anon_revoke`, `0014 custom_skills_anon_revoke`. 159/159 tests, build ✅, CI ✅, migration workflow ✅. Workers Builds ❌ unchanged.
 - `2026-11-30` — Custom skills shipped at `4e65611`: new `Skills` page + `customSkillService` + chat merge. 154/154 tests, build ✅, CI ✅, Pages ✅ (`5923636e`). Browser-local until migration 0012 is applied; no fake cloud claim.
