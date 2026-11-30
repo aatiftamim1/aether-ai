@@ -375,3 +375,26 @@ Verified branch commit at start of this snapshot: `c3b5f6b703fdd6592f845e07a6ed7
 - No exploit code for unauthorized targets
 - Safety scanner rejects unsafe patterns
 - Skills only for own apps, authorized targets, legal bug bounty scope
+
+---
+
+## Comprehensive Skills System — 2026-11-30
+
+### Commit
+- `daf371a` feat(skills): add 20 core/production/business/media skills (38 total)
+
+### What was added
+- 20 new skills covering: prompt-engineering, context-management, tool-use, css-styling, accessibility, performance-optimization, postgres-sql, rls-design, edge-functions, streaming-responses, error-handling, testing, monitoring, code-review, business-logic, image-generation, code-generation, task-planning, agent-orchestration.
+- Total skills: 38 (18 original + 10 cybersecurity + 10 core/production).
+- All skills auto-select based on task keywords.
+- 76+ unit tests pass.
+- All skills verified in production bundle.
+
+### Coverage map
+- Core AI: prompt-engineering, context-management, tool-use, ai-agent-development, agent-orchestration, task-planning
+- Frontend: react-development, typescript-development, css-styling, accessibility, performance-optimization
+- Backend: supabase-development, postgres-sql, rls-design, edge-functions, streaming-responses
+- Production: error-handling, testing, monitoring, code-review, debugging
+- Security: security, owasp-web-security, api-security, secure-code-review, threat-modeling, bug-bounty, ctf-solver, pentest-methodology, defensive-security, auth-security, web-vuln-analysis
+- Business/Media: business-logic, image-generation, code-generation
+- DevOps: cloudflare-development, github-workflow
