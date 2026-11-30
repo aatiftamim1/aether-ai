@@ -447,6 +447,28 @@ export default function Home({ model, onModelChange }) {
                 ))}
               </div>
 
+              <div style={{ marginTop: 22, width: '100%', maxWidth: 620, textAlign: 'left' }}>
+                <div className="section-label" style={{ marginBottom: 6 }}>Capabilities</div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8 }}>
+                  {[
+                    { icon: 'globe', label: 'Web search', desc: 'Toggle Search in composer' },
+                    { icon: 'image', label: 'Image generation', desc: 'Toggle Image in composer' },
+                    { icon: 'paperclip', label: 'File attachments', desc: 'Click paperclip to upload' },
+                    { icon: 'bookmark', label: 'Memory', desc: 'Manage in Settings' },
+                    { icon: 'mic', label: 'Voice input', desc: 'Microphone button' },
+                    { icon: 'bot', label: 'AI agents', desc: 'Select in composer' },
+                  ].map((cap) => (
+                    <div key={cap.label} className="card glass" style={{ padding: 10 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                        <Icon name={cap.icon} size={14} />
+                        <span style={{ fontWeight: 600, fontSize: '.85rem' }}>{cap.label}</span>
+                      </div>
+                      <p className="muted" style={{ fontSize: '.72rem', margin: 0 }}>{cap.desc}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
             </div>
           </MagicReveal>
         ) : (
