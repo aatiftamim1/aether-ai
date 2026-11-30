@@ -17,7 +17,7 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | Quick actions | Implemented | Dashboard quick-action grid added |
 | Default AI model | Implemented | Persisted in localStorage and synced to user_settings |
 | Default modules | Blocked | No defined module system; capabilities are always on in chat |
-| Recent chats on dashboard | Implemented | Recent chats list with loading/error states |
+| Recent chats on dashboard | Removed | Removed per user request; available in sidebar |
 | New chat shortcut | Implemented | `chatKey` remount + `#/home` |
 | Dashboard loading state | Implemented | Opening state + recent loading |
 | Dashboard empty state | Implemented | Greeting + temporary-chat chip |
@@ -30,7 +30,7 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | Create conversation | Tested | `createConversation`; live rows exist in Supabase |
 | Send / receive message | Tested | Real assistant reply persisted 2026-11-30 |
 | Conversation title | Implemented | Auto-title + inline rename |
-| Model selection | In progress | Selector works; not persisted |
+| Model selection | Implemented | Persisted in localStorage + user_settings |
 | Chat settings | Implemented | Temperature slider in Settings, applied to requests |
 | Reset / conversation state | Implemented | `New Chat` remounts Home |
 | Temporary chat | Implemented | In-memory only, no DB writes |
@@ -52,7 +52,7 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 
 | Item | Status | Notes |
 | --- | --- | --- |
-| Default model selection | In progress | Not persisted |
+| Default model selection | Implemented | Persisted in localStorage + user_settings |
 | Available models | Implemented | 4 tiers mapped to `LLM_MODEL_*` |
 | Model switching | Implemented | Per-request `model` field |
 | Provider errors | Implemented | Edge maps to 502/429 with messages |
@@ -100,7 +100,7 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | Mobile responsive | Implemented | Scrim + mobile-open class |
 | Active page state | Implemented | `aria-current` on nav items |
 | Broken links / buttons | Implemented | Sidebar rows and folders now functional |
-| Navigation errors | Not inspected | No error boundary per route |
+| Navigation errors | Implemented | Route-level ErrorBoundary added |
 
 ## 8. Database / Storage
 
