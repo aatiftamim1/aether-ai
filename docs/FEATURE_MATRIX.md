@@ -20,7 +20,7 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | Recent chats on dashboard | Removed | Removed per user request; available in sidebar |
 | New chat shortcut | Implemented | `chatKey` remount + `#/home` |
 | Dashboard loading state | Implemented | Opening state + recent loading |
-| Dashboard empty state | Implemented | Focused welcome layout + temporary-chat mode + real capability cards |
+| Dashboard empty state | Implemented | Focused welcome layout + temporary-chat mode + real capability cards, Aether Mystic spirit avatar and rune-gold frame |
 | Auto conversation title | Implemented | Derived from first user message |
 
 ## 2. New Chat
@@ -131,6 +131,8 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | Advisory-only enforcement | Implemented | Context explicitly says guidance, not commands; capped at 6000 chars |
 
 ## Verification log
+
+- `2026-11-30` — Aether Mystic cinematic finish: obsidian/midnight glass, rune-gold edges, cyan spirit avatar, 19 other presets untouched. 124/124 tests, build ✅.
 
 - `2026-11-30` — UI focus pass at `40b9c5f`: welcome screen rebuilt with action-first capability cards, dead Upgrade button removed, mobile safe-area/touch safeguards added. 120/120 tests, build ✅, Pages ✅.
 - `2026-11-30` — Cybersecurity skills independently verified at `401a43e`: 10/10 SKILL.md files, 112/112 tests, CI ✅, Pages bundle ✅. Evidence: `docs/CYBERSECURITY_SKILLS_VERIFICATION.md`.

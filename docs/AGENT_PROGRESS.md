@@ -432,3 +432,24 @@ Verified branch commit at start of this snapshot: `c3b5f6b703fdd6592f845e07a6ed7
 - `pnpm build`: production build passed.
 - CI for `40b9c5f`: frontend build ✅, Edge typecheck ✅, Cloudflare Pages ✅.
 - Production bundle `/assets/index-CJjPFVnZ.js` + CSS `/assets/index-BIOZ4Fq-.css` verified: welcome styles, imperative actions, safe-area padding present; dead Upgrade button and tooltip-selector hacks absent.
+
+---
+
+## AETHER MYSTIC — Cinematic UI Finish — 2026-11-30
+
+### What changed
+- Applied the supplied luxury dark-fantasy concept as a **visual finish only**; the product remains **AETHER AI** and every real action is unchanged.
+- Default preset `mystic-purple` (id kept for saved preferences) is now **Aether Mystic**: obsidian / midnight-blue glass, champagne-gold borders, cyan spirit glow. The other 19 presets are untouched and still distinct.
+- Added `src/styles/mystic-gold.css`, loaded last, with:
+  - gold hairline glass on sidebar, cards, composer, modals and dropdowns
+  - Norse rune bands on the sidebar and welcome frame (decorative, `pointer-events: none`)
+  - a floating **spirit avatar**: luminous orb with dashed rune ring on the welcome screen and AI message avatars
+  - gold primary buttons, active nav icons, capability cards and user chat bubbles
+  - reduced-motion guards for the rune ring animation
+- Welcome heading uses a gold gradient; capability section label is now “Spells & abilities” while still triggering the same real composer actions.
+- Added `src/styles/mysticTheme.test.js` to guard palette, scope, rune/spirit wiring, theme distinctness, and the AETHER product name.
+
+### Verification
+- `pnpm test`: 18 test files, 124 tests passed.
+- `pnpm build`: production build passed (CSS `index-DgLWWF5n.css`, JS `index-BQ8iMaJ0.js`).
+- CI / Cloudflare Pages verification pending for this commit.

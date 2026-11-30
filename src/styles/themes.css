@@ -14,14 +14,16 @@
   --text: #f4f2fb; --muted: #a8a3bd; --sidebar-bg: rgba(6,6,10,.75); --input-bg: rgba(14,14,22,.6);
 }
 
-/* ---- 2. Mystic Purple (default) ---- */
+/* ---- 2. Aether Mystic (default) — obsidian midnight glass + rune gold ----
+   Keeps the historical id `mystic-purple` for saved user preferences. */
 [data-theme="mystic-purple"] {
-  --bg: #070414; --bg-grad-a: #070414; --bg-grad-b: #140a2a; --bg-grad-c: #0a0618;
-  --surface: #140a2a; --surface-2: #1b1038; --glass: rgba(24,14,48,.55); --glass-strong: rgba(20,10,42,.78);
-  --border: rgba(168,85,247,.22); --border-strong: rgba(168,85,247,.45);
-  --accent: #a855f7; --accent-strong: #8b5cf6; --accent-soft: rgba(168,85,247,.16); --lavender: #e9d5ff;
-  --glow: rgba(168,85,247,.45); --glow-soft: rgba(168,85,247,.18);
-  --text: #f3eefe; --muted: #b8a9d6; --sidebar-bg: rgba(10,5,24,.72); --input-bg: rgba(20,10,42,.6);
+  --bg: #04070f; --bg-grad-a: #04070f; --bg-grad-b: #0a1426; --bg-grad-c: #060d1a;
+  --surface: #0b1426; --surface-2: #111d33; --glass: rgba(10,20,38,.58); --glass-strong: rgba(7,14,28,.82);
+  --border: rgba(230,195,107,.26); --border-strong: rgba(230,195,107,.55);
+  --accent: #d9b45b; --accent-strong: #b8892c; --accent-soft: rgba(230,195,107,.15); --lavender: #7fe6ff;
+  --glow: rgba(230,195,107,.45); --glow-soft: rgba(127,230,255,.14);
+  --text: #f6f1e6; --muted: #a9b6c9; --sidebar-bg: rgba(4,9,18,.78); --input-bg: rgba(10,20,38,.62);
+  --on-accent: #160f02;
 }
 
 /* ---- 3. Shadow Realm ---- */

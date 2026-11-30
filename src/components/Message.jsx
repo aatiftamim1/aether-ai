@@ -7,7 +7,7 @@ function Message({ id, role, content, attachments, onCopy, onRegenerate, onSave,
   const isUser = role === 'user';
   return (
     <div className={`msg ${isUser ? 'user' : 'ai'}`}>
-      <span className="msg-avatar">{isUser ? 'You'[0] : <Icon name="sparkles" size={15} />}</span>
+      <span className={`msg-avatar ${isUser ? '' : 'spirit-avatar'}`}>{isUser ? 'You'[0] : <Icon name="sparkles" size={15} />}</span>
       <div className="msg-body">
         <div className="bubble">
           {isUser ? content : <Markdown text={content} />}

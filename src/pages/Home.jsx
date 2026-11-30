@@ -443,8 +443,8 @@ export default function Home({ model, onModelChange }) {
         ) : empty ? (
           <MagicReveal className="welcome-shell">
             <section className="welcome" aria-label="AETHER AI welcome">
-              <span className="welcome-mark magic-glow crystal-float"><Icon name="sparkles" size={30} /></span>
-              <p className="welcome-kicker">AETHER INTELLIGENCE · MYSTIC MOTION</p>
+              <span className="welcome-mark spirit-avatar magic-glow crystal-float"><Icon name="sparkles" size={30} /></span>
+              <p className="welcome-kicker">AETHER INTELLIGENCE · ARCANE INTERFACE</p>
               <h1 className="welcome-title glow-text">{greeting}</h1>
               <p className="welcome-subtitle">Ask anything, create images, search the web, or bring an agent into the conversation.</p>
 
@@ -459,7 +459,7 @@ export default function Home({ model, onModelChange }) {
               </div>
 
               <div className="capability-head">
-                <span>Capabilities</span>
+                <span>Spells &amp; abilities</span>
                 <span className="capability-line" />
               </div>
               <div className="capability-grid">
@@ -514,7 +514,7 @@ export default function Home({ model, onModelChange }) {
               )
             ))}
             {streaming && (messages[messages.length - 1]?.role !== 'ai' || !messages[messages.length - 1]?.content) ? (
-              <div className="msg ai"><span className="msg-avatar"><Icon name="sparkles" size={15} /></span>
+              <div className="msg ai"><span className="msg-avatar spirit-avatar"><Icon name="sparkles" size={15} /></span>
                 <div className="bubble typing glass"><span /><span /><span /></div></div>
             ) : null}
             {savedFlash ? <div className="note-pill" style={{ margin: '0 auto' }}><Icon name="check" size={12} /> Saved</div> : null}

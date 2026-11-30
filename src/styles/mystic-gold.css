@@ -1,0 +1,218 @@
+/* ============================================================
+   AETHER MYSTIC — signature finish for the default theme.
+   Obsidian / midnight-blue glass, rune-gold edges, cyan spirit
+   glow. Additive only: the other 19 presets stay untouched.
+   Decorative pseudo-elements are pointer-events:none and never
+   add navigation or fake controls.
+   ============================================================ */
+
+:root {
+  --rune-gold: #e6c36b;
+  --rune-gold-deep: #b8892c;
+  --rune-cyan: #7fe6ff;
+  --rune-glow: rgba(230, 195, 107, 0.42);
+  --rune-glow-soft: rgba(127, 230, 255, 0.14);
+}
+
+/* Pre-hydration flash guard (App sets data-theme on mount). */
+:root:not([data-theme]) {
+  --bg: #04070f;
+  --bg-grad-a: #04070f;
+  --bg-grad-b: #0a1426;
+  --accent: #d9b45b;
+  --accent-strong: #b8892c;
+  --text: #f6f1e6;
+}
+
+[data-theme="mystic-purple"] {
+  --world-radius: 20px;
+  --world-edge: 1px solid rgba(230, 195, 107, 0.34);
+  --world-atmosphere:
+    radial-gradient(1000px 700px at 12% -6%, rgba(230, 195, 107, 0.16), transparent 58%),
+    radial-gradient(900px 620px at 96% 104%, rgba(127, 230, 255, 0.12), transparent 55%),
+    radial-gradient(600px 420px at 50% 40%, rgba(212, 175, 55, 0.07), transparent 70%),
+    linear-gradient(160deg, #04070f, #0a1426 55%, #060d1a);
+  --world-shadow: 0 20px 60px rgba(0, 0, 0, 0.55), 0 0 26px rgba(230, 195, 107, 0.09);
+}
+
+/* ---- Gold hairline glass on every primary surface ---- */
+[data-theme="mystic-purple"] .card,
+[data-theme="mystic-purple"] .glass,
+[data-theme="mystic-purple"] .modal,
+[data-theme="mystic-purple"] .dropdown-menu,
+[data-theme="mystic-purple"] .composer {
+  border-color: rgba(230, 195, 107, 0.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 180, 0.09),
+    0 0 0 1px rgba(230, 195, 107, 0.05),
+    0 16px 46px rgba(0, 0, 0, 0.42);
+}
+[data-theme="mystic-purple"] .card::before,
+[data-theme="mystic-purple"] .glass.card::before {
+  background: linear-gradient(90deg, transparent, var(--rune-gold), transparent);
+  opacity: 0.55;
+}
+[data-theme="mystic-purple"] .composer:focus-within {
+  border-color: rgba(230, 195, 107, 0.55);
+  box-shadow:
+    0 0 0 1px rgba(230, 195, 107, 0.16),
+    0 0 30px rgba(230, 195, 107, 0.14),
+    0 18px 50px rgba(0, 0, 0, 0.5);
+}
+
+/* ---- Sidebar: carved-wood feel, gold nav icons, faint rune band ---- */
+[data-theme="mystic-purple"] .sidebar {
+  position: relative;
+  background: linear-gradient(180deg, rgba(8, 15, 28, 0.94), rgba(4, 9, 18, 0.88));
+  border-right: 1px solid rgba(230, 195, 107, 0.28);
+}
+[data-theme="mystic-purple"] .sidebar::after {
+  content: 'ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ';
+  position: absolute;
+  bottom: 12px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: 13px;
+  letter-spacing: 0.42em;
+  color: var(--rune-gold);
+  opacity: 0.14;
+  pointer-events: none;
+  white-space: nowrap;
+}
+[data-theme="mystic-purple"] .brand-mark {
+  background: linear-gradient(135deg, var(--rune-gold-deep), var(--rune-gold) 55%, #f6dfa0);
+  color: #140d02;
+  border-radius: 10px;
+  box-shadow: 0 0 18px var(--rune-glow);
+}
+[data-theme="mystic-purple"] .nav-item.active {
+  color: #fff6df;
+  border-color: rgba(230, 195, 107, 0.32);
+  background: linear-gradient(90deg, rgba(230, 195, 107, 0.16), rgba(230, 195, 107, 0.04));
+  box-shadow: inset 2px 0 0 var(--rune-gold), 0 0 16px rgba(230, 195, 107, 0.08);
+}
+[data-theme="mystic-purple"] .nav-item.active .nav-icon {
+  color: var(--rune-gold);
+  filter: drop-shadow(0 0 6px var(--rune-glow));
+}
+
+/* ---- Welcome: spirit avatar + rune frame ---- */
+[data-theme="mystic-purple"] .welcome-shell { position: relative; }
+[data-theme="mystic-purple"] .welcome-shell::before,
+[data-theme="mystic-purple"] .welcome-shell::after {
+  content: 'ᚠ  ᚢ  ᚦ  ᚨ  ᚱ  ᚲ';
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--font-serif);
+  font-size: 11px;
+  letter-spacing: 0.7em;
+  color: var(--rune-gold);
+  opacity: 0.22;
+  pointer-events: none;
+  white-space: nowrap;
+}
+[data-theme="mystic-purple"] .welcome-shell::before { top: 0; }
+[data-theme="mystic-purple"] .welcome-shell::after { bottom: 0; transform: scaleX(-1); }
+[data-theme="mystic-purple"] .welcome-kicker { color: var(--rune-gold); }
+[data-theme="mystic-purple"] .welcome-title {
+  background: linear-gradient(180deg, #fff8e6, var(--rune-gold) 62%, var(--rune-gold-deep));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+[data-theme="mystic-purple"] .spirit-avatar {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #fff8e6;
+  background: radial-gradient(circle at 50% 36%, rgba(255, 255, 255, 0.9), rgba(127, 230, 255, 0.42) 24%, rgba(230, 195, 107, 0.28) 50%, transparent 74%);
+  border: 1px solid rgba(230, 195, 107, 0.5);
+  box-shadow:
+    0 0 34px rgba(127, 230, 255, 0.26),
+    0 0 60px rgba(230, 195, 107, 0.2),
+    inset 0 0 24px rgba(255, 255, 255, 0.22);
+}
+[data-theme="mystic-purple"] .welcome-mark.spirit-avatar::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  border: 1px dashed rgba(230, 195, 107, 0.34);
+  animation: aetherRuneSpin 26s linear infinite;
+}
+[data-theme="mystic-purple"] .welcome-mode.on {
+  color: #fff4d6;
+  border-color: rgba(230, 195, 107, 0.5);
+  background: rgba(230, 195, 107, 0.12);
+  box-shadow: 0 0 18px rgba(230, 195, 107, 0.14);
+}
+
+/* ---- Capability cards: gold-framed response cards ---- */
+[data-theme="mystic-purple"] .capability-card {
+  border-color: rgba(230, 195, 107, 0.28);
+  background: linear-gradient(145deg, rgba(14, 26, 46, 0.88), rgba(8, 16, 30, 0.92));
+}
+[data-theme="mystic-purple"] .capability-card:hover {
+  border-color: rgba(230, 195, 107, 0.62);
+  box-shadow:
+    0 0 0 1px rgba(230, 195, 107, 0.14),
+    0 0 26px rgba(230, 195, 107, 0.16),
+    0 14px 34px rgba(0, 0, 0, 0.4);
+}
+[data-theme="mystic-purple"] .capability-icon {
+  color: var(--rune-gold);
+  background: rgba(230, 195, 107, 0.1);
+  border-color: rgba(230, 195, 107, 0.34);
+  box-shadow: 0 0 14px rgba(230, 195, 107, 0.13);
+}
+
+/* ---- Gold primary actions ---- */
+[data-theme="mystic-purple"] .btn-primary,
+[data-theme="mystic-purple"] .new-chat,
+[data-theme="mystic-purple"] .orb {
+  background-image: linear-gradient(135deg, var(--rune-gold-deep), var(--rune-gold) 52%, #f6dfa0);
+  color: #160f02;
+  border-color: rgba(230, 195, 107, 0.6);
+  box-shadow: 0 0 18px rgba(230, 195, 107, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+[data-theme="mystic-purple"] .chip.on,
+[data-theme="mystic-purple"] .icon-btn.active {
+  color: #fff4d6;
+  border-color: rgba(230, 195, 107, 0.45);
+  box-shadow: 0 0 16px rgba(230, 195, 107, 0.14);
+}
+
+/* ---- Chat: spirit guide + gold user bubble ---- */
+[data-theme="mystic-purple"] .msg.ai .bubble {
+  border-color: rgba(127, 230, 255, 0.2);
+  background: linear-gradient(145deg, rgba(12, 24, 42, 0.88), rgba(8, 16, 30, 0.92));
+}
+[data-theme="mystic-purple"] .msg-avatar.spirit-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: #1a1204;
+  background: radial-gradient(circle at 44% 32%, #fff6df, var(--rune-gold) 58%, var(--rune-gold-deep));
+  box-shadow: 0 0 18px rgba(230, 195, 107, 0.34), 0 0 30px rgba(127, 230, 255, 0.12);
+}
+[data-theme="mystic-purple"] .msg.user .bubble {
+  background-image: linear-gradient(135deg, var(--rune-gold-deep), var(--rune-gold));
+  color: #160f02;
+  border: 1px solid rgba(230, 195, 107, 0.5);
+}
+
+@keyframes aetherRuneSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="mystic-purple"] .welcome-mark.spirit-avatar::before { animation: none; }
+}
+.reduce-motion[data-theme="mystic-purple"] .welcome-mark.spirit-avatar::before { animation: none; }

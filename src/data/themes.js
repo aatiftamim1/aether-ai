@@ -5,7 +5,7 @@
 export const THEMES = [
   // ---- Dark Themes (1–10) ----
   { id: 'dark-void', name: 'Dark Void', mode: 'dark', swatches: ['#050507', '#0b0b12', '#8b5cf6', '#c4b5fd'] },
-  { id: 'mystic-purple', name: 'Mystic Purple', mode: 'dark', swatches: ['#070414', '#140a2a', '#a855f7', '#e9d5ff'] },
+  { id: 'mystic-purple', name: 'Aether Mystic', mode: 'dark', swatches: ['#04070f', '#0a1426', '#d9b45b', '#7fe6ff'] },
   { id: 'shadow-realm', name: 'Shadow Realm', mode: 'dark', swatches: ['#000000', '#0a0a0d', '#7c3aed', '#a1a1aa'] },
   { id: 'cosmic-galaxy', name: 'Cosmic Galaxy', mode: 'dark', swatches: ['#04060f', '#0b1024', '#8b5cf6', '#38bdf8'] },
   { id: 'dark-sakura', name: 'Dark Sakura', mode: 'dark', swatches: ['#0a0510', '#1a0f1f', '#f472b6', '#c084fc'] },
