@@ -332,3 +332,19 @@ Verified branch commit at start of this snapshot: `c3b5f6b703fdd6592f845e07a6ed7
 - CI on `28db583`: build ✅, Edge typecheck ✅, Pages deploy ✅.
 - Skills content confirmed in production bundle.
 - No unit tests for skillService yet (not added to avoid breaking existing test suite).
+
+---
+
+## Skills tests + final — 2026-11-30
+
+### Commit
+- `e4acb85` test(skills): add unit tests for skill service
+
+### What changed
+- Added `src/services/skillService.test.js` with 12 tests covering: skill loading, keyword selection, limits, context formatting, skill listing, context size cap.
+- All tests pass in CI (64 existing + 12 new = 76 tests).
+- Cloudflare Pages deploy successful.
+
+### Final status
+- Skills system: fully implemented, tested, and deployed.
+- All code-level work complete. Remaining items require external action (see blocked list).
