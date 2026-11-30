@@ -16,7 +16,7 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | Home route and layout | Implemented | `src/pages/Home.jsx`, route `#/home` |
 | Quick actions | Implemented | Dashboard quick-action grid added |
 | Default AI model | Implemented | Persisted in localStorage and synced to user_settings |
-| Default modules | Not inspected | No dashboard module selection exists |
+| Default modules | Blocked | No defined module system; capabilities are always on in chat |
 | Recent chats on dashboard | Implemented | Recent chats list with loading/error states |
 | New chat shortcut | Implemented | `chatKey` remount + `#/home` |
 | Dashboard loading state | Implemented | Opening state + recent loading |

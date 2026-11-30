@@ -267,3 +267,13 @@ Verified branch commit at start of this snapshot: `c3b5f6b703fdd6592f845e07a6ed7
 - Chat temperature support: Edge Function validates 0–2 and forwards to provider; client sends it; Settings has a slider persisted to `user_settings`.
 - TopBar Share button now copies a link to the current conversation.
 - Route-level ErrorBoundary wraps lazy pages.
+
+---
+
+## TopBar actions & final polish — 2026-11-30
+
+### Commit
+- `0e8c856` feat(topbar): wire rename/pin/save/delete/share actions
+
+### What changed
+- TopBar "more" menu now performs real actions (rename, pin, save last reply, share link, delete conversation) via chat-action events instead of disabled placeholders.
