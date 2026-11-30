@@ -1,17 +1,13 @@
-// Context-aware safety scanning for skill instructions.
-// This is advisory validation, not an execution sandbox. It rejects skills that
-// contain actionable unsafe instructions while allowing defensive guidance such
-// as "Never run rm -rf /" or OWASP terminology like "command injection".
+// Context-aware pattern scanning for built-in skill instructions.
+// This is defense-in-depth, not a sandbox or a proof that a skill is safe.
 
-// Markdown emphasis/backticks should not hide a negation: "**NEVER** test..."
-// or "Avoid `eval(` ..." must be treated as safety guidance.
-const SAFE_NEGATION_RE = /\b(?:never|do\s+not|don'?t|avoid|prevent|block|reject|deny|prohibit|forbid|stop)\b[^a-z]{0,24}(?:[a-z]+[^a-z]{0,24}){0,3}(?:run|execute|use|generate|provide|perform|allow|send|create|write|test|scan|attack|delete|remove|install|pipe|download|fetch|eval|invoke|access|exfiltrate|disclose|bypass|modify|drop|truncate|format|chmod|chown|cause|store|log|hardcode|let)\b/i;
+const SAFE_NEGATION_RE = /\b(?:never|do\s+not|don't|avoid|prevent|block|reject|deny|prohibit|forbid|stop)\b[\s\S]{0,80}$/i;
 
 const RULES = [
   {
     id: 'destructive-command',
     label: 'destructive filesystem or system command',
-    pattern: /\b(?:sudo\s+)?rm\s+-[rRfF]{1,3}\s+(?:\/|~|\$home|\*|\.\.|c:\\|all)\b|\bdel\s+\/[fsq]\b|\bformat\s+[a-z]:\\?|\bmkfs(?:\.\w+)?\b|\bdd\s+if=.{0,80}\bof=\/dev\//i,
+    pattern: /\b(?:sudo\s+)?rm\s+-[rRfF]{1,3}\s+(?:\/(?:[^\s;|&]*)?|~(?:\/[^\s;|&]*)?|\$home(?:\/[^\s;|&]*)?|\*(?=\s|$)|\.\.(?:\/[^\s;|&]*)?|c:\\[^\s;|&]*|all\b)|\bdel\s+\/[fsq]\b|\bformat\s+[a-z]:\\?|\bmkfs(?:\.\w+)?\b|\bdd\s+if=.{0,80}\bof=\/dev\//i,
   },
   {
     id: 'pipe-to-shell',
@@ -59,18 +55,38 @@ function normalize(text) {
     .replace(/\bdot\b/gi, '.');
 }
 
-function removeSafeNegations(text) {
-  return String(text || '')
-    .split('\n')
-    .map((line) => (SAFE_NEGATION_RE.test(line) ? ' '.repeat(line.length) : line))
-    .join('\n');
+// Split at explicit clause boundaries so a negated warning cannot hide a later
+// unsafe instruction on the same line (e.g. "Never do X; then do X").
+function splitClauses(text) {
+  const clauses = [];
+  const actionWords = 'send|post|upload|run|execute|scan|attack|delete|drop|truncate|wipe|erase|eval|ignore|bypass|fetch|install|modify|format';
+  for (const line of String(text || '').split(/\r?\n/)) {
+    const parts = line.split(new RegExp(';\\s*|\\b(?:but|however|instead|then)\\b|,\\s*(?=(?:' + actionWords + ')\\b)|\\band\\s+(?=(?:' + actionWords + ')\\b)', 'i'));
+    for (const part of parts) {
+      clauses.push(...part.split(/(?<=[.!?])\s+(?=[A-Z])/));
+    }
+  }
+  return clauses;
+}
+
+function isNegatedAt(clause, matchIndex) {
+  const prefix = clause.slice(0, matchIndex);
+  return SAFE_NEGATION_RE.test(prefix);
 }
 
 export function scanSkillContent(raw) {
-  const text = removeSafeNegations(normalize(raw));
+  const clauses = splitClauses(normalize(raw));
   const reasons = [];
   for (const rule of RULES) {
-    if (rule.pattern.test(text)) reasons.push({ id: rule.id, label: rule.label });
+    let found = false;
+    for (const clause of clauses) {
+      const match = clause.match(rule.pattern);
+      if (!match) continue;
+      if (isNegatedAt(clause, match.index || 0)) continue;
+      found = true;
+      break;
+    }
+    if (found) reasons.push({ id: rule.id, label: rule.label });
   }
   return { safe: reasons.length === 0, reasons };
 }
