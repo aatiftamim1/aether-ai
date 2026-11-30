@@ -77,7 +77,7 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | Cyber Lab | Implemented | Password strength, SHA-256, JWT decode, URL safety |
 | Software Studio | Implemented | Real editor, live preview, export, snapshots |
 | Business & Earnings | Implemented | Real account usage; revenue explicitly blocked |
-| Owner Admin | Implemented | Owner gate + real aggregate stats via migration 0011 (apply via SQL editor) |
+| Owner Admin | Implemented | Owner gate + real aggregate stats via migration 0011 (applied + verified) |
 
 ## 6. Settings
 
@@ -125,13 +125,14 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | Auto-selection by task | Implemented | Based on latest user message; verified per cybersecurity skill |
 | Context injection | Implemented | `[Skills]` advisory block in first user message; full skill body injected, not just badges |
 | Active skills display | Implemented | Badges in title bar |
-| Custom skills | Implemented | `Skills` page: create/edit/enable/delete, scanner-validated, merged into chat selection; browser-local until migration 0012 is applied, then account-synced |
+| Custom skills | Implemented | `Skills` page: create/edit/enable/delete, scanner-validated, merged into chat selection; account-synced (migration 0012 applied); honest browser-local fallback when signed-out or Supabase unavailable |
 | Security scanner | Implemented | Context-aware detection of destructive commands, pipe-to-shell, encoded payloads, prompt injection, secret exfiltration, unauthorized testing |
 | Cybersecurity scope controls | Implemented | Own apps, authorized systems, and legal bug bounty scope only; no credential theft or destructive actions |
 | Advisory-only enforcement | Implemented | Context explicitly says guidance, not commands; capped at 6000 chars |
 
 ## Verification log
 
+- `2026-11-30` — Reviewed Supabase migration workflow shipped (`295237c`, `902065d`, `36b8650`): `.github/workflows/apply-migrations.yml` + `scripts/apply-migrations.mjs` apply only `supabase/migrations/APPLY`, backend-deploy only, secrets `SUPABASE_ACCESS_TOKEN`/`SUPABASE_PROJECT_ID`, no token output, comment-aware destructive-pattern refusal, skip-if-recorded, post-apply verification. Applied + verified: `0011 owner_stats`, `0012 custom_skills`, `0013 owner_stats_anon_revoke`, `0014 custom_skills_anon_revoke`. 159/159 tests, build ✅, CI ✅, migration workflow ✅. Workers Builds ❌ unchanged.
 - `2026-11-30` — Custom skills shipped at `4e65611`: new `Skills` page + `customSkillService` + chat merge. 154/154 tests, build ✅, CI ✅, Pages ✅ (`5923636e`). Browser-local until migration 0012 is applied; no fake cloud claim.
 
 - `2026-11-30` — Settings sync fix at `f59235c`: Enter-to-send and Temperature now trigger cloud saves; Settings rows stack on phones. 139/139 tests, build ✅, CI ✅, Pages ✅ (`01c0a249`). Workers Builds ❌ unchanged.

@@ -41,9 +41,30 @@ Do not put `LLM_API_KEY` in GitHub source files, `.env.example` with a real valu
 
 The core schema is defined by `supabase/migrations/0001_aether_supabase.sql` and `0002_backend_hardening.sql`. Together they create the profiles, settings, projects, project-file metadata, agents, conversations, messages, saved and chat rate-limit tables; enable RLS; add ownership checks; harden function search paths; optimize RLS expressions; and grant authenticated Data API privileges.
 
-**Live migration history was read-only verified on 2026-11-30:** `0001_aether_supabase`, `0002_backend_hardening`, and `0003_owner_roles` are applied. The 9 core tables from 0001/0002 and `owner_roles` have RLS enabled. Migrations `0004_attachments.sql` through `0008_image_generation_quota.sql` are prepared in GitHub but **not applied**; their private tables/buckets are not ready until reviewed and explicitly approved. Migration `0009_owner_roles_policy_performance.sql` is prepared but **not applied**; it merges the duplicate permissive owner-role SELECT policies and adds an index for `granted_by`. No migration was applied during this verification.
+**Live migration history read-only verified on 2026-11-30:** `0001_aether_supabase`, `0002_backend_hardening`, `0003_owner_roles`, `0004_attachments`, `0005_library_storage`, `0006_user_memory`, `0007_project_file_storage`, `0008_image_generation_quota`, `0009_owner_roles_policy_performance`, `0010_attachment_message_index`, `0011_owner_stats`, `0012_custom_skills`, `0013_owner_stats_anon_revoke`, `0014_custom_skills_anon_revoke` are applied; all application tables have RLS enabled. `0011`+ were applied by the reviewed workflow below. (Some historical docs and entries still say a given migration "was not applied"; that was true at the time. The current state is the list above.)
 
 New public tables are not automatically exposed to the Data API on new Supabase projects. Each new migration must explicitly grant the required privileges to authenticated users; RLS remains mandatory and enabled on every application table.
+
+## Reviewed migration workflow (apply reviewed migrations on push)
+
+`.github/workflows/apply-migrations.yml` (`Apply reviewed Supabase migrations`) applies **only** explicitly allowlisted migration files to Supabase, **only** on pushes to `backend-deploy`. It never runs on `master`, pull requests, or arbitrary migration edits.
+
+**How to use it:**
+1. Review a migration file under `supabase/migrations/`.
+2. Add exactly its filename (e.g. `0015_example.sql`) to `supabase/migrations/APPLY`, one per line (`#` comments allowed).
+3. Push `backend-deploy`. The workflow applies each new file, records it in `supabase_migrations.schema_migrations`, verifies the effect, and empties nothing itself — clear the queue by removing applied entries in a follow-up commit (optional; already-recorded names are skipped).
+
+**Requirements:** repository secrets `SUPABASE_ACCESS_TOKEN` and `SUPABASE_PROJECT_ID`. The token is only read from GitHub secrets, is never printed, and is never written to the repo. `contents: read` permission only. Concurrency `aether-apply-migrations`, `cancel-in-progress: false`, 10-minute timeout. Manual `workflow_dispatch` is provided (from the repository default branch) with optional comma-separated `files`; it falls back to `APPLY`.
+
+**Safety** (`scripts/apply-migrations.mjs`):
+- filename must match `^\d{4}_[a-z0-9_]+\.sql$`; file must exist inside `supabase/migrations`; file must be non-empty;
+- allowlist from `APPLY`, or `MIGRATION_FILES`; nothing else is ever applied;
+- refuses executable SQL containing `drop table`, `truncate`, `delete from`, `drop schema/database`, `drop column/constraint`, or `grant ... to anon|public`; SQL comments (`--`, `/* */`) are stripped before scanning so a comment can say *why* something is safe;
+- skips anything already recorded in `schema_migrations` by name; safe to re-run;
+- applies each file in a single Management API call (atomic per file), records history with `on conflict (version) do nothing`, then verifies: `public.owner_stats()` exists for `0011`, `public.custom_skills` exists with `relrowsecurity = true` for `0012`/`0014`;
+- any API, history, or verification error fails the job (`::error::`), nothing silently green.
+
+**CI:** the normal CI workflow validates the allowlist without touching the database (`DRY_RUN=1 node scripts/apply-migrations.mjs`). Applying migrations remains an explicit, reviewed act of editing `APPLY`. The `deploy-chat.yml` / `deploy-image.yml` workflows remain manual-only and still do **not** apply database migrations. A `revoke` migration (e.g. `0013`, `0014`) needs no extra approval beyond the `APPLY` edit; it only reduces privilege.
 
 ## Chat function deployment status
 

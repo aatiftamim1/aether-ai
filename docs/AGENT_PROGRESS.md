@@ -581,8 +581,8 @@ User-reported screenshot issues: content squeezed into a narrow right strip with
 - Added `.skill-row`, `.skill-content`, `.skill-builtin` styles with a `max-width: 520px` wrap rule, plus `src/pages/skillsWiring.test.js` and `src/services/customSkillService.test.js`.
 
 ### Storage state
-- Live Supabase verification: `public.custom_skills` does not exist yet. Migration `0012_custom_skills.sql` remains prepared in the repo; the connected Supabase MCP runs SQL in a read-only transaction and no access token is available locally, so the table was **not** created from this session.
-- Until the migration is applied in the Supabase SQL editor, signed-in users get the browser-local mode and the Skills page shows the real migration warning. No fake "synced" state is displayed.
+- `public.custom_skills` now exists and is verified live (RLS on, owner-only policy, `authenticated` grant, anon revoked). Migration `0012_custom_skills.sql` was applied by the reviewed GitHub workflow below, not the Supabase MCP (which runs SQL in a read-only transaction).
+- Signed-in users are now in cloud-sync mode; signed-out / Supabase-disabled users still get the honest browser-local mode, and the migration-missing warning remains as a safe fallback. No fake "synced" state is displayed. (Historical note for `4e65611`, before the migration was applied: the page showed "migration 0012 is not applied yet" and saved locally.)
 
 ### Verification
 - `pnpm test`: 24 test files, 154 tests passed.
@@ -592,3 +592,47 @@ User-reported screenshot issues: content squeezed into a narrow right strip with
 - Workers Builds ❌ still fails for the separate Workers project; the Cloudflare MCP token still cannot read that build log. No fake green workaround was added.
 - No live two-user RLS test was possible without the applied table; the client adapter is unit-tested and the migration still needs review before application.
 
+
+---
+
+## Reviewed Supabase Migration Workflow — 2026-11-30
+
+### What changed
+- `.github/workflows/apply-migrations.yml` (`Apply reviewed Supabase migrations`): **opt-in**, `backend-deploy` only, triggers when `supabase/migrations/APPLY`, `scripts/apply-migrations.mjs`, or the workflow itself changes; manual `workflow_dispatch`. `contents: read`, secrets `SUPABASE_ACCESS_TOKEN` + `SUPABASE_PROJECT_ID`, never printed. Concurrency `aether-apply-migrations`, no cancel-in-progress, 10-min timeout. `master` is never a trigger.
+- `scripts/apply-migrations.mjs`: applies **only** filenames matching `^\d{4}_[a-z0-9_]+\.sql$` listed in `APPLY` (or `MIGRATION_FILES`); strips SQL comments before refusing `drop table`, `truncate`, `delete from`, `drop schema/database`, `drop column/constraint`, `grant ... to anon|public`; skips names already recorded in `schema_migrations`; applies atomically via Supabase Management API `POST /v1/projects/:ref/database/query`; records history (`on conflict (version) do nothing`); verifies `owner_stats()` (0011) and `custom_skills` + RLS (0012/0014); **fails** on any error. `DRY_RUN=1` validates without touching the DB. Never reads server-side files or runs OS commands through SQL; no secret values in output.
+- CI now runs `DRY_RUN=1 node scripts/apply-migrations.mjs` to validate the allowlist on every build.
+- `src/services/migrationWorkflow.test.js`: 5 guards.
+- `supabase/migrations/APPLY`: explicit allowlist; currently empty (nothing pending).
+
+### Bugs found & fixed in-session
+- First dry run refused `0013` because the comment said "grant EXECUTE ... to anon" — **comments are now stripped before forbidden-pattern scanning**.
+- Live read-back after 0011/0012 revealed Supabase default privileges grant `anon` on the new object (`public.owner_stats`, `public.custom_skills`). RLS still blocked data, but added additive revokes.
+
+### Applied + verified live (Supabase `fjzdiezqninvwvbeulnf`)
+- `0011_owner_stats.sql` → `public.owner_stats()` SECURITY DEFINER, owner-only, returns NULL for non-owners, `public` revoked, `authenticated` exec. Owner Admin is no longer blocked by "apply 0011".
+- `0012_custom_skills.sql` → `public.custom_skills`, RLS on, `custom_skills_owner` policy (`user_id = auth.uid()`), `authenticated` grant, `if not exists`. **Custom Skills cloud sync is now live**; browser-local fallback remains only for signed-out / Supabase-disabled; `migration-missing` string remains as a safe fallback. `custom_skills` row count 0 (no data created).
+- `0013_owner_stats_anon_revoke.sql` (new) → `revoke all on function public.owner_stats() from anon;`. Verified `anon_exec=false`, `auth_exec=true`, acl `{postgres,authenticated,service_role}`.
+- `0014_custom_skills_anon_revoke.sql` (new) → `revoke all on table public.custom_skills from anon;`. Verified `anon_select=false`, `auth_select=true`, `rls=true`.
+- History entries: `owner_stats`, `custom_skills`, `owner_stats_anon_revoke`, `custom_skills_anon_revoke`. **No data rows changed; no tables dropped; no RLS policy removed; no user/conversation/message content touched.** Live snapshot afterwards: 6 users, 26 conversations, 80 messages, 0 custom_skills.
+
+### Commits (`backend-deploy`)
+- `295237c` — workflow + runner + allowlist + docs + tests
+- `902065d` — revoke anon exec on `owner_stats` + comment-aware scanning
+- `36b8650` — `0014` revoke anon on `custom_skills`
+
+### Verification
+- `pnpm test`: **25 files / 159 tests ✅**; `pnpm build` ✅; `node --check scripts/apply-migrations.mjs` ✅; `DRY_RUN=1` ✅; CI `DRY_RUN` job in `295237c` pipeline ✅.
+- `Apply reviewed Supabase migrations` workflow **success** on every push; Frontend production build, Install and production build, Supabase Edge Function type check, Cloudflare Pages, backend-branch checks all green for `295237c` / `902065d` / `36b8650`.
+- `Workers Builds: aether-ai` still **fails** separately; unreadable with current token. No fake green.
+
+### What changed in docs
+- `docs/BACKEND.md`: corrected live migration list; documented the workflow; clarified chat/image workflows don't apply migrations; noted leaked-password protection still disabled.
+- `docs/FEATURE_MATRIX.md`: Owner Admin applied; Custom skills account-synced; verification-log entry.
+- `docs/AGENT_PROGRESS.md`: this section; custom-skills "migration not applied" note superseded.
+- `docs/CYBERSECURITY_SKILLS_VERIFICATION.md`: custom skills account sync live after 0012 + anon revoke.
+
+### Known limitations (honest)
+- Manual `workflow_dispatch` from `master` can't be used since push triggers come from `backend-deploy` and dispatch UI needs default-branch workflow; push trigger on `backend-deploy` is the supported path.
+- Applying is not auto-reversed; revokes are separate additive migrations; there's no auto-rewrite of history.
+- A live **two-user RLS isolation test** of `custom_skills` was not run in this session (needs two real authenticated accounts); policy text + grants are verified read-only. Prior note re email rate limit still applies.
+- `owner_stats()` returns aggregate counts incl. `custom_skills`, owner-only; not yet viewed in the rendered Owner Admin page in a browser.
