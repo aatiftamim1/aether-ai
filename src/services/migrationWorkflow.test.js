@@ -48,6 +48,8 @@ describe('reviewed migration workflow', () => {
     expect(customSkills).not.toMatch(/\bdrop table\b/i);
     const anonRevoke = read('../../supabase/migrations/0013_owner_stats_anon_revoke.sql');
     expect(anonRevoke).toContain('revoke all on function public.owner_stats() from anon;');
+    const tableAnonRevoke = read('../../supabase/migrations/0014_custom_skills_anon_revoke.sql');
+    expect(tableAnonRevoke).toContain('revoke all on table public.custom_skills from anon;');
   });
 
   it('keeps the allowlist validation in CI', () => {
