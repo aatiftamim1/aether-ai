@@ -91,6 +91,31 @@ export async function listConversations() {
   return localAll().filter((item) => !item.temporary);
 }
 
+/** Safely remove empty conversations (0 messages) older than 5 minutes. Never touches pinned/archived/saved. */
+export async function cleanupEmptyConversations() {
+  const user = await currentUser();
+  if (!user) return;
+  try {
+    const { data: convs, error } = await supabase.from('conversations')
+      .select('id,created_at,pinned,archived')
+      .eq('temporary', false)
+      .eq('pinned', false)
+      .eq('archived', false);
+    if (error || !convs?.length) return;
+    const cutoff = Date.now() - 5 * 60 * 1000;
+    const candidates = convs.filter((c) => new Date(c.created_at).getTime() < cutoff);
+    for (const c of candidates) {
+      const { count, error: countError } = await supabase.from('messages')
+        .select('id', { count: 'exact', head: true })
+        .eq('conversation_id', c.id);
+      if (countError) continue;
+      if (count === 0) {
+        await supabase.from('conversations').delete().eq('id', c.id).eq('user_id', user.id);
+      }
+    }
+  } catch { /* safe: never throw */ }
+}
+
 export async function getConversation(id) {
   if (transientConversations.has(id)) return transientConversations.get(id);
   const user = await currentUser();

@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import Icon from './Icon.jsx';
 import { NAVIGATION } from '../data/navigation.js';
-import { listConversations } from '../services/chatService.js';
+import { listConversations, cleanupEmptyConversations, pinConversation, deleteConversation } from '../services/chatService.js';
 import { listLibraryItems, getLibraryFileUrl } from '../services/libraryService.js';
 import { supabase, supabaseConfigured } from '../services/supabase.js';
 
@@ -59,6 +59,7 @@ function Sidebar({ activeRoute, onNavigate, collapsed, onToggleCollapse, onNewCh
   useEffect(() => {
     let active = true;
     (async () => {
+      try { await cleanupEmptyConversations(); } catch { /* safe */ }
       try { const rows = await listConversations(); if (active) setConvs(rows); }
       catch { if (active) setConvs([]); }
       try { const items = await listLibraryItems(); if (active) setLibrary(items); }
@@ -123,7 +124,7 @@ function Sidebar({ activeRoute, onNavigate, collapsed, onToggleCollapse, onNewCh
   const inFolder = useCallback((c) => !folderFilter || c.folder === folderFilter, [folderFilter]);
   const pinned = useMemo(() => live.filter((c) => c.pinned && matches(c) && inFolder(c)), [live, matches, inFolder]);
   const recent = useMemo(() => [...live]
-    .filter((c) => !c.pinned && matches(c) && inFolder(c))
+    .filter((c) => !c.pinned && matches(c) && inFolder(c) && c.title !== 'New Chat')
     .sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0))
     .slice(0, 8), [live, matches, inFolder]);
   const folders = useMemo(() => Array.from(new Set(live.map((c) => c.folder).filter(Boolean))).sort(), [live]);
@@ -133,17 +134,26 @@ function Sidebar({ activeRoute, onNavigate, collapsed, onToggleCollapse, onNewCh
   const groups = NAVIGATION.filter((n) => n.type === 'group');
 
   const renderChatRow = (c) => (
-    <button
-      key={c.id}
-      type="button"
-      className={`chat-row ${activeChatId === c.id ? 'active' : ''}`}
-      title={c.title || 'New Chat'}
-      aria-current={activeChatId === c.id ? 'page' : undefined}
-      onClick={() => openChat(c.id)}
-    >
-      <Icon name={c.pinned ? 'pin' : 'message'} size={15} className="row-icon" />
-      <span className="chat-title">{c.title || 'New Chat'}</span>
-    </button>
+    <div key={c.id} className={`chat-row-wrap ${activeChatId === c.id ? 'active' : ''}`}>
+      <button
+        type="button"
+        className={`chat-row ${activeChatId === c.id ? 'active' : ''}`}
+        title={c.title || 'New Chat'}
+        aria-current={activeChatId === c.id ? 'page' : undefined}
+        onClick={() => openChat(c.id)}
+      >
+        <Icon name={c.pinned ? 'pin' : 'message'} size={15} className="row-icon" />
+        <span className="chat-title">{c.title || 'New Chat'}</span>
+      </button>
+      <div className="chat-row-actions">
+        <button type="button" className="mini-btn" title="Pin" onClick={(e) => { e.stopPropagation(); pinConversation(c.id, !c.pinned).then(() => { void refreshConversations(); }).catch(() => {}); }}>
+          <Icon name="pin" size={12} />
+        </button>
+        <button type="button" className="mini-btn" title="Delete" onClick={(e) => { e.stopPropagation(); if (window.confirm(`Delete “${c.title || 'New Chat'}”?`)) deleteConversation(c.id).then(() => { void refreshConversations(); }).catch(() => {}); }}>
+          <Icon name="trash" size={12} />
+        </button>
+      </div>
+    </div>
   );
 
   return (

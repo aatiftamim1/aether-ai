@@ -20,11 +20,12 @@ import { getActiveMemoryContext } from '../services/memoryService.js';
 import { selectSkills, getSkillContext } from '../services/skillService.js';
 
 const QUICK_ACTIONS = [
-  { label: 'Image Studio', desc: 'Generate images', icon: 'image', route: 'image-studio' },
-  { label: 'Library', desc: 'Files & assets', icon: 'library', route: 'library' },
-  { label: 'Projects', desc: 'Project workspaces', icon: 'folder', route: 'projects' },
-  { label: 'AI Agents', desc: 'Custom agents', icon: 'bot', route: 'agents' },
-  { label: 'Search chats', desc: 'Find conversations', icon: 'search', route: 'search-chats' },
+  { label: 'Generate image', desc: 'Toggle Image in composer', icon: 'image', action: 'image-mode' },
+  { label: 'Web search', desc: 'Toggle Search in composer', icon: 'globe', action: 'search-mode' },
+  { label: 'Attach file', desc: 'Click paperclip in composer', icon: 'paperclip', action: 'attach' },
+  { label: 'New chat', desc: 'Start a fresh conversation', icon: 'plus', action: 'new-chat' },
+  { label: 'Search chats', desc: 'Find past conversations', icon: 'search', route: 'search-chats' },
+  { label: 'Settings', desc: 'Configure AI & appearance', icon: 'settings', route: 'settings' },
 ];
 
 // Main dashboard: conversation-first, ChatGPT-clean + luxury fantasy.
@@ -452,8 +453,14 @@ export default function Home({ model, onModelChange }) {
                 <button className="chip" style={{ justifyContent: 'center' }} onClick={() => document.querySelector('.composer-input')?.focus()}>
                   <Icon name="message" size={14} /> Start chatting
                 </button>
-                {QUICK_ACTIONS.map((action) => (
-                  <button key={action.route} className="chip" style={{ justifyContent: 'center' }} title={action.desc} onClick={() => { location.hash = `#/${action.route}`; }}>
+                {QUICK_ACTIONS.map((action, i) => (
+                  <button key={i} className="chip" style={{ justifyContent: 'center' }} title={action.desc} onClick={() => {
+                    if (action.route) { location.hash = `#/${action.route}`; return; }
+                    if (action.action === 'image-mode') { document.querySelector('[data-tip*="Generate an image"]')?.click(); document.querySelector('.composer-input')?.focus(); }
+                    else if (action.action === 'search-mode') { document.querySelector('[data-tip*="Web search"]')?.click(); document.querySelector('.composer-input')?.focus(); }
+                    else if (action.action === 'attach') { document.querySelector('[aria-label="Attachment"]')?.click(); }
+                    else if (action.action === 'new-chat') { location.hash = '#/home'; window.dispatchEvent(new CustomEvent('aether:chat-action', { detail: { action: 'new' } })); }
+                  }}>
                     <Icon name={action.icon} size={14} /> {action.label}
                   </button>
                 ))}
@@ -463,20 +470,20 @@ export default function Home({ model, onModelChange }) {
                 <div className="section-label" style={{ marginBottom: 6 }}>Capabilities</div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 8 }}>
                   {[
-                    { icon: 'globe', label: 'Web search', desc: 'Toggle Search in composer' },
-                    { icon: 'image', label: 'Image generation', desc: 'Toggle Image in composer' },
-                    { icon: 'paperclip', label: 'File attachments', desc: 'Click paperclip to upload' },
-                    { icon: 'bookmark', label: 'Memory', desc: 'Manage in Settings' },
-                    { icon: 'mic', label: 'Voice input', desc: 'Microphone button' },
-                    { icon: 'bot', label: 'AI agents', desc: 'Select in composer' },
+                    { icon: 'globe', label: 'Web search', desc: 'Toggle Search in composer', action: () => document.querySelector('[data-tip*="Web search"]')?.click() },
+                    { icon: 'image', label: 'Image generation', desc: 'Toggle Image in composer', action: () => document.querySelector('[data-tip*="Generate an image"]')?.click() },
+                    { icon: 'paperclip', label: 'File attachments', desc: 'Click paperclip to upload', action: () => document.querySelector('[aria-label="Attachment"]')?.click() },
+                    { icon: 'bookmark', label: 'Memory', desc: 'Manage in Settings', route: 'settings' },
+                    { icon: 'mic', label: 'Voice input', desc: 'Microphone button', action: () => document.querySelector('[aria-label="Voice input"]')?.click() },
+                    { icon: 'bot', label: 'AI agents', desc: 'Select in composer', action: () => document.querySelector('[aria-label="Agent selector"]')?.click() },
                   ].map((cap) => (
-                    <div key={cap.label} className="card glass" style={{ padding: 10 }}>
+                    <button key={cap.label} type="button" className="card glass" style={{ padding: 10, textAlign: 'left', cursor: 'pointer', border: '1px solid var(--border)' }} onClick={() => { if (cap.route) location.hash = `#/${cap.route}`; else { cap.action?.(); document.querySelector('.composer-input')?.focus(); } }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
                         <Icon name={cap.icon} size={14} />
                         <span style={{ fontWeight: 600, fontSize: '.85rem' }}>{cap.label}</span>
                       </div>
                       <p className="muted" style={{ fontSize: '.72rem', margin: 0 }}>{cap.desc}</p>
-                    </div>
+                    </button>
                   ))}
                 </div>
               </div>

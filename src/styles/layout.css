@@ -99,6 +99,10 @@
 .chat-row:hover { background: var(--accent-soft); color: var(--text); }
 .chat-row.active { background: var(--accent-soft); color: var(--text); box-shadow: var(--glow-border); }
 .chat-row.active .chat-title { font-weight: 600; }
+.chat-row-wrap { position: relative; display: flex; align-items: center; }
+.chat-row-wrap .chat-row { flex: 1; }
+.chat-row-actions { display: none; gap: 2px; padding-right: 4px; }
+.chat-row-wrap:hover .chat-row-actions { display: flex; }
 .chat-row .chat-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
 .chat-row .row-icon { width: 15px; height: 15px; flex: 0 0 15px; color: var(--accent); }
 
