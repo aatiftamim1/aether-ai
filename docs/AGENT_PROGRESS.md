@@ -245,3 +245,13 @@ Verified branch commit at start of this snapshot: `c3b5f6b703fdd6592f845e07a6ed7
 ### Verification
 - CI on `38bc19f`: install+build ✅, frontend build ✅, Edge typecheck ✅, Cloudflare Pages deploy ✅.
 - Workers Build still ❌ (unrelated).
+
+---
+
+## Dashboard cleanup — 2026-11-30
+
+### Commit
+- `703b2ef` feat(home): remove recent chats list from dashboard
+
+### What changed
+- Removed "Recent chats" list from the Home dashboard (quick actions + greeting remain). Recent conversations are still available in the sidebar.
