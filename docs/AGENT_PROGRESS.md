@@ -410,4 +410,6 @@ Verified branch commit at start of this snapshot: `c3b5f6b703fdd6592f845e07a6ed7
 - Added `version`, `tools`, `permissions`, `compatible_features`, and `restrictions` metadata to built-in skills.
 - `formatSkillContextMessage()` now centralizes the `[Skills]` advisory block, and `Home.jsx` uses it for AI request injection.
 - Local verification: 16 test files, 112 tests passed; production build passed.
-- CI/deployment verification pending for this commit.
+- CI verification for `401a43e`: frontend build ✅, Edge typecheck ✅, Cloudflare Pages ✅.
+- Deployed bundle `/assets/index-CycWy2Ik.js` contains all 10 cybersecurity skill titles and the advisory `[Skills]` block marker.
+- Full evidence: `docs/CYBERSECURITY_SKILLS_VERIFICATION.md`.
