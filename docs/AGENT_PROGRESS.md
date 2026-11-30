@@ -301,3 +301,13 @@ Verified branch commit at start of this snapshot: `c3b5f6b703fdd6592f845e07a6ed7
 ### What changed
 - Sidebar now listens to `aether:library-changed` and refreshes saved images/files when a new item is saved (ImageStudio, SoftwareStudio, cloud upload).
 - Removed dead code from Home.jsx (unused recent-chats state/effects after dashboard cleanup).
+
+---
+
+## Dashboard capabilities — 2026-11-30
+
+### Commit
+- `80f1d4b` feat(home): add capabilities section to dashboard
+
+### What changed
+- Dashboard now shows a Capabilities grid listing all AI features (web search, image gen, attachments, memory, voice, agents) with usage hints.
