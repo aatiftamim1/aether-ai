@@ -36,9 +36,16 @@ function NavGroup({ group, activeRoute, onNavigate }) {
   );
 }
 
+function activeChatFromHash() {
+  const match = (typeof location !== 'undefined' ? location.hash : '').match(/chat=([^&]+)/);
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
 function Sidebar({ activeRoute, onNavigate, collapsed, onToggleCollapse, onNewChat }) {
   const [query, setQuery] = useState('');
+  const [folderFilter, setFolderFilter] = useState(null);
   const [convs, setConvs] = useState([]);
+  const [activeChatId, setActiveChatId] = useState(activeChatFromHash);
   const q = query.trim().toLowerCase();
 
   const refreshConversations = useCallback(async () => {
@@ -54,16 +61,51 @@ function Sidebar({ activeRoute, onNavigate, collapsed, onToggleCollapse, onNewCh
     return () => { active = false; };
   }, [refreshConversations]);
 
+  // Refresh when chat data changes anywhere in the app.
+  useEffect(() => {
+    const onChanged = () => { void refreshConversations(); };
+    const onHash = () => setActiveChatId(activeChatFromHash());
+    window.addEventListener('aether:conversations-changed', onChanged);
+    window.addEventListener('hashchange', onHash);
+    return () => {
+      window.removeEventListener('aether:conversations-changed', onChanged);
+      window.removeEventListener('hashchange', onHash);
+    };
+  }, [refreshConversations]);
+
+  const openChat = useCallback((id) => {
+    onNavigate({ route: 'home' });
+    location.hash = `#/home?chat=${encodeURIComponent(id)}`;
+    setActiveChatId(id);
+  }, [onNavigate]);
+
   const live = useMemo(() => convs.filter((c) => !c.temporary && !c.archived), [convs]);
-  const pinned = useMemo(() => live.filter((c) => c.pinned && (c.title || '').toLowerCase().includes(q)).map((c) => c.title), [live, q]);
-  const recent = useMemo(() => [...live].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
-    .filter((c) => !c.pinned && (c.title || '').toLowerCase().includes(q)).slice(0, 8).map((c) => c.title), [live, q]);
-  // real folders derived from conversations; no hardcoded list
+  const matches = useCallback((c) => (c.title || '').toLowerCase().includes(q), [q]);
+  const inFolder = useCallback((c) => !folderFilter || c.folder === folderFilter, [folderFilter]);
+  const pinned = useMemo(() => live.filter((c) => c.pinned && matches(c) && inFolder(c)), [live, matches, inFolder]);
+  const recent = useMemo(() => [...live]
+    .filter((c) => !c.pinned && matches(c) && inFolder(c))
+    .sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0))
+    .slice(0, 8), [live, matches, inFolder]);
   const folders = useMemo(() => Array.from(new Set(live.map((c) => c.folder).filter(Boolean))).sort(), [live]);
 
   // top-level items (New Chat handled by dedicated button; Search Chats rendered)
   const topItems = NAVIGATION.filter((n) => !n.type && n.id !== 'new-chat');
   const groups = NAVIGATION.filter((n) => n.type === 'group');
+
+  const renderChatRow = (c) => (
+    <button
+      key={c.id}
+      type="button"
+      className={`chat-row ${activeChatId === c.id ? 'active' : ''}`}
+      title={c.title || 'New Chat'}
+      aria-current={activeChatId === c.id ? 'page' : undefined}
+      onClick={() => openChat(c.id)}
+    >
+      <Icon name={c.pinned ? 'pin' : 'message'} size={15} className="row-icon" />
+      <span className="chat-title">{c.title || 'New Chat'}</span>
+    </button>
+  );
 
   return (
     <aside className="sidebar" aria-label="Sidebar navigation">
@@ -92,37 +134,41 @@ function Sidebar({ activeRoute, onNavigate, collapsed, onToggleCollapse, onNewCh
         <section className="side-block">
           <div className="section-label">Pinned</div>
           <div className="chat-list">
-            {pinned.map((c) => (
-              <button key={c} type="button" className="chat-row" title={c}>
-                <Icon name="pin" size={15} className="row-icon" /><span className="chat-title">{c}</span>
-              </button>
-            ))}
+            {pinned.map(renderChatRow)}
             {pinned.length === 0 ? <div className="chat-row muted">No pinned chats</div> : null}
           </div>
         </section>
 
         {/* Chat folders */}
-        <section className="side-block">
-          <div className="section-label">Folders</div>
-          <div className="chat-list">
-            {folders.map((f) => (
-              <button key={f} type="button" className="folder-row" title={f}>
-                <Icon name="folder" size={15} /> <span className="chat-title">{f}</span>
-              </button>
-            ))}
-          </div>
-        </section>
+        {folders.length ? (
+          <section className="side-block">
+            <div className="section-label">Folders</div>
+            <div className="chat-list">
+              {folders.map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  className={`folder-row ${folderFilter === f ? 'active' : ''}`}
+                  title={folderFilter === f ? `Clear ${f} filter` : `Filter by ${f}`}
+                  onClick={() => setFolderFilter((current) => (current === f ? null : f))}
+                >
+                  <Icon name="folder" size={15} /> <span className="chat-title">{f}</span>
+                  {folderFilter === f ? <Icon name="x" size={12} /> : null}
+                </button>
+              ))}
+            </div>
+          </section>
+        ) : null}
 
         {/* Recent chat history */}
         <section className="side-block">
-          <div className="section-label">Recent</div>
+          <div className="section-label">
+            Recent
+            {folderFilter ? <button className="mini-btn" title="Clear folder filter" onClick={() => setFolderFilter(null)} style={{ marginLeft: 6 }}><Icon name="x" size={11} /></button> : null}
+          </div>
           <div className="chat-list">
-            {recent.map((c) => (
-              <button key={c} type="button" className="chat-row" title={c}>
-                <Icon name="message" size={15} className="row-icon" /><span className="chat-title">{c}</span>
-              </button>
-            ))}
-            {recent.length === 0 ? <div className="chat-row muted">No matching chats</div> : null}
+            {recent.map(renderChatRow)}
+            {recent.length === 0 ? <div className="chat-row muted">{q || folderFilter ? 'No matching chats' : 'No chats yet'}</div> : null}
           </div>
         </section>
 

@@ -50,7 +50,12 @@ function AppContent() {
   const [theme, setTheme] = useState(() => localStorage.getItem('aether.theme') || DEFAULT_THEME);
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem('aether.sidebar') === 'collapsed');
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [model, setModel] = useState(MODELS[0]);
+  const [model, setModel] = useState(() => {
+    try {
+      const saved = localStorage.getItem('aether.model');
+      return MODELS.includes(saved) ? saved : MODELS[0];
+    } catch { return MODELS[0]; }
+  });
   const [chatKey, setChatKey] = useState(0);
 
   const allThemes = useMemo(() => [...THEMES, ...customThemes], [customThemes]);
@@ -70,6 +75,7 @@ function AppContent() {
     if (!randomEachTime) localStorage.setItem('aether.theme', theme);
   }, [theme, randomEachTime]);
 
+  useEffect(() => { try { localStorage.setItem('aether.model', model); } catch {} }, [model]);
   useEffect(() => { localStorage.setItem('aether.sidebar', collapsed ? 'collapsed' : 'expanded'); }, [collapsed]);
   useEffect(() => { localStorage.setItem('aether.random', randomEachTime ? '1' : '0'); }, [randomEachTime]);
   useEffect(() => { localStorage.setItem('aether.customThemes', JSON.stringify(customThemes)); }, [customThemes]);

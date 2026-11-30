@@ -23,6 +23,22 @@ export function sanitizeAttachmentMetadata(attachments) {
 function localAll() { return loadJSON(KEY, []); }
 function localSave(all) { saveJSON(KEY, all); }
 
+/** Turn the first user message into a readable conversation title. */
+export function deriveConversationTitle(text, fallback = 'New Chat', maxLength = 60) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  const withoutMarkup = clean.replace(/\[[^\]]*\]/g, ' ').replace(/\s+/g, ' ').trim();
+  const base = withoutMarkup || clean;
+  if (!base || base === '(attachment)') return fallback;
+  if (base.length <= maxLength) return base;
+  return `${base.slice(0, maxLength - 1).trimEnd()}…`;
+}
+
+/** Notify mounted UI (sidebar, dashboard) that conversation data changed. */
+export function notifyConversationsChanged() {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new Event('aether:conversations-changed'));
+}
+
 async function currentUser() {
   // Keep local-only storage only when the backend is not configured at all.
   // Once Supabase is configured, a signed-out session must not silently fall

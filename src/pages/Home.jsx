@@ -8,12 +8,33 @@ import { GREETINGS } from '../data/mockData.js';
 import {
   createConversation, updateConversation, addMessage, updateMessage,
   deleteMessage, listConversations, getConversation, renameConversation,
-  pinConversation, archiveConversation,
+  pinConversation, archiveConversation, deriveConversationTitle, notifyConversationsChanged,
 } from '../services/chatService.js';
 import { streamChat } from '../services/llm.js';
 import { linkAttachmentToMessage, readAttachmentContent, deleteAttachment } from '../services/attachmentService.js';
 import { saveMessage } from '../services/savedService.js';
 import { getActiveMemoryContext } from '../services/memoryService.js';
+
+const QUICK_ACTIONS = [
+  { label: 'Image Studio', desc: 'Generate images', icon: 'image', route: 'image-studio' },
+  { label: 'Library', desc: 'Files & assets', icon: 'library', route: 'library' },
+  { label: 'Projects', desc: 'Project workspaces', icon: 'folder', route: 'projects' },
+  { label: 'AI Agents', desc: 'Custom agents', icon: 'bot', route: 'agents' },
+  { label: 'Search chats', desc: 'Find conversations', icon: 'search', route: 'search-chats' },
+];
+
+function timeAgo(value) {
+  const then = new Date(value).getTime();
+  if (!Number.isFinite(then)) return '';
+  const minutes = Math.round((Date.now() - then) / 60000);
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.round(hours / 24);
+  if (days < 7) return `${days}d ago`;
+  return new Date(then).toLocaleDateString();
+}
 
 // Main dashboard: conversation-first, ChatGPT-clean + luxury fantasy.
 // PROJECT 2: real chat service + streaming + actions + persistence.
@@ -32,10 +53,33 @@ export default function Home({ model, onModelChange }) {
   const convRef = useRef(conv);
   const streamingRef = useRef(streaming);
   const [savedFlash, setSavedFlash] = useState(false);
+  const [recent, setRecent] = useState([]);
+  const [recentLoading, setRecentLoading] = useState(true);
+  const [recentError, setRecentError] = useState('');
+  const [opening, setOpening] = useState(false);
 
   useEffect(() => { messagesRef.current = messages; }, [messages]);
   useEffect(() => { convRef.current = conv; }, [conv]);
   useEffect(() => { streamingRef.current = streaming; }, [streaming]);
+
+  const loadRecent = useCallback(async () => {
+    setRecentError('');
+    try {
+      const rows = await listConversations();
+      setRecent(rows.filter((item) => !item.archived).slice(0, 5));
+    } catch (error) {
+      setRecentError(error?.message || 'Unable to load recent chats.');
+    } finally {
+      setRecentLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadRecent();
+    const onChanged = () => { void loadRecent(); };
+    window.addEventListener('aether:conversations-changed', onChanged);
+    return () => window.removeEventListener('aether:conversations-changed', onChanged);
+  }, [loadRecent]);
 
   const empty = messages.length === 0;
   const greeting = GREETINGS[0];
@@ -54,13 +98,20 @@ export default function Home({ model, onModelChange }) {
     async function openFromHash() {
       const match = (location.hash || '').match(/#\/home\?(?:.*&)?chat=([^&]+)/);
       if (!match) {
-        if (active) { setConv(null); setMessages([]); setTemporary(false); }
+        if (active) { setConv(null); setMessages([]); setTemporary(false); setOpening(false); }
         return;
       }
+      setOpening(true);
       try {
         const c = await getConversation(decodeURIComponent(match[1]));
-        if (active && c) { setConv(c); setMessages(c.messages || []); setTemporary(!!c.temporary); }
-      } catch {}
+        if (!active) return;
+        if (c) { setConv(c); setMessages(c.messages || []); setTemporary(!!c.temporary); setRecentError(''); }
+        else { setConv(null); setMessages([]); setRecentError('That conversation could not be found.'); }
+      } catch (error) {
+        if (active) setRecentError(error?.message || 'Unable to open that conversation.');
+      } finally {
+        if (active) setOpening(false);
+      }
     }
     void openFromHash();
     const onHashChange = () => { void openFromHash(); };
@@ -71,9 +122,9 @@ export default function Home({ model, onModelChange }) {
     };
   }, []);
 
-  const ensureConv = useCallback(async () => {
+  const ensureConv = useCallback(async (title = 'New Chat') => {
     if (conv) return conv;
-    const c = await createConversation({ title: 'New Chat', temporary });
+    const c = await createConversation({ title, temporary });
     if (!temporary) setConv(c);
     return c;
   }, [conv, temporary]);
@@ -83,6 +134,7 @@ export default function Home({ model, onModelChange }) {
     const aiId = aiMsg?.messages?.[aiMsg.messages.length - 1]?.id;
     setMessages(aiMsg?.messages || []);
     setStreaming(true);
+    notifyConversationsChanged();
     const controller = new AbortController(); abortRef.current = controller;
     try {
       const history = historyMsgs || [];
@@ -154,12 +206,18 @@ export default function Home({ model, onModelChange }) {
   const send = useCallback(async (text, opts = {}) => {
     if (streamingRef.current) return;
     try {
-      const c = await ensureConv();
+      const needsTitle = !convRef.current || convRef.current.title === 'New Chat';
+      const title = needsTitle
+        ? deriveConversationTitle(text, opts.attachments?.[0]?.name || 'New Chat')
+        : undefined;
+      const c = await ensureConv(title);
+      if (title) setConv((current) => (current && current.id === c.id ? { ...current, title: c.title || title } : current));
       const persistedAttachments = (opts.attachments || []).map(({ dataUrl, text, ...meta }) => meta); // metadata only; no base64/private content in DB
       const userMsg = { role: 'user', content: text, webSearch: !!opts.webSearch, imageGen: !!opts.imageGen, attachments: persistedAttachments };
       const updated = await addMessage(c.id, userMsg);
       const hist = updated?.messages || [...messagesRef.current, userMsg];
       setMessages(hist);
+      notifyConversationsChanged();
       // link uploaded attachments to the EXACT saved user message id; honest on failure (message+file preserved)
       const msgId = updated?.lastAddedMessage?.id || hist[hist.length - 1]?.id || null;
       for (const a of (opts.attachments || [])) {
@@ -200,7 +258,68 @@ export default function Home({ model, onModelChange }) {
     }
   }, [saveMessage]);
 
-  const onDelete = useCallback(async (id) => { const c = convRef.current; if (!c) return; const u = await deleteMessage(c.id, id); setMessages(u?.messages || messagesRef.current.filter((m) => m.id !== id)); }, [deleteMessage]);
+  const pushError = useCallback((text) => {
+    setMessages((cur) => [...cur, { id: `ui-error-${Date.now()}`, role: 'ai', content: text, error: true }]);
+  }, []);
+
+  const onDelete = useCallback(async (id) => {
+    const c = convRef.current;
+    if (!c) return;
+    if (!window.confirm('Delete this message? This cannot be undone.')) return;
+    try {
+      const u = await deleteMessage(c.id, id);
+      setMessages(u?.messages || messagesRef.current.filter((m) => m.id !== id));
+      notifyConversationsChanged();
+    } catch (error) {
+      pushError(`[Delete error] ${error?.message || 'Unable to delete this message.'}`);
+    }
+  }, [deleteMessage, pushError]);
+
+  const onRenameTitle = useCallback(async (value) => {
+    const current = convRef.current;
+    if (!current) return;
+    const nextTitle = String(value || '').trim() || 'New Chat';
+    try {
+      await renameConversation(current.id, nextTitle);
+      setConv((c) => (c ? { ...c, title: nextTitle } : c));
+      notifyConversationsChanged();
+    } catch (error) {
+      pushError(`[Rename error] ${error?.message || 'Unable to rename this conversation.'}`);
+    }
+  }, [pushError]);
+
+  const onTogglePin = useCallback(async () => {
+    const current = convRef.current;
+    if (!current) return;
+    const nextPinned = !current.pinned;
+    try {
+      await pinConversation(current.id, nextPinned);
+      setConv((c) => (c ? { ...c, pinned: nextPinned } : c));
+      notifyConversationsChanged();
+    } catch (error) {
+      pushError(`[Pin error] ${error?.message || 'Unable to update this conversation.'}`);
+    }
+  }, [pushError]);
+
+  const resetChat = useCallback(() => {
+    setConv(null);
+    setMessages([]);
+    setTemporary(false);
+    location.hash = '#/home';
+    notifyConversationsChanged();
+  }, []);
+
+  const onArchive = useCallback(async () => {
+    const current = convRef.current;
+    if (!current) return;
+    if (!window.confirm('Archive this conversation? It will be hidden from Recents.')) return;
+    try {
+      await archiveConversation(current.id, true);
+      resetChat();
+    } catch (error) {
+      pushError(`[Archive error] ${error?.message || 'Unable to archive this conversation.'}`);
+    }
+  }, [pushError, resetChat]);
 
   const onDeleteAttachment = useCallback(async (attachmentId) => {
     if (!attachmentId) return;
@@ -232,7 +351,11 @@ export default function Home({ model, onModelChange }) {
     <div className="chat">
       <Particles count={12} />
       <div className="chat-scroll">
-        {empty ? (
+        {opening ? (
+          <div className="chat-inner" style={{ display: 'grid', placeItems: 'center', minHeight: '40vh' }}>
+            <p className="muted">Opening conversation…</p>
+          </div>
+        ) : empty ? (
           <MagicReveal className="greeting-wrap" style={{ margin: 'auto' }}>
             <div className="greeting">
               <span className="greeting-mark magic-glow crystal-float"><Icon name="sparkles" size={28} /></span>
@@ -241,6 +364,37 @@ export default function Home({ model, onModelChange }) {
               <button className="chip" style={{ marginTop: 12 }} onClick={toggleTemporary} aria-pressed={temporary}>
                 <Icon name={temporary ? 'check' : 'message'} size={14} /> {temporary ? 'Temporary chat ON' : 'Temporary chat'}
               </button>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 8, marginTop: 20, width: '100%', maxWidth: 620 }}>
+                <button className="chip" style={{ justifyContent: 'center' }} onClick={() => document.querySelector('.composer-input')?.focus()}>
+                  <Icon name="message" size={14} /> Start chatting
+                </button>
+                {QUICK_ACTIONS.map((action) => (
+                  <button key={action.route} className="chip" style={{ justifyContent: 'center' }} title={action.desc} onClick={() => { location.hash = `#/${action.route}`; }}>
+                    <Icon name={action.icon} size={14} /> {action.label}
+                  </button>
+                ))}
+              </div>
+
+              <div style={{ marginTop: 22, width: '100%', maxWidth: 620, textAlign: 'left' }}>
+                <div className="section-label" style={{ marginBottom: 6 }}>Recent chats</div>
+                {recentLoading ? <p className="muted" style={{ fontSize: '.82rem' }}>Loading recent chats…</p>
+                  : recentError ? (
+                    <p className="muted" style={{ fontSize: '.82rem' }}>
+                      {recentError} <button className="mini-btn" onClick={() => void loadRecent()}>Retry</button>
+                    </p>
+                  ) : recent.length ? (
+                    <div className="chat-list">
+                      {recent.map((item) => (
+                        <button key={item.id} type="button" className="chat-row" title={item.title} onClick={() => { location.hash = `#/home?chat=${encodeURIComponent(item.id)}`; }}>
+                          <Icon name="message" size={15} className="row-icon" />
+                          <span className="chat-title">{item.title || 'New Chat'}</span>
+                          <span className="muted" style={{ fontSize: '.7rem' }}>{timeAgo(item.updatedAt)}</span>
+                        </button>
+                      ))}
+                    </div>
+                  ) : <p className="muted" style={{ fontSize: '.82rem' }}>No conversations yet. Type below to start one.</p>}
+              </div>
             </div>
           </MagicReveal>
         ) : (
@@ -250,8 +404,8 @@ export default function Home({ model, onModelChange }) {
               {editingId === '__title__' ? (
                 <input className="input" style={{ maxWidth: 320, textAlign: 'center' }} value={titleDraft}
                   onChange={(e) => setTitleDraft(e.target.value)} autoFocus
-                  onBlur={() => { if (conv) void renameConversation(conv.id, titleDraft || 'New Chat'); setEditingId(null); }}
-                  onKeyDown={(e) => { if (e.key === 'Enter') { if (conv) void renameConversation(conv.id, titleDraft || 'New Chat'); setEditingId(null); } }} />
+                  onBlur={() => { void onRenameTitle(titleDraft); setEditingId(null); }}
+                  onKeyDown={(e) => { if (e.key === 'Enter') { void onRenameTitle(titleDraft); setEditingId(null); } }} />
               ) : (
                 <button className="chip" onClick={() => { setTitleDraft(conv?.title || 'New Chat'); setEditingId('__title__'); }} title="Rename conversation">
                   {conv?.title || 'New Chat'} <Icon name="edit" size={12} />
@@ -259,8 +413,8 @@ export default function Home({ model, onModelChange }) {
               )}
               {conv ? (
                 <>
-                  <button className="mini-btn" title="Pin" onClick={() => void pinConversation(conv.id, !conv.pinned)} aria-pressed={conv.pinned}><Icon name="pin" size={14} /></button>
-                  <button className="mini-btn" title="Archive" onClick={() => void archiveConversation(conv.id, true)}><Icon name="library" size={14} /></button>
+                  <button className="mini-btn" title={conv.pinned ? 'Unpin' : 'Pin'} onClick={() => void onTogglePin()} aria-pressed={conv.pinned}><Icon name="pin" size={14} /></button>
+                  <button className="mini-btn" title="Archive" onClick={() => void onArchive()}><Icon name="library" size={14} /></button>
                 </>
               ) : null}
               {temporary ? <span className="badge">temporary</span> : null}
