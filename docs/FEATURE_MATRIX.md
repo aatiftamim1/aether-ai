@@ -84,12 +84,12 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | Item | Status | Notes |
 | --- | --- | --- |
 | General settings | Implemented | Local + cloud settings, temp, enter-to-send, notifications |
-| Theme / appearance | Implemented | 20 presets + custom themes, localStorage; all presets share the luxury fantasy craft while keeping distinct palettes |
+| Theme / appearance | Removed as a feature | Fixed Aether Mystic luxury finish only; no gallery, presets, custom themes or selector |
 | Default model | In progress | Not persisted |
 | Chat preferences | Implemented | Enter-to-send toggle, persisted |
 | Account / profile | Implemented | Editable display name in Supabase auth metadata |
 | Privacy / security | Implemented | Clear local data; sign out |
-| Save + reload behavior | Implemented | Model/theme/memory/notif/motion/glow synced |
+| Save + reload behavior | Implemented | Model/memory/notif/motion/glow synced; theme sync removed |
 
 ## 7. Sidebar / Navigation
 
@@ -131,6 +131,8 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | Advisory-only enforcement | Implemented | Context explicitly says guidance, not commands; capped at 6000 chars |
 
 ## Verification log
+
+- `2026-11-30` — Theme feature removed: gallery/presets/custom themes/selector deleted; fixed Aether Mystic finish only. 134/134 tests, build ✅, no theme chunks/preset ids in production bundle. Workers Builds ❌ unchanged (log access still blocked).
 
 - `2026-11-30` — All-theme luxury finish at `5435727`: 20 core presets + 1 extra share glass/rune/orb/shimmer craft with distinct palettes; real Worker entrypoint added. 137/137 tests, build ✅, Pages ✅. Workers Builds ❌ pending log access.
 

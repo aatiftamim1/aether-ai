@@ -168,20 +168,6 @@
 /* hint under composer */
 .composer-hint { text-align: center; color: var(--muted); font-size: 0.72rem; margin-top: var(--sp-2); }
 
-/* ============================ THEMES GALLERY ============================ */
-.theme-grid { display: grid; gap: var(--sp-4); grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
-.theme-card { padding: var(--sp-3); border-radius: var(--r-lg); border: 1px solid var(--border); background: var(--glass); cursor: pointer; transition: transform var(--t) var(--ease), border-color var(--t) var(--ease), box-shadow var(--t) var(--ease); }
-.theme-card:hover { transform: translateY(-3px); border-color: var(--border-strong); }
-.theme-card.active { border-color: var(--accent); box-shadow: var(--glow-border); }
-.theme-preview { height: 84px; border-radius: var(--r-md); border: 1px solid var(--border); margin-bottom: var(--sp-3); position: relative; overflow: hidden; }
-.theme-preview .tp-bar { position: absolute; left: 8px; top: 8px; width: 40%; height: 8px; border-radius: 4px; opacity: .9; }
-.theme-preview .tp-side { position: absolute; left: 0; top: 0; bottom: 0; width: 22%; opacity: .8; }
-.theme-preview .tp-orb { position: absolute; right: 8px; bottom: 8px; width: 16px; height: 16px; border-radius: 50%; }
-.theme-name { font-weight: 600; font-size: 0.9rem; }
-.theme-mode { font-size: 0.72rem; color: var(--muted); }
-.swatches { display: flex; gap: 5px; margin-top: 8px; }
-.swatch { width: 16px; height: 16px; border-radius: 5px; border: 1px solid var(--border); }
-
 /* section grid for pages */
 .split { display: grid; gap: var(--sp-4); grid-template-columns: 1.4fr 1fr; align-items: start; }
 @media (max-width: 760px) { .split { grid-template-columns: 1fr; } }

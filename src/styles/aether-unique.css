@@ -1,6 +1,6 @@
 /* ============================================================
    AETHER CRYSTAL — unique premium fantasy style layer.
-   Additive on top of base tokens + 20 themes. Keeps structure,
+   Additive on top of the fixed Aether Mystic tokens. Keeps structure,
    readability, reduced-motion, glassmorphism. NOT a redesign.
    ============================================================ */
 
@@ -12,12 +12,12 @@
 }
 
 /* ---- Typography hierarchy ---- */
-h1, h2, .greeting h1, .page-head h1, .brand-text, .theme-name, .stat-value {
+h1, h2, .greeting h1, .page-head h1, .brand-text, .stat-value {
   font-family: var(--font-display); font-weight: 600; letter-spacing: 0.01em;
 }
 .greeting h1 { font-size: clamp(1.6rem, 5vw, 2.4rem); }
 .page-head h1 { font-size: clamp(1.4rem, 3.5vw, 1.9rem); }
-.muted, .card-desc, .page-sub, .profile-sub, .theme-mode, .section-label { letter-spacing: 0.01em; }
+.muted, .card-desc, .page-sub, .profile-sub, .section-label { letter-spacing: 0.01em; }
 .md-code, code, .md-inline-code { font-variant-ligatures: none; }
 
 /* ---- Cosmic + crystal background (subtle) ---- */
@@ -110,7 +110,7 @@ body::before {
 /* ============================================================
    AETHER MYSTIC MOTION — integrated luxury agent interface
    Applied to the live chat shell; existing controls, routes,
-   data and theme presets remain intact.
+   data and the fixed Aether finish remain intact.
    ============================================================ */
 .chat {
   position: relative;

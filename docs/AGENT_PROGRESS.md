@@ -502,3 +502,24 @@ Verified branch commit at start of this snapshot: `c3b5f6b703fdd6592f845e07a6ed7
 - CI for `5435727`: Frontend production build ✅, Install and production build ✅, Supabase Edge Function type check ✅, Cloudflare Pages ✅.
 - Cloudflare Pages preview: `https://59d48045.aether-ai-coi.pages.dev`. Deployed CSS `/assets/index-B4mkyKC7.css` verified: shared `[data-theme]` craft, rune glyphs, all-theme shimmer/orb/hairline variables and new theme ids present.
 - Workers Builds ❌ still failing immediately. GitHub check `141862796294` gives only the Cloudflare build id `676ce3a9-0fff-4739-b088-0fd4b600b813`; the connected Cloudflare MCP token lacks `workers-ci.read`, so the build log cannot be read. No fake/success-by-rename workaround was added. Next fix requires Cloudflare log access or a token with `user:read account:read workers-ci.read workers-scripts.read`.
+
+---
+
+## Theme Feature Removed — 2026-11-30
+
+This change supersedes the all-theme work above. The user chose to remove the theme feature entirely, not merely hide the gallery.
+
+### What changed
+- Removed the Themes page, `THEMES` preset data, custom-theme editor, random/shuffle logic, `themeUtils`, `createTheme`, theme-gallery CSS, palette icon, docs/themes.md and docs/shadcn-setup.md.
+- Removed the CONFIG → Themes nav item and `#/themes` route. Settings no longer reads or writes `theme` in `user_settings`; the database column and existing rows are untouched.
+- `index.html` now sets one fixed styling hook, `data-theme="mystic-purple"`. `App.jsx` never changes it, so there is no user-selectable theme, no localStorage theme preference and no random design switching.
+- `themes.css` contains exactly one token block with the canonical values: `#07060D`, `#0F0C1D`, `rgba(22,18,42,.65)`, `#D4AF37 → #F3E5AB`, `#38BDF8`, `#7C3AED`, `--on-accent: #0A0710` and the shared hairline/orb/shimmer vars.
+- `theme-worlds.css` keeps only the fixed obsidian/gold/cyan atmosphere and responsive/reduced-motion guardrails. The rune-glass, spirit orb, gilded controls and typography layers remain intact.
+- Settings now says the AETHER finish is always on. The fake subscription/Upgrade card was removed because billing is not implemented.
+- Replaced `allThemesLuxury.test.js` and `mysticTheme.test.js` with one fixed-appearance guard that proves the gallery/presets/selector are gone and the exact luxury finish remains.
+
+### Verification
+- `pnpm test`: 20 test files, 134 tests passed.
+- `pnpm build`: production build passed (CSS `index-CN8lpcdm.css`, JS `index-DoQOahgR.js`).
+- Production bundle verified: no `Themes` chunk, no gallery strings/localStorage keys, no preset ids, and `dist/index.html` keeps only `data-theme="mystic-purple"`.
+- Workers Builds remains ❌ for the separate Workers check; the Cloudflare MCP token still lacks `workers-ci.read`, so its log is unreadable. This frontend-only change does not alter that status.

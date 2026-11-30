@@ -1,12 +1,10 @@
 /* ============================================================
-   AETHER LUXURY SIGNATURE — shared by all 20 built-in presets.
-   Every themed surface now gets the same obsidian/midnight glass,
-   rune-gold-style hairlines, spirit orb and gilded controls. Each
-   preset supplies its own accent via themes.css; Aether Mystic keeps
-   the canonical gold/cyan/violet finish through explicit overrides
-   at the end of this file.
-   Decorative pseudo-elements are pointer-events:none and never add
-   navigation or fake controls.
+   AETHER LUXURY SIGNATURE — one fixed Aether Mystic appearance.
+   Every surface gets obsidian/midnight glass, rune-gold hairlines,
+   a spirit orb and gilded controls. themes.css supplies the exact
+   gold/cyan/violet palette; the overrides at the end preserve the
+   canonical finish. Decorative pseudo-elements are pointer-events:none
+   and never add navigation or fake controls.
    ============================================================ */
 
 :root {
@@ -19,7 +17,7 @@
   --rune-glow-soft: rgba(56, 189, 248, 0.14);
 }
 
-/* Pre-hydration flash guard (App sets data-theme on mount). */
+/* Pre-hydration flash guard (index.html sets the fixed styling hook). */
 :root:not([data-theme]) {
   --bg: #07060d;
   --bg-grad-a: #07060d;
@@ -29,7 +27,7 @@
   --text: #f8fafc;
 }
 
-/* Shared aliases let one craft work with any preset palette. */
+/* Shared aliases keep the craft driven by the fixed palette tokens. */
 [data-theme] {
   --sigil: var(--accent);
   --sigil-light: var(--accent-strong);
@@ -38,7 +36,7 @@
   --sigil-glow-soft: var(--glow-soft);
 }
 
-/* ---- Gold-hairline glass on every primary surface, every theme ---- */
+/* ---- Gold-hairline glass on every primary surface, the fixed Aether finish ---- */
 [data-theme] .card,
 [data-theme] .glass,
 [data-theme] .modal,
@@ -105,7 +103,7 @@
   filter: drop-shadow(0 0 6px var(--sigil-glow));
 }
 
-/* ---- Welcome: spirit avatar + rune frame, every theme ---- */
+/* ---- Welcome: spirit avatar + rune frame, the fixed Aether finish ---- */
 [data-theme] .welcome-shell { position: relative; }
 [data-theme] .welcome-shell::before,
 [data-theme] .welcome-shell::after {
@@ -161,7 +159,7 @@
   box-shadow: 0 0 18px var(--sigil-glow-soft);
 }
 
-/* ---- Capability cards: sigil-framed response cards, every theme ---- */
+/* ---- Capability cards: sigil-framed response cards, the fixed Aether finish ---- */
 [data-theme] .capability-card {
   border-color: color-mix(in srgb, var(--sigil) 28%, transparent);
   background: linear-gradient(145deg, var(--glass), var(--glass-strong));
@@ -180,7 +178,7 @@
   box-shadow: 0 0 14px var(--sigil-glow-soft);
 }
 
-/* ---- Gilded primary actions, every theme ---- */
+/* ---- Gilded primary actions, the fixed Aether finish ---- */
 [data-theme] .btn-primary,
 [data-theme] .new-chat,
 [data-theme] .orb {
@@ -196,7 +194,7 @@
   box-shadow: 0 0 16px var(--sigil-glow-soft);
 }
 
-/* ---- Chat: spirit guide + gilded user bubble, every theme ---- */
+/* ---- Chat: spirit guide + gilded user bubble, the fixed Aether finish ---- */
 [data-theme] .msg.ai .bubble {
   border-color: color-mix(in srgb, var(--orb-a) 20%, transparent);
   background: linear-gradient(145deg, var(--glass), var(--glass-strong));

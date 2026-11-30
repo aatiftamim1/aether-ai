@@ -1,8 +1,7 @@
 /* ============================================================
    AETHER LUXURY SYSTEM — exact fantasy design tokens and craft.
-   Loaded last. Typography, glass, orb, dust and loading craft are shared
-   by all 20 presets; each theme supplies its own accent variables while
-   Aether Mystic keeps the exact canonical gold/cyan/violet values.
+   Loaded last. Typography, glass, orb, dust and loading craft use the
+   single fixed Aether Mystic palette: canonical gold/cyan/violet values.
    ============================================================ */
 
 :root {
@@ -30,7 +29,7 @@ body {
   line-height: 1.65;
   color: var(--text, var(--text-primary));
 }
-h1, h2, h3, .brand-text, .page-head h1, .welcome-title, .modal h2, .theme-name {
+h1, h2, h3, .brand-text, .page-head h1, .welcome-title, .modal h2 {
   font-family: var(--font-display);
   letter-spacing: 0.08em;
   text-transform: uppercase;

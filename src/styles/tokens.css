@@ -1,6 +1,6 @@
 /* AETHER AI — design tokens.
    Base = midnight black + deep purple + electric violet + soft lavender glow.
-   Per-theme overrides live in themes.css as [data-theme="..."]. */
+   The fixed Aether Mystic overrides live in themes.css. */
 
 :root {
   /* Color */

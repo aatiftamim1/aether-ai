@@ -30,7 +30,7 @@ function clearLocalAetherData() {
 }
 function loadS() { try { return JSON.parse(localStorage.getItem(SKEY) || '{}'); } catch { return {}; } }
 
-export default function Settings({ theme, onThemeChange, model, onModelChange }) {
+export default function Settings({ model, onModelChange }) {
   const [saved] = useState(loadS);
   const [memory, setMemory] = useState(saved.memory ?? true);
   const [notif, setNotif] = useState(saved.notif ?? true);
@@ -75,7 +75,7 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
         setAccountEmail(authData.user.email || '');
         setProfileName(authData.user.user_metadata?.full_name || (authData.user.email || '').split('@')[0] || '');
       }
-      const { data: row, error } = await supabase.from('user_settings').select('preferences,memory_enabled,theme').eq('user_id', authData.user.id).maybeSingle();
+      const { data: row, error } = await supabase.from('user_settings').select('preferences,memory_enabled').eq('user_id', authData.user.id).maybeSingle();
       if (error) console.error('Unable to load account settings:', error.message);
       if (active && row) {
         const preferences = row.preferences || {};
@@ -86,7 +86,6 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
         if (typeof preferences.enterToSend === 'boolean') setEnterToSend(preferences.enterToSend);
         if (typeof preferences.temperature === 'number') setTemperature(Math.min(2, Math.max(0, preferences.temperature)));
         if (typeof preferences.model === 'string' && MODELS.includes(preferences.model)) onModelChange?.(preferences.model);
-        if (typeof row.theme === 'string' && row.theme) onThemeChange?.(row.theme);
       }
       try {
         const items = await listMemories();
@@ -115,7 +114,6 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
         user_id: userId,
         preferences: { notif, motion, glow, model, enterToSend, temperature },
         memory_enabled: memory,
-        theme,
       }, { onConflict: 'user_id' });
       if (error) {
         console.error('Unable to save account settings:', error.message);
@@ -125,7 +123,7 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
       }
     }, 300);
     return () => clearTimeout(timer);
-  }, [remoteReady, userId, memory, notif, motion, glow, model, theme]);
+  }, [remoteReady, userId, memory, notif, motion, glow, model]);
 
   async function addMemoryItem() {
     if (!memoryDraft.trim() || memorySaving) return;
@@ -204,7 +202,7 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
 
   return (
     <div className="page page-transition">
-      <PageHeader icon="settings" title="Settings" subtitle="Account, AI, appearance, privacy." />
+      <PageHeader icon="settings" title="Settings" subtitle="Account, AI, motion and privacy." />
 
       <GlassCard style={{ marginBottom: 14 }}>
         <h3 style={{ marginBottom: 4 }}>Account</h3>
@@ -297,8 +295,8 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
 
       <GlassCard style={{ marginBottom: 14 }}>
         <h3 style={{ marginBottom: 4 }}>Appearance</h3>
-        <Row label="Theme" desc="20 premium presets.">
-          <button className="btn btn-ghost btn-sm" onClick={() => (location.hash = '#/themes')}><Icon name="palette" size={14} /> Open gallery</button>
+        <Row label="AETHER style" desc="Fixed obsidian, gold and violet finish. Theme selection is not available in this build.">
+          <span className="badge">Always on</span>
         </Row>
         <Row label="Reduce motion"><Switch on={!motion} onClick={() => setMotion((v) => !v)} /></Row>
         <Row label="Magical glow" desc="Subtle effects only."><Switch on={glow} onClick={() => setGlow((v) => !v)} /></Row>
@@ -307,12 +305,7 @@ export default function Settings({ theme, onThemeChange, model, onModelChange })
       <GlassCard style={{ marginBottom: 14 }}>
         <h3 style={{ marginBottom: 4 }}>Privacy & Data</h3>
         <Row label="Your data" desc="Chat history is stored in your signed-in Supabase account when configured."><span className="badge">chat backend</span></Row>
-        <Row label="Clear local data" desc="Removes local settings, themes, and cached UI state. Cloud data is not deleted."><button className="btn btn-outline btn-sm" onClick={clearLocalAetherData}>Clear</button></Row>
-      </GlassCard>
-
-      <GlassCard>
-        <h3 style={{ marginBottom: 4 }}>Subscription</h3>
-        <Row label="Current plan" desc="Free"><button className="btn btn-primary btn-sm" disabled title="Billing is not configured in this build"><Icon name="crown" size={14} /> Upgrade</button></Row>
+        <Row label="Clear local data" desc="Removes local settings and cached UI state. Cloud data is not deleted."><button className="btn btn-outline btn-sm" onClick={clearLocalAetherData}>Clear</button></Row>
       </GlassCard>
 
       <GlassCard style={{ marginTop: 14 }}>

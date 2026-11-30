@@ -20,7 +20,7 @@ Nothing fake; no real backend calls; no real revenue/security/image output.
 - **AI Agent Builder** module (Project 2 §3): full UI + local persistence.
 - Foundations for **AI chat** (`chatService`, `llm`, streaming shape) — real
   streaming + provider keys in Project 3.
-- Reuses Project 1 **Themes** (20 + custom, random "har bar alag").
+- Uses the single fixed **Aether Mystic** appearance; theme selection was removed.
 - No redesign; everything stays in sidebar modules.
 
 ## NOT yet / requires Project 3 (honest)

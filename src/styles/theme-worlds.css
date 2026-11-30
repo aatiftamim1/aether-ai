@@ -1,8 +1,5 @@
-/* AETHER AI — LUXURY THEME WORLDS
-   Every preset now shares one luxury fantasy foundation: obsidian/midnight
-   glass for dark worlds, parchment glass for light worlds, gilded hairlines,
-   serif display type and the same spirit-orb / dust craft. Atmospheres keep
-   each preset distinct without changing the product identity. */
+/* AETHER AI — fixed luxury atmosphere.
+   One obsidian/midnight world with gold and cyan light; no preset switching. */
 
 :root {
   --world-radius: 22px;
@@ -44,81 +41,11 @@ body::before {
 .greeting-mark { border-radius: calc(var(--world-radius) * .8); }
 .nav-item.active { border-radius: calc(var(--world-radius) * .55); }
 .new-chat, .btn-primary { border-radius: calc(var(--world-radius) * .6); }
-.theme-preview { border-radius: calc(var(--world-radius) * .7); overflow: hidden; }
 .page-head { position: relative; }
 .page-transition { animation: worldEntrance 480ms cubic-bezier(.16,1,.3,1) both; }
 @keyframes worldEntrance { from { opacity: 0; transform: translateY(12px) scale(.995); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
 
-/* 01 — Dark Void: precision grid, violet sigil light */
-[data-theme="dark-void"] {
- --world-radius: 18px; --world-edge: 1px solid rgba(167,139,250,.32); --world-motion: 16s;
- --world-atmosphere: radial-gradient(ellipse at 50% -20%, rgba(167,139,250,.24), transparent 55%), radial-gradient(ellipse at 90% 100%, rgba(56,189,248,.12), transparent 50%), linear-gradient(160deg,#07060d,#0f0c1d 60%,#0a0817);
- --world-pattern: linear-gradient(rgba(167,139,250,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(167,139,250,.022) 1px,transparent 1px); background-size: 36px 36px;
-}
-/* 02 — Aether Mystic: gold/cyan nebula on obsidian glass */
-[data-theme="mystic-purple"] { --world-radius: 26px; --world-motion: 9s; --world-atmosphere: radial-gradient(ellipse at 18% 12%,rgba(212,175,55,.22),transparent 48%),radial-gradient(ellipse at 88% 80%,rgba(56,189,248,.16),transparent 46%),radial-gradient(ellipse at 50% 50%,rgba(124,58,237,.12),transparent 60%),linear-gradient(145deg,#07060d,#0f0c1d 55%,#0a0817); }
-/* 03 — Shadow Realm: monolithic violet obsidian */
-[data-theme="shadow-realm"] { --world-radius: 20px; --world-edge: 1px solid rgba(139,92,246,.32); --world-motion: 20s; --world-atmosphere: radial-gradient(ellipse at 50% 0%,rgba(139,92,246,.18),transparent 52%),radial-gradient(ellipse at 0% 100%,rgba(148,163,184,.1),transparent 48%),linear-gradient(180deg,#06060b,#0f0c1d 55%,#090812); --world-shadow: 0 18px 52px rgba(0,0,0,.7),0 0 24px rgba(139,92,246,.1); }
-/* 04 — Cosmic Galaxy: starfield and cyan/violet space */
-[data-theme="cosmic-galaxy"] { --world-radius: 24px; --world-motion: 11s; --world-atmosphere: radial-gradient(2px 2px at 18% 26%,#fff8,transparent 2px),radial-gradient(1px 1px at 72% 18%,#fff9,transparent 2px),radial-gradient(2px 2px at 88% 72%,#b9c9ff9c,transparent 2px),radial-gradient(ellipse at 20% 0%,rgba(124,58,237,.3),transparent 48%),radial-gradient(ellipse at 90% 100%,rgba(56,189,248,.2),transparent 48%),linear-gradient(160deg,#07060d,#0b1230 55%,#120a2e); }
-/* 05 — Dark Sakura: rose-gold petal light */
-[data-theme="dark-sakura"] { --world-radius: 28px; --world-motion: 12s; --world-atmosphere: radial-gradient(ellipse at 15% 12%,rgba(244,114,182,.2),transparent 40%),radial-gradient(ellipse at 82% 85%,rgba(192,132,252,.18),transparent 44%),radial-gradient(12px 12px at 20% 34%,rgba(251,207,232,.12),transparent 100%),linear-gradient(145deg,#0d0714,#1a0f1f 60%,#150818); }
-/* 06 — Inferno: ember gold streaks on charred glass */
-[data-theme="inferno"] { --world-radius: 18px; --world-edge: 1px solid rgba(245,158,11,.32); --world-motion: 6s; --world-atmosphere: radial-gradient(ellipse at 50% 110%,rgba(249,115,22,.24),transparent 48%),radial-gradient(ellipse at 8% 0%,rgba(245,158,11,.18),transparent 38%),linear-gradient(160deg,#0c0705,#1a0d08 55%,#120806); }
-/* 07 — Moonlight: silver runes, midnight blue */
-[data-theme="moonlight"] { --world-radius: 24px; --world-edge: 1px solid rgba(226,232,240,.3); --world-motion: 18s; --world-atmosphere: radial-gradient(ellipse at 75% 5%,rgba(226,232,240,.16),transparent 45%),radial-gradient(ellipse at 0% 100%,rgba(147,197,253,.14),transparent 45%),linear-gradient(145deg,#070a12,#0f1628 58%,#0a0f1c); }
-/* 08 — Dragon Realm: antique gilded hoard */
-[data-theme="dragon-realm"] { --world-radius: 20px; --world-edge: 1px solid rgba(212,175,55,.36); --world-motion: 14s; --world-atmosphere: radial-gradient(ellipse at 50% -10%,rgba(212,175,55,.22),transparent 45%),radial-gradient(ellipse at 90% 90%,rgba(180,83,9,.14),transparent 48%),linear-gradient(135deg,#080604,#16100a 50%,#100b06); --world-shadow: 0 18px 52px rgba(0,0,0,.7),0 0 24px rgba(212,175,55,.1); }
-/* 09 — Crystal Abyss: cyan facets and refraction */
-[data-theme="crystal-abyss"] { --world-radius: 22px; --world-edge: 1px solid rgba(34,211,238,.34); --world-motion: 8s; --world-atmosphere: radial-gradient(ellipse at 18% 10%,rgba(34,211,238,.18),transparent 45%),radial-gradient(ellipse at 90% 90%,rgba(14,116,144,.22),transparent 50%),linear-gradient(145deg,#040a12,#0a1a2a 55%,#06121e); }
-/* 10 — Eclipse: blackened solar disc, restrained amber */
-[data-theme="eclipse"] { --world-radius: 18px; --world-edge: 1px solid rgba(251,191,36,.32); --world-motion: 24s; --world-atmosphere: radial-gradient(circle at 82% 12%,rgba(251,191,36,.12) 0 9%,transparent 9.5% 13%,rgba(251,191,36,.08) 13.5% 14%,transparent 14.5%),linear-gradient(160deg,#070707,#111114 60%,#0a0a0a); }
-/* 11 — Celestial Dawn: sunlit parchment, gilded edge */
-[data-theme="celestial-dawn"] { --world-radius: 26px; --world-edge: 1px solid rgba(180,140,40,.3); --world-motion: 18s; --world-atmosphere: radial-gradient(ellipse at 50% -15%,rgba(212,175,55,.24),transparent 48%),radial-gradient(ellipse at 90% 90%,rgba(124,58,237,.1),transparent 46%),linear-gradient(160deg,#f7f4ec,#efeaf7 58%,#fffdf8); --world-shadow: 0 16px 42px rgba(80,50,140,.12); }
-/* 12 — Crystal Bloom: rose-quartz glass, gold trim */
-[data-theme="crystal-bloom"] { --world-radius: 30px; --world-edge: 1px solid rgba(192,38,211,.26); --world-motion: 13s; --world-atmosphere: radial-gradient(ellipse at 18% 20%,rgba(192,38,211,.16),transparent 42%),radial-gradient(ellipse at 85% 90%,rgba(212,175,55,.14),transparent 46%),linear-gradient(145deg,#fdf2fa,#fff 58%,#fae8ff); --world-shadow: 0 16px 44px rgba(140,60,180,.12); }
-/* 13 — Sakura Dream: blush parchment, gilded halos */
-[data-theme="sakura-dream"] { --world-radius: 30px; --world-edge: 1px solid rgba(219,39,119,.26); --world-motion: 15s; --world-atmosphere: radial-gradient(ellipse at 8% 8%,rgba(249,168,212,.24),transparent 42%),radial-gradient(ellipse at 90% 80%,rgba(212,175,55,.14),transparent 45%),linear-gradient(145deg,#fff5f8,#fff 60%,#ffe4ec); --world-shadow: 0 14px 38px rgba(180,60,120,.1); }
-/* 14 — Angelic Sky: pearl parchment, blue halos, gold line */
-[data-theme="angelic-sky"] { --world-radius: 24px; --world-edge: 1px solid rgba(37,99,235,.26); --world-motion: 20s; --world-atmosphere: radial-gradient(ellipse at 50% 0%,rgba(191,219,254,.4),transparent 48%),radial-gradient(ellipse at 90% 90%,rgba(212,175,55,.12),transparent 48%),linear-gradient(160deg,#f0f7ff,#fff 55%,#e0efff); --world-shadow: 0 16px 40px rgba(50,90,160,.1); }
-/* 15 — Frozen Kingdom: ice glass, gilded frost */
-[data-theme="frozen-kingdom"] { --world-radius: 20px; --world-edge: 1px solid rgba(2,132,199,.28); --world-motion: 16s; --world-atmosphere: radial-gradient(ellipse at 20% 0%,rgba(186,230,253,.42),transparent 42%),radial-gradient(ellipse at 85% 90%,rgba(212,175,55,.12),transparent 46%),linear-gradient(135deg,#f0f9ff,#fff 55%,#e0f2fe); --world-shadow: 0 16px 42px rgba(40,110,160,.1); }
-/* 16 — Golden Fantasy: parchment and gilded trim */
-[data-theme="golden-fantasy"] { --world-radius: 22px; --world-edge: 1px solid rgba(212,175,55,.34); --world-motion: 22s; --world-atmosphere: radial-gradient(ellipse at 50% 0%,rgba(253,230,138,.42),transparent 45%),linear-gradient(145deg,#fffbeb,#fff 58%,#f8f0d8); --world-shadow: 0 18px 42px rgba(160,120,30,.14); }
-/* 17 — Enchanted Forest: moss parchment, gold fireflies */
-[data-theme="enchanted-forest"] { --world-radius: 24px; --world-edge: 1px solid rgba(21,128,61,.28); --world-motion: 10s; --world-atmosphere: radial-gradient(ellipse at 10% 10%,rgba(134,239,172,.3),transparent 40%),radial-gradient(ellipse at 90% 90%,rgba(212,175,55,.14),transparent 45%),linear-gradient(145deg,#f0fdf4,#fff 58%,#e7f9eb); --world-shadow: 0 16px 42px rgba(40,120,70,.1); }
-/* 18 — Aurora Light: mint, violet and gold curtains */
-[data-theme="aurora-light"] { --world-radius: 28px; --world-edge: 1px solid rgba(15,118,110,.28); --world-motion: 7s; --world-atmosphere: radial-gradient(ellipse at 10% 0%,rgba(94,234,212,.3),transparent 42%),radial-gradient(ellipse at 90% 0%,rgba(124,58,237,.16),transparent 44%),radial-gradient(ellipse at 50% 100%,rgba(212,175,55,.1),transparent 46%),linear-gradient(145deg,#f0fdfa,#fff 55%,#f5f3ff); --world-shadow: 0 16px 44px rgba(30,120,110,.1); }
-/* 19 — Fairy Garden: lilac parchment, mint and gold */
-[data-theme="fairy-garden"] { --world-radius: 30px; --world-edge: 1px solid rgba(162,28,175,.26); --world-motion: 9s; --world-atmosphere: radial-gradient(ellipse at 15% 10%,rgba(240,171,252,.3),transparent 40%),radial-gradient(ellipse at 85% 85%,rgba(187,247,208,.24),transparent 44%),radial-gradient(ellipse at 50% 0%,rgba(212,175,55,.1),transparent 44%),linear-gradient(145deg,#fdf4ff,#fff 56%,#f0fdf4); --world-shadow: 0 16px 44px rgba(160,60,180,.1); }
-/* 20 — Moonlit Garden: twilight parchment, gilded moonlight */
-[data-theme="moonlit-garden"] { --world-radius: 26px; --world-edge: 1px solid rgba(79,70,229,.26); --world-motion: 14s; --world-atmosphere: radial-gradient(ellipse at 25% 0%,rgba(199,210,254,.34),transparent 44%),radial-gradient(ellipse at 85% 100%,rgba(212,175,55,.12),transparent 45%),linear-gradient(145deg,#f5f7fb,#fff 58%,#e8ecf5); --world-shadow: 0 16px 42px rgba(60,60,140,.1); }
-/* Bonus — Ai Motion Visual: kinetic cobalt/magenta on obsidian */
-[data-theme="ai-motion-visual"] { --world-radius: 16px; --world-edge: 1px solid rgba(211,55,208,.32); --world-motion: 5s; --world-atmosphere: radial-gradient(ellipse at 10% 12%,rgba(217,70,239,.22),transparent 38%),radial-gradient(ellipse at 85% 85%,rgba(34,211,238,.2),transparent 42%),radial-gradient(ellipse at 50% 50%,rgba(124,58,237,.1),transparent 60%),linear-gradient(145deg,#05070a,#0c1020 55%,#0a0618); --world-pattern: linear-gradient(120deg,transparent 48%,rgba(211,55,208,.03) 50%,transparent 52%); }
-
-/* Decorative theme-specific finish applied consistently to every page */
-[data-theme="dark-void"] .card, [data-theme="eclipse"] .card { border-style: solid; }
-[data-theme="dragon-realm"] .card, [data-theme="golden-fantasy"] .card { border-top-color: var(--accent); }
-[data-theme="crystal-abyss"] .card, [data-theme="frozen-kingdom"] .card { backdrop-filter: blur(24px) saturate(170%); }
-[data-theme="sakura-dream"] .new-chat, [data-theme="fairy-garden"] .new-chat { border-radius: 999px; }
-[data-theme="inferno"] .btn-primary { background-image: linear-gradient(135deg,#b45309,#f59e0b); }
-[data-theme="ai-motion-visual"] .greeting h1 { letter-spacing: -.02em; text-transform: uppercase; }
-[data-theme="moonlight"] .msg.ai .bubble { backdrop-filter: blur(24px); }
-[data-theme="celestial-dawn"] .msg.user .bubble, [data-theme="crystal-bloom"] .msg.user .bubble { background: linear-gradient(135deg,var(--accent-strong),var(--accent),var(--lavender)); }
-[data-theme="dark-void"] .nav-item.active { outline: 1px solid var(--border-strong); outline-offset: -1px; }
-[data-theme="dragon-realm"] .brand-mark { border-radius: 5px; }
-[data-theme="crystal-abyss"] .greeting-mark { transform: rotate(45deg); }
-[data-theme="crystal-abyss"] .greeting-mark svg { transform: rotate(-45deg); }
-[data-theme="eclipse"] .brand-mark { border-radius: 50%; }
-[data-theme="golden-fantasy"] .page-head h1 { text-shadow: 0 1px 0 #fff; }
-[data-theme="enchanted-forest"] .card.clickable:hover { transform: translateY(-2px); }
-[data-theme="cosmic-galaxy"] .composer { border-color: rgba(56,189,248,.35); }
 [data-theme="mystic-purple"] .composer:focus-within { animation: magicalGlow 3s ease-in-out infinite; }
-[data-theme="shadow-realm"] .composer { box-shadow: inset 0 0 0 1px rgba(139,92,246,.12), 0 18px 52px rgba(0,0,0,.7); }
-[data-theme="aurora-light"] .topbar { background-image: linear-gradient(90deg,rgba(204,251,241,.65),rgba(255,255,255,.6),rgba(237,233,254,.65)); }
-[data-theme="sakura-dream"] .topbar { background-image: linear-gradient(90deg,rgba(252,231,243,.7),rgba(255,255,255,.6),rgba(253,242,248,.7)); }
-[data-theme="moonlit-garden"] .sidebar { background-image: linear-gradient(180deg,rgba(238,242,255,.8),rgba(245,247,251,.8)); }
-[data-theme="fairy-garden"] .theme-preview { border-radius: 26px; }
 
 /* Responsive and accessibility guardrails */
 @media (max-width: 700px) {
