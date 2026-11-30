@@ -41,12 +41,12 @@ Live app: `https://aether-ai-coi.pages.dev`
 
 ## Open items
 
-- `attachments` has **0 rows**: upload, PDF/DOCX extraction and download flows are live in code but not exercised end-to-end.
+- `attachments` has **0 rows**: upload, PDF/DOCX extraction and download flows are live in code but not exercised end-to-end. Live test blocked: Supabase email rate limit prevents creating a test user and no test credentials are available. RLS policies and bucket config verified.
 - Image generation has not been exercised end-to-end against `image` v1.
 - Cross-user RLS isolation has not been tested with two real signed-in accounts.
 - Android/mobile performance, installability and the earlier blank-screen hang are not fully verified.
 - Supabase Auth leaked-password protection is still disabled (dashboard setting).
-- `Workers Builds: aether-ai` failure is unexplained.
+- `Workers Builds: aether-ai` failure diagnosed: it is a separate Cloudflare Workers project (not Pages) connected to this repo. The repo has no `wrangler.toml` or Worker entrypoint, so that build cannot succeed. Pages deploys successfully. Fix requires disconnecting the Workers Git integration in the Cloudflare dashboard (token lacks scope; cannot be done via MCP).
 - Draft PR #1 needs a decision: rebase onto `backend-deploy` or close.
 - Security Advisor still flags the intentional authenticated-callable `has_owner()`/`is_owner()` SECURITY DEFINER helpers; grants were kept for owner-role RLS.
 
