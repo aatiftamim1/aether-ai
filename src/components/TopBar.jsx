@@ -9,7 +9,7 @@ function activeChatId() {
   return match ? decodeURIComponent(match[1]) : null;
 }
 
-function TopBar({ title, onToggleSidebar, model, onModelChange, showModel = true }) {
+function TopBar({ title, onToggleSidebar, model, onModelChange, showModel = true, onNewChat, onToggleInspector, inspectorOpen = false }) {
   const [shareMsg, setShareMsg] = useState('');
   const handleShare = useCallback(async () => {
     const id = activeChatId();
@@ -36,7 +36,7 @@ function TopBar({ title, onToggleSidebar, model, onModelChange, showModel = true
 
       {showModel ? (
         <Dropdown
-          className="hide-mobile" triggerClass="dropdown-trigger model-select" label="Model selector"
+          triggerClass="dropdown-trigger model-select topbar-model" label="Model selector"
           trigger={<><Icon name="sparkles" size={14} /> {model} <Icon name="chevron-down" size={13} /></>}
         >
           {MODELS.map((m) => (
@@ -44,6 +44,31 @@ function TopBar({ title, onToggleSidebar, model, onModelChange, showModel = true
           ))}
         </Dropdown>
       ) : null}
+
+      {showModel ? (
+        <button
+          className="icon-btn"
+          title="Toggle temporary chat"
+          aria-label="Toggle temporary chat"
+          onClick={() => window.dispatchEvent(new CustomEvent('aether:chat-action', { detail: { action: 'temporary' } }))}
+        >
+          <Icon name="message" size={17} />
+        </button>
+      ) : null}
+
+      <button
+        className={`icon-btn hide-mobile ${inspectorOpen ? 'active' : ''}`}
+        title="Toggle context inspector"
+        aria-label="Toggle context inspector"
+        aria-pressed={inspectorOpen}
+        onClick={onToggleInspector}
+      >
+        <Icon name="layout" size={17} />
+      </button>
+
+      <button className="icon-btn hide-desktop" title="New chat" aria-label="New chat" onClick={onNewChat}>
+        <Icon name="plus" size={18} />
+      </button>
 
       <button className="icon-btn" title="Copy link to this conversation" aria-label="Share" onClick={handleShare}>
         <Icon name="share" size={18} />

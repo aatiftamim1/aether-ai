@@ -10,7 +10,8 @@ import './styles/components.css';
 import './styles/animations.css';
 import './styles/aether-unique.css'; // unique 'Aether Crystal' style layer
 import './styles/theme-worlds.css'; // distinct animated visual identity for every theme
-import './styles/mystic-gold.css'; // Aether Mystic signature: rune gold + obsidian glass (loaded last)
+import './styles/mystic-gold.css'; // Aether Mystic signature: rune gold + obsidian glass
+import './styles/luxury-system.css'; // exact fantasy tokens, typography, orb and loading craft (loaded last)
 
 // highlight.js theme for syntax-highlighted code blocks
 import 'highlight.js/styles/github-dark-dimmed.css';

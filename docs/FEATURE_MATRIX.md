@@ -20,7 +20,7 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | Recent chats on dashboard | Removed | Removed per user request; available in sidebar |
 | New chat shortcut | Implemented | `chatKey` remount + `#/home` |
 | Dashboard loading state | Implemented | Opening state + recent loading |
-| Dashboard empty state | Implemented | Focused welcome layout + temporary-chat mode + real capability cards, Aether Mystic spirit avatar and rune-gold frame |
+| Dashboard empty state | Implemented | Focused welcome layout + 2x2 real quick-prompt cards, utility row, spirit avatar and rune-gold frame |
 | Auto conversation title | Implemented | Derived from first user message |
 
 ## 2. New Chat
@@ -131,6 +131,8 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | Advisory-only enforcement | Implemented | Context explicitly says guidance, not commands; capped at 6000 chars |
 
 ## Verification log
+
+- `2026-11-30` — Luxury design system + 3-pane shell: exact tokens, real fonts, canvas dust, spirit orb send, inspector, mobile thumb dock, 10 new real routes. 129/129 tests, build ✅.
 
 - `2026-11-30` — Aether Mystic cinematic finish: obsidian/midnight glass, rune-gold edges, cyan spirit avatar, 19 other presets untouched. 124/124 tests, build ✅, Pages ✅ at `ac24d5f`.
 

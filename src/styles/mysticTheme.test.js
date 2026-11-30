@@ -22,16 +22,16 @@ describe('Aether Mystic signature theme', () => {
 
   it('uses obsidian midnight glass with gold accents in the default palette', () => {
     expect(themesCss).toContain('[data-theme="mystic-purple"]');
-    expect(themesCss).toMatch(/--bg: #04070f/);
-    expect(themesCss).toMatch(/--accent: #d9b45b/);
-    expect(themesCss).toMatch(/--border-strong: rgba\(230, ?195, ?107/);
-    expect(themesCss).toMatch(/--on-accent: #160f02/);
+    expect(themesCss).toMatch(/--bg: #07060d/);
+    expect(themesCss).toMatch(/--accent: #d4af37/);
+    expect(themesCss).toMatch(/--border: rgba\(212,175,55,\.22\)/);
+    expect(themesCss).toMatch(/--on-accent: #0a0710/);
   });
 
   it('ships the rune-gold finish and scopes it to the default theme', () => {
     expect(main).toContain("./styles/mystic-gold.css");
-    expect(mysticCss).toContain('--rune-gold: #e6c36b');
-    expect(mysticCss).toContain('--rune-cyan: #7fe6ff');
+    expect(mysticCss).toContain('--rune-gold: #d4af37');
+    expect(mysticCss).toContain('--rune-cyan: #38bdf8');
     for (const selector of [
       '[data-theme="mystic-purple"] .sidebar',
       '[data-theme="mystic-purple"] .composer:focus-within',

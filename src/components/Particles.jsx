@@ -1,31 +1,62 @@
-import { useMemo } from 'react';
+import { useEffect, useRef } from 'react';
 
-// Limited-area subtle crystal particles. Purely decorative, never blocks input.
-export default function Particles({ count = 14 }) {
-  const dots = useMemo(
-    () =>
-      Array.from({ length: count }, (_, i) => ({
-        left: Math.random() * 100,
-        top: Math.random() * 100,
-        dur: 4 + Math.random() * 5,
-        delay: Math.random() * 5,
-        size: 2 + Math.random() * 2,
-      })),
-    [count]
-  );
-  return (
-    <div className="particles" aria-hidden="true">
-      {dots.map((d, i) => (
-        <span
-          key={i}
-          className="particle"
-          style={{
-            left: `${d.left}%`, top: `${d.top}%`,
-            width: d.size, height: d.size,
-            animationDuration: `${d.dur}s`, animationDelay: `${d.delay}s`,
-          }}
-        />
-      ))}
-    </div>
-  );
+// Ambient golden dust motes on a real canvas. Decorative only: no input
+// interception, disabled entirely for reduced-motion users.
+export default function Particles({ count = 60, opacity = 0.15 }) {
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return undefined;
+
+    let width = 0;
+    let height = 0;
+    let frame = 0;
+    let motes = [];
+
+    const seed = () => Array.from({ length: count }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: 0.6 + Math.random() * 1.5,
+      speed: 0.08 + Math.random() * 0.22,
+      phase: Math.random() * Math.PI * 2,
+      alpha: 0.35 + Math.random() * 0.65,
+    }));
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      motes = seed();
+    };
+
+    const draw = () => {
+      ctx.clearRect(0, 0, width, height);
+      for (const mote of motes) {
+        mote.y -= mote.speed;
+        mote.x += Math.sin(mote.y * 0.006 + mote.phase) * 0.09;
+        if (mote.y < -4) { mote.y = height + 4; mote.x = Math.random() * width; }
+        ctx.beginPath();
+        ctx.arc(mote.x, mote.y, mote.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(212, 175, 55, ${mote.alpha})`;
+        ctx.fill();
+      }
+      frame = requestAnimationFrame(draw);
+    };
+
+    resize();
+    window.addEventListener('resize', resize);
+    frame = requestAnimationFrame(draw);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', resize);
+    };
+  }, [count]);
+
+  return <canvas ref={canvasRef} className="particles-canvas" style={{ opacity }} aria-hidden="true" />;
 }

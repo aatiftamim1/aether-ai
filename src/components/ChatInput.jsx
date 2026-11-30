@@ -5,7 +5,7 @@ import { MODELS } from '../data/navigation.js';
 import { uploadAttachment, readImageForAI, extractText, rememberAttachmentContent } from '../services/attachmentService.js';
 
 // Premium floating chat input, backed by real upload/search/image/voice actions.
-function ChatInputImpl({ onSend, model, onModelChange, disabled, conversationId, onCancelUpload, agents = [], agent = null, onAgentChange }, ref) {
+function ChatInputImpl({ onSend, model, onModelChange, disabled, thinking = false, conversationId, onCancelUpload, agents = [], agent = null, onAgentChange }, ref) {
   const [text, setText] = useState('');
   const [webSearch, setWebSearch] = useState(false);
   const [imageMode, setImageMode] = useState(false);
@@ -30,6 +30,18 @@ function ChatInputImpl({ onSend, model, onModelChange, disabled, conversationId,
     openAttachments: () => fileRef.current?.click(),
     startVoice: () => startVoice(),
     openAgentSelector: () => setAgentOpenSignal((n) => n + 1),
+    // Quick-prompt cards prefill the real composer; nothing is auto-sent.
+    setDraft: (draft = '', options = {}) => {
+      setText(draft);
+      if (typeof options.imageMode === 'boolean') setImageMode(options.imageMode);
+      if (typeof options.webSearch === 'boolean') setWebSearch(options.webSearch);
+      setAttachMsg(options.imageMode ? 'Image mode: your next message will generate an image.' : '');
+      requestAnimationFrame(() => {
+        taRef.current?.focus();
+        if (taRef.current) taRef.current.style.height = 'auto';
+        if (taRef.current) taRef.current.style.height = `${Math.min(taRef.current.scrollHeight, 160)}px`;
+      });
+    },
     clearModes: () => { setImageMode(false); setWebSearch(false); setAttachMsg(''); },
   }), []);
 
@@ -149,7 +161,9 @@ function ChatInputImpl({ onSend, model, onModelChange, disabled, conversationId,
             <button className="icon-btn tooltip composer-mic" data-tip="Voice input" aria-label="Voice input" type="button" onClick={startVoice}>
               <Icon name="mic" size={18} />
             </button>
-            <button className="orb tooltip composer-send" data-tip="Send" aria-label="Send" type="button" onClick={submit} disabled={disabled || (!text.trim() && attachments.length === 0)}>
+            <button className={`orb tooltip composer-send ${thinking ? 'thinking' : ''}`} data-tip="Send" aria-label="Send" type="button" onClick={submit} disabled={disabled || (!text.trim() && attachments.length === 0)}>
+              <span className="orb-core" aria-hidden="true" />
+              <span className="orb-runes" aria-hidden="true" />
               <Icon name="send" size={17} />
             </button>
           </span>

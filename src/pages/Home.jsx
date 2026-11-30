@@ -36,7 +36,9 @@ export default function Home({ model, onModelChange }) {
   const messagesRef = useRef(messages);
   const convRef = useRef(conv);
   const streamingRef = useRef(streaming);
+  const agentsRef = useRef([]);
   const [savedFlash, setSavedFlash] = useState(false);
+  const [recentError, setRecentError] = useState('');
   const [opening, setOpening] = useState(false);
   const [agent, setAgent] = useState(null);
   const [agents, setAgents] = useState([]);
@@ -61,6 +63,7 @@ export default function Home({ model, onModelChange }) {
   useEffect(() => { messagesRef.current = messages; }, [messages]);
   useEffect(() => { convRef.current = conv; }, [conv]);
   useEffect(() => { streamingRef.current = streaming; }, [streaming]);
+  useEffect(() => { agentsRef.current = agents; }, [agents]);
 
   const withPreviews = useCallback(async (list) => Promise.all((list || []).map(async (message) => {
     const attachments = message.attachments || [];
@@ -109,13 +112,42 @@ export default function Home({ model, onModelChange }) {
     previousMessageCountRef.current = messages.length;
   }, [messages.length, streaming]);
 
+  // Publish real session context for the desktop inspector panel.
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('aether:context', {
+      detail: {
+        agent: agent ? { id: agent.id, name: agent.name, avatar: agent.avatar, tools: agent.tools || [] } : null,
+        agents: agents.map((a) => ({ id: a.id, name: a.name, avatar: a.avatar })),
+        project: project ? { id: project.id, name: project.name, files: project.files || [] } : null,
+        skills: activeSkills.map((s) => ({ slug: s.slug, name: s.name, description: s.description })),
+        conversation: conv ? { id: conv.id, title: conv.title, temporary: !!conv.temporary } : null,
+        messageCount: messages.length,
+        attachmentCount: messages.reduce((sum, m) => sum + (m.attachments?.length || 0), 0),
+        transcript: messages.slice(-20).map((m) => `${m.role === 'user' ? 'You' : 'Aether'}: ${String(m.content || '').slice(0, 1200)}`),
+        streaming,
+        temporary,
+      },
+    }));
+  }, [agent, agents, project, activeSkills, conv, messages.length, streaming, temporary]);
+
+  // Agent switcher in the inspector changes the same real composer agent.
+  useEffect(() => {
+    const onSelect = (event) => {
+      const id = event?.detail?.agentId;
+      const found = agentsRef.current.find((a) => a.id === id || (!id && a.isDefault));
+      setAgent(found || null);
+    };
+    window.addEventListener('aether:agent-select', onSelect);
+    return () => window.removeEventListener('aether:agent-select', onSelect);
+  }, []);
+
   // Open a conversation selected from Search/History without duplicating chat state.
   useEffect(() => {
     let active = true;
     async function openFromHash() {
       const match = (location.hash || '').match(/#\/home\?(?:.*&)?chat=([^&]+)/);
       if (!match) {
-        if (active) { setConv(null); setMessages([]); setTemporary(false); setOpening(false); setProject(null); }
+        if (active) { setConv(null); setMessages([]); setTemporary(false); setOpening(false); setProject(null); setRecentError(''); }
         return;
       }
       setOpening(true);
@@ -391,6 +423,8 @@ export default function Home({ model, onModelChange }) {
         if (!current) return;
         if (!window.confirm(`Delete “${current.title || 'New Chat'}” and all of its messages?`)) return;
         deleteConversation(current.id).then(() => resetChat()).catch((error) => pushError(`[Delete error] ${error?.message || 'Unable to delete.'}`));
+      } else if (action === 'temporary') {
+        setTemporary((t) => !t);
       }
     };
     window.addEventListener('aether:chat-action', handler);
@@ -423,13 +457,26 @@ export default function Home({ model, onModelChange }) {
 
   const toggleTemporary = useCallback(() => { setTemporary((t) => !t); }, []);
 
-  const capabilities = [
-    { icon: 'message', label: 'Start chatting', desc: 'Type your first message', run: () => composerRef.current?.focusComposer() },
-    { icon: 'image', label: 'Image generation', desc: 'Create art from a prompt', run: () => { composerRef.current?.setImageModeEnabled(true); composerRef.current?.focusComposer(); } },
-    { icon: 'globe', label: 'Web search', desc: 'Ground answers in live results', run: () => { composerRef.current?.setWebSearchEnabled(true); composerRef.current?.focusComposer(); } },
-    { icon: 'paperclip', label: 'File attachments', desc: 'Upload a document to discuss', run: () => composerRef.current?.openAttachments() },
-    { icon: 'mic', label: 'Voice input', desc: 'Dictate your message', run: () => composerRef.current?.startVoice() },
-    { icon: 'bot', label: 'AI agents', desc: 'Choose a specialist', run: () => composerRef.current?.openAgentSelector() },
+  // Quick prompts prefill the real composer; the user still sends them.
+  const quickPrompts = [
+    {
+      icon: 'wand', label: 'Build a website', desc: 'Plan and scaffold a responsive app',
+      prompt: 'Plan and build a responsive website. Start by asking me for the purpose, audience, and pages, then provide the structure and code.',
+    },
+    {
+      icon: 'shield', label: 'Audit security', desc: 'Review code in authorized scope',
+      prompt: 'Review the following code for security issues. Only assess systems I own or am explicitly authorized to test, and explain each fix.',
+    },
+    {
+      icon: 'image', label: 'Generate art', desc: 'Create art from a prompt',
+      prompt: 'A luminous celestial library with obsidian shelves, golden runes and floating cyan dust, cinematic luxury concept art.',
+      options: { imageMode: true },
+    },
+    {
+      icon: 'chart', label: 'Business strategy', desc: 'Research a go-to-market plan',
+      prompt: 'Research current market signals and outline a practical go-to-market strategy for a small AI software product.',
+      options: { webSearch: true },
+    },
   ];
 
   return (
@@ -437,8 +484,11 @@ export default function Home({ model, onModelChange }) {
       <Particles count={12} />
       <div className="chat-scroll">
         {opening ? (
-          <div className="chat-inner" style={{ display: 'grid', placeItems: 'center', minHeight: '40vh' }}>
+          <div className="chat-inner" style={{ display: 'grid', placeItems: 'center', minHeight: '40vh', gap: 12 }}>
+            <span className="spinner" aria-hidden="true" />
             <p className="muted">Opening conversation…</p>
+            <div className="skeleton skeleton-line" aria-hidden="true" />
+            <div className="skeleton skeleton-line short" aria-hidden="true" />
           </div>
         ) : empty ? (
           <MagicReveal className="welcome-shell">
@@ -459,19 +509,33 @@ export default function Home({ model, onModelChange }) {
               </div>
 
               <div className="capability-head">
-                <span>Spells &amp; abilities</span>
+                <span>Quick spells</span>
                 <span className="capability-line" />
               </div>
-              <div className="capability-grid">
-                {capabilities.map((cap) => (
-                  <button key={cap.label} type="button" className="capability-card" onClick={cap.run}>
-                    <span className="capability-icon"><Icon name={cap.icon} size={17} /></span>
+              <div className="prompt-grid">
+                {quickPrompts.map((prompt) => (
+                  <button
+                    key={prompt.label}
+                    type="button"
+                    className="prompt-card"
+                    onClick={() => composerRef.current?.setDraft(prompt.prompt, prompt.options || {})}
+                  >
+                    <span className="prompt-icon"><Icon name={prompt.icon} size={17} /></span>
                     <span className="capability-copy">
-                      <strong>{cap.label}</strong>
-                      <small>{cap.desc}</small>
+                      <strong>{prompt.label}</strong>
+                      <small>{prompt.desc}</small>
                     </span>
                   </button>
                 ))}
+              </div>
+
+              <div className="welcome-utilities" aria-label="Composer utilities">
+                <button className="mini-btn" title="Focus composer" aria-label="Focus composer" type="button" onClick={() => composerRef.current?.focusComposer()}><Icon name="message" size={15} /></button>
+                <button className="mini-btn" title="Image mode" aria-label="Image mode" type="button" onClick={() => { composerRef.current?.setImageModeEnabled(true); composerRef.current?.focusComposer(); }}><Icon name="image" size={15} /></button>
+                <button className="mini-btn" title="Web search" aria-label="Web search" type="button" onClick={() => { composerRef.current?.setWebSearchEnabled(true); composerRef.current?.focusComposer(); }}><Icon name="globe" size={15} /></button>
+                <button className="mini-btn" title="Attach file" aria-label="Attach file" type="button" onClick={() => composerRef.current?.openAttachments()}><Icon name="paperclip" size={15} /></button>
+                <button className="mini-btn" title="Voice input" aria-label="Voice input" type="button" onClick={() => composerRef.current?.startVoice()}><Icon name="mic" size={15} /></button>
+                <button className="mini-btn" title="AI agents" aria-label="AI agents" type="button" onClick={() => composerRef.current?.openAgentSelector()}><Icon name="bot" size={15} /></button>
               </div>
 
               <button type="button" className="welcome-link" onClick={() => { location.hash = '#/settings'; }}>
@@ -517,6 +581,7 @@ export default function Home({ model, onModelChange }) {
               <div className="msg ai"><span className="msg-avatar spirit-avatar"><Icon name="sparkles" size={15} /></span>
                 <div className="bubble typing glass"><span /><span /><span /></div></div>
             ) : null}
+            {recentError ? <div className="note-pill error-pill" style={{ margin: '0 auto' }} role="alert">{recentError}</div> : null}
             {savedFlash ? <div className="note-pill" style={{ margin: '0 auto' }}><Icon name="check" size={12} /> Saved</div> : null}
             <div ref={endRef} />
           </div>
@@ -526,7 +591,7 @@ export default function Home({ model, onModelChange }) {
       <div style={{ display: 'flex', justifyContent: 'center', gap: 8, padding: '0 16px' }}>
         {streaming ? <button className="btn btn-outline btn-sm" onClick={stop}><Icon name="x" size={13} /> Stop generation</button> : null}
       </div>
-      <ChatInput ref={composerRef} onSend={send} model={model} onModelChange={onModelChange} disabled={streaming} conversationId={conv?.id || null} agents={agents} agent={agent} onAgentChange={setAgent} />
+      <ChatInput ref={composerRef} onSend={send} model={model} onModelChange={onModelChange} disabled={streaming} thinking={streaming} conversationId={conv?.id || null} agents={agents} agent={agent} onAgentChange={setAgent} />
     </div>
   );
 }

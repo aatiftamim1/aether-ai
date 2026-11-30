@@ -455,3 +455,28 @@ Verified branch commit at start of this snapshot: `c3b5f6b703fdd6592f845e07a6ed7
 - CI for `ac24d5f`: frontend build ✅, Edge typecheck ✅, Cloudflare Pages ✅. Workers Builds ❌ unrelated separate Workers project.
 - Cloudflare Pages preview: `https://59f611e0.aether-ai-coi.pages.dev`.
 - Production bundle `/assets/index-PROyYUPq.js` + CSS `/assets/index-DgLWWF5n.css` verified: rune-gold tokens, theme-scoped borders, rune band, spirit avatar, reduced-motion guard, AETHER name, and “Spells & abilities” label present; no AURORA rename in shipped JS.
+
+---
+
+## Luxury Fantasy Design System + Three-Pane Shell — 2026-11-30
+
+### Design system
+- Exact tokens added in `src/styles/luxury-system.css`: Void Obsidian `#07060D`, Midnight Velvet `#0F0C1D`, Arcane Glass `rgba(22,18,42,.65)` + `blur(20px)`, Celestial Gold `#D4AF37 → #F3E5AB`, Ethereal Cyan `#38BDF8`, Mystic Violet `#7C3AED`, starlight/silver/muted text, `rgba(212,175,55,.22)` hairline borders.
+- Real webfonts loaded in `index.html`: Cinzel, Cormorant Garamond, Plus Jakarta Sans, JetBrains Mono (with system fallbacks). Body 15px / 1.65; display headings uppercase 0.08em.
+- `Particles.jsx` replaced with a real golden-dust `<canvas>` layer at 0.15 opacity, `requestAnimationFrame`, resize handling and a `prefers-reduced-motion` opt-out.
+- Arcane card hover lifts `-2px`, gold border shifts to `rgba(212,175,55,.65)`, and a cursor-following radial spotlight is driven by a real `pointermove` listener in `App.jsx`.
+- Spirit orb send button: layered cyan-violet core + rotating gold rune ring; spins faster while AI is streaming (`thinking` prop). Loading states replaced with constellation-ring spinner and golden shimmer skeletons.
+
+### Layout / navigation
+- Desktop `≥1280px`: 3-pane shell — existing sidebar, fluid center workspace, new 320px `ContextPanel` (toggle in top bar, persisted).
+- Tablet `768–1279px`: inspector becomes a right slide-over sheet; sidebar remains the existing off-canvas drawer.
+- Mobile `<768px`: dedicated 54px top bar with compact model pill, and a fixed 64px glassmorphic 5-tab thumb dock (Home / Explore / New Chat / Saved / Profile) with 48px+ touch targets and safe-area padding.
+- Sidebar regrouped into CORE / STUDIOS / COMMERCE / ARCHIVES / CONFIG. Previously unreachable real pages are now routed: Explore, Agents, Projects, Software Studio, Image & Media, Cyber Lab, Business, Library, Saved, History.
+- Welcome screen now has a 2x2 luxury quick-prompt grid; each card prefills the real composer via `setDraft()` (with image/web modes) and the user still sends it. Composer utility row keeps real image, search, attach, voice and agent actions.
+- Inspector shows only real session state (agent, agent switcher, project, active skills, attachment counts, message count, conversation copy/link). Token/credit/billing/security-score gauges are explicitly marked unavailable — no fake telemetry.
+- Fixed latent Home bug: `recentError` was used but never declared; it now renders as an alert in the conversation stream.
+
+### Verification
+- `pnpm test`: 19 test files, 129 tests passed.
+- `pnpm build`: production build passed (CSS `index-0BUTGxUF.css`, JS `index-B7jOgYeb.js`).
+- CI / Cloudflare Pages verification pending for this commit.
