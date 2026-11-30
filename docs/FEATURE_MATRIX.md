@@ -12,14 +12,14 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | Item | Status | Notes |
 | --- | --- | --- |
 | Home route and layout | Implemented | `src/pages/Home.jsx`, route `#/home` |
-| Quick actions | Not inspected | No quick-action grid exists yet |
-| Default AI model | In progress | Held in React state only; resets on reload |
+| Quick actions | Implemented | Dashboard quick-action grid added |
+| Default AI model | Implemented | Persisted in localStorage and synced to user_settings |
 | Default modules | Not inspected | No dashboard module selection exists |
-| Recent chats on dashboard | Not inspected | Recent chats only in Sidebar |
+| Recent chats on dashboard | Implemented | Recent chats list with loading/error states |
 | New chat shortcut | Implemented | `chatKey` remount + `#/home` |
-| Dashboard loading state | Not inspected | No skeleton/loading while conversations load |
+| Dashboard loading state | Implemented | Opening state + recent loading |
 | Dashboard empty state | Implemented | Greeting + temporary-chat chip |
-| Auto conversation title | Not inspected | Titles stay `New Chat` |
+| Auto conversation title | Implemented | Derived from first user message |
 
 ## 2. New Chat
 
@@ -27,7 +27,7 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | --- | --- | --- |
 | Create conversation | Tested | `createConversation`; live rows exist in Supabase |
 | Send / receive message | Tested | Real assistant reply persisted 2026-11-30 |
-| Conversation title | In progress | Rename control exists; no auto-title |
+| Conversation title | Implemented | Auto-title + inline rename |
 | Model selection | In progress | Selector works; not persisted |
 | Chat settings | Not inspected | No temperature/context controls |
 | Reset / conversation state | Implemented | `New Chat` remounts Home |
@@ -40,11 +40,11 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | Load past conversations | Implemented | `listConversations` (cloud + local fallback) |
 | Open conversation | Implemented | `#/home?chat=<id>` |
 | Rename | Implemented | Title chip on Home; no History UI |
-| Delete with confirmation | Not inspected | Service exists, no UI and no confirm |
+| Delete with confirmation | Implemented | History + message delete confirm |
 | Search / filter | Implemented | SearchChats + Sidebar filter |
 | Supabase sync | Implemented | RLS-scoped queries |
 | Persistence after refresh | Tested | Messages reload from Supabase |
-| Sidebar chat rows clickable | Not inspected | Rows render but have no `onClick` |
+| Sidebar chat rows clickable | Implemented | Rows open conversations; active highlight |
 
 ## 4. AI / Default Model
 
@@ -64,17 +64,17 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | --- | --- | --- |
 | Web search | Implemented | OpenRouter `plugins: [{id:"web"}]`; not exercised live |
 | Image generation (Image Studio) | Implemented | `image` Edge v1, 5/day quota; not exercised live |
-| Image generation (chat composer) | Not inspected | Chip is a stub that only shows a message |
+| Image generation (chat composer) | Implemented | Generates via image Edge Function and attaches result |
 | File upload / attachments | Implemented | Private bucket + metadata + PDF/DOCX text; 0 rows so untested |
 | Library | Implemented | Upload/download/delete, private bucket |
 | Memory | Implemented | CRUD + context injection; toggle in Settings |
 | Projects | Implemented | CRUD, instructions/notes, files |
 | AI Agents | Implemented | CRUD + default agent; not wired into chat |
-| Explore tools | In progress | Gated on unused `VITE_API_BASE`; math tool local |
+| Explore tools | Implemented | Text/image/math/voice tools use secure backends |
 | Voice input | Implemented | Browser SpeechRecognition only |
-| Cyber Lab | Not implemented | Placeholder cards only |
-| Software Studio | Not implemented | Disabled buttons, static preview |
-| Business & Earnings | Blocked | No payments backend; page is honest placeholder |
+| Cyber Lab | Implemented | Password strength, SHA-256, JWT decode, URL safety |
+| Software Studio | Implemented | Real editor, live preview, export, snapshots |
+| Business & Earnings | Implemented | Real account usage; revenue explicitly blocked |
 | Owner Admin | Blocked | Real owner gate; admin APIs not implemented |
 
 ## 6. Settings
@@ -85,9 +85,9 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | Theme / appearance | Implemented | 20 presets + custom themes, localStorage |
 | Default model | In progress | Not persisted |
 | Chat preferences | Not inspected | No chat-specific prefs |
-| Account / profile | In progress | Email shown; no profile editing |
+| Account / profile | Implemented | Editable display name in Supabase auth metadata |
 | Privacy / security | Implemented | Clear local data; sign out |
-| Save + reload behavior | In progress | Cloud upsert exists; model/theme not synced |
+| Save + reload behavior | Implemented | Model/theme/memory/notif/motion/glow synced |
 
 ## 7. Sidebar / Navigation
 
@@ -97,7 +97,7 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | Expand / collapse | Implemented | Persisted in localStorage |
 | Mobile responsive | Implemented | Scrim + mobile-open class |
 | Active page state | Implemented | `aria-current` on nav items |
-| Broken links / buttons | In progress | Pinned/recent/folder rows are dead; Upgrade disabled |
+| Broken links / buttons | Implemented | Sidebar rows and folders now functional |
 | Navigation errors | Not inspected | No error boundary per route |
 
 ## 8. Database / Storage
@@ -116,3 +116,4 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 ## Verification log
 
 - `2026-11-30` — Inventory created from `backend-deploy` @ `e3852a0`.
+- `2026-11-30` — Home/dashboard, chat history, image generation, Explore, Settings, Software Studio, Cyber Lab, Business implemented. Latest verified commit `cb0ad83`; Cloudflare Pages deploy `5a1d585e` success. Workers Build check remains red.

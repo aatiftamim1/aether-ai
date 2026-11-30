@@ -1,9 +1,9 @@
 # AETHER AI — Agent Progress
 
-Last live verification: **2026-11-30 07:41 PKT** (02:41 UTC)  
+Last live verification: **2026-11-30 11:40 PKT** (06:40 UTC)  
 Repository: `aatiftamim1/aether-ai`  
 Working branch: `backend-deploy`  
-Verified branch commit: `46f65759d8c1cdf2ed4b52962309e680419021ff`  
+Verified branch commit: `cb0ad83`  
 Supabase project: `fjzdiezqninvwvbeulnf`  
 Live app: `https://aether-ai-coi.pages.dev`
 
@@ -185,3 +185,32 @@ Verified branch commit at start of this snapshot: `c3b5f6b703fdd6592f845e07a6ed7
 - GitHub source and migration history were accessed through cloud APIs only; no Termux/local project work was performed.
 - Cloudflare Pages production deployment for latest commit `f1f0fb55b3cad9ce81cdd53366e89b94b00e2f1e` verified successful (deployment `5e5cf5a3`; build and deploy stages both success).
 - No signed-in browser test, real OpenRouter request, cross-user RLS test, or image-generation request has been performed.
+
+---
+
+## Feature implementation pass — 2026-11-30
+
+### Commits (in order)
+- `c1103df` feat(home): dashboard quick actions, auto titles, clickable sidebar, history CRUD
+- `9b088d5` feat(chat): real image generation, attachment previews, working Explore tools
+- `7d30387` feat(settings): cloud-sync model/theme, editable profile, notification permission
+- `586fd9e` feat(chat): inject default agent and project context into AI requests
+- `37f087d` feat(modules): real Business usage, Cyber Lab tools, Software Studio IDE
+- `cb0ad83` fix(software-studio): use available icon for preview button
+
+### What changed
+- Home dashboard now shows quick actions, recent chats, loading/empty states, and auto-titles conversations from the first message.
+- Sidebar pinned/recent/folder rows are clickable and highlight the active conversation; filters by folder and search text.
+- History page supports open, rename, pin/unpin, archive/restore, delete-with-confirmation, and date grouping.
+- Chat composer Image button now generates a real image via the authenticated image Edge Function and attaches it to the conversation.
+- Message component renders image attachments as previews with signed URLs.
+- Explore tools run against the secure chat/image backends instead of being gated on an unused `VITE_API_BASE`.
+- Settings persists model/theme/memory/notification/motion/glow to `user_settings` and supports an editable display name.
+- Sidebar shows the signed-in user's real name and email.
+- Default agents and projects inject context into AI requests; Projects can start a chat linked to a project.
+- Business shows real account usage counts; Cyber Lab and Software Studio are functional instead of placeholders.
+
+### Verification
+- CI on `cb0ad83`: install+build ✅, frontend build ✅, Edge typecheck ✅, Cloudflare Pages deploy `5a1d585e` ✅.
+- Workers Build check remains ❌ on every commit (separate Workers script `aether-ai`; Cloudflare token lacks scope to read build logs).
+- No signed-in browser test was performed by this agent; live UI paths are marked untested in `docs/FEATURE_MATRIX.md`.
