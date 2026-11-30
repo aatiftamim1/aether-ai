@@ -227,6 +227,11 @@ export async function uploadAttachment(file, { conversationId = null, onProgress
   if (signal?.aborted) throw new Error('cancelled');
   const user = await requireUser();
   const userId = user.id;
+  if (conversationId) {
+    const { data: conversation, error: conversationError } = await supabase.from('conversations')
+      .select('id').eq('id', String(conversationId)).eq('user_id', userId).maybeSingle();
+    if (conversationError || !conversation) throw new Error('conversation not found / not owned');
+  }
   const safeConv = String(conversationId || 'unassigned').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 80); // storage path only; NOT conversation_id
   const path = `${userId}/${safeConv}/${(crypto?.randomUUID?.() || String(Date.now()))}-${safeName(file.name)}`;
 
@@ -267,16 +272,22 @@ export async function linkAttachmentToMessage(attachmentId, messageId) {
   if (!attachmentId || !messageId) throw new Error('attachmentId and messageId are required');
   const user = await requireUser();
   const { data: msg, error: msgErr } = await supabase.from('messages').select('id,user_id,conversation_id').eq('id', messageId).maybeSingle();
-  const { data: att, error: attErr } = await supabase.from('attachments').select('id,user_id').eq('id', attachmentId).maybeSingle();
+  const { data: att, error: attErr } = await supabase.from('attachments').select('id,user_id,conversation_id').eq('id', attachmentId).maybeSingle();
   if (msgErr || attErr) throw new Error((msgErr || attErr).message);
   if (!msg || !att || msg.user_id !== user.id || att.user_id !== user.id) throw new Error('message or attachment not found / not owned');
-  const { error } = await supabase.from('attachments').update({ message_id: messageId, conversation_id: msg?.conversation_id || null }).eq('id', attachmentId).eq('user_id', user.id);
+  if (att.conversation_id && msg.conversation_id && att.conversation_id !== msg.conversation_id) {
+    throw new Error('attachment and message belong to different conversations');
+  }
+  const { error } = await supabase.from('attachments').update({ message_id: messageId, conversation_id: msg?.conversation_id || att.conversation_id || null }).eq('id', attachmentId).eq('user_id', user.id);
   if (error) throw new Error(error.message);
 }
 
 /** List attachments owned by the caller for a conversation (RLS-scoped). Honest; no fake. */
 export async function listAttachmentsForConversation(conversationId) {
-  await requireUser();
+  const user = await requireUser();
+  const { data: conversation, error: conversationError } = await supabase.from('conversations')
+    .select('id').eq('id', conversationId).eq('user_id', user.id).maybeSingle();
+  if (conversationError || !conversation) throw new Error('conversation not found / not owned');
   const { data, error } = await supabase.from('attachments')
     .select('id,user_id,conversation_id,message_id,storage_path,name,type,size,created_at')
     .eq('conversation_id', conversationId)
@@ -287,7 +298,10 @@ export async function listAttachmentsForConversation(conversationId) {
 
 /** List attachments owned by the caller for a message. */
 export async function listAttachmentsForMessage(messageId) {
-  await requireUser();
+  const user = await requireUser();
+  const { data: message, error: messageError } = await supabase.from('messages')
+    .select('id').eq('id', messageId).eq('user_id', user.id).maybeSingle();
+  if (messageError || !message) throw new Error('message not found / not owned');
   const { data, error } = await supabase.from('attachments')
     .select('id,user_id,conversation_id,message_id,storage_path,name,type,size,created_at')
     .eq('message_id', messageId)
