@@ -7,7 +7,7 @@ import MagicReveal from '../components/MagicReveal.jsx';
 import { GREETINGS } from '../data/mockData.js';
 import {
   createConversation, updateConversation, addMessage, updateMessage,
-  deleteMessage, deleteConversation, listConversations, getConversation, renameConversation,
+  deleteMessage, deleteConversation, getConversation, renameConversation,
   pinConversation, archiveConversation, deriveConversationTitle, notifyConversationsChanged,
 } from '../services/chatService.js';
 import { streamChat } from '../services/llm.js';
@@ -26,19 +26,6 @@ const QUICK_ACTIONS = [
   { label: 'Search chats', desc: 'Find conversations', icon: 'search', route: 'search-chats' },
 ];
 
-function timeAgo(value) {
-  const then = new Date(value).getTime();
-  if (!Number.isFinite(then)) return '';
-  const minutes = Math.round((Date.now() - then) / 60000);
-  if (minutes < 1) return 'just now';
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.round(hours / 24);
-  if (days < 7) return `${days}d ago`;
-  return new Date(then).toLocaleDateString();
-}
-
 // Main dashboard: conversation-first, ChatGPT-clean + luxury fantasy.
 // PROJECT 2: real chat service + streaming + actions + persistence.
 // NOTHING besides minimal chat lives here. AI streaming uses a provider;
@@ -56,9 +43,6 @@ export default function Home({ model, onModelChange }) {
   const convRef = useRef(conv);
   const streamingRef = useRef(streaming);
   const [savedFlash, setSavedFlash] = useState(false);
-  const [recent, setRecent] = useState([]);
-  const [recentLoading, setRecentLoading] = useState(true);
-  const [recentError, setRecentError] = useState('');
   const [opening, setOpening] = useState(false);
   const [agent, setAgent] = useState(null);
   const [agents, setAgents] = useState([]);
@@ -82,25 +66,6 @@ export default function Home({ model, onModelChange }) {
   useEffect(() => { messagesRef.current = messages; }, [messages]);
   useEffect(() => { convRef.current = conv; }, [conv]);
   useEffect(() => { streamingRef.current = streaming; }, [streaming]);
-
-  const loadRecent = useCallback(async () => {
-    setRecentError('');
-    try {
-      const rows = await listConversations();
-      setRecent(rows.filter((item) => !item.archived).slice(0, 5));
-    } catch (error) {
-      setRecentError(error?.message || 'Unable to load recent chats.');
-    } finally {
-      setRecentLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void loadRecent();
-    const onChanged = () => { void loadRecent(); };
-    window.addEventListener('aether:conversations-changed', onChanged);
-    return () => window.removeEventListener('aether:conversations-changed', onChanged);
-  }, [loadRecent]);
 
   const withPreviews = useCallback(async (list) => Promise.all((list || []).map(async (message) => {
     const attachments = message.attachments || [];

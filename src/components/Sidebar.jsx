@@ -74,11 +74,14 @@ function Sidebar({ activeRoute, onNavigate, collapsed, onToggleCollapse, onNewCh
   // Refresh when chat data changes anywhere in the app.
   useEffect(() => {
     const onChanged = () => { void refreshConversations(); void refreshLibrary(); };
+    const onLibraryChanged = () => { void refreshLibrary(); };
+    window.addEventListener('aether:library-changed', onLibraryChanged);
     const onHash = () => setActiveChatId(activeChatFromHash());
     window.addEventListener('aether:conversations-changed', onChanged);
     window.addEventListener('hashchange', onHash);
     return () => {
       window.removeEventListener('aether:conversations-changed', onChanged);
+      window.removeEventListener('aether:library-changed', onLibraryChanged);
       window.removeEventListener('hashchange', onHash);
     };
   }, [refreshConversations]);

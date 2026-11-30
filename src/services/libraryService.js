@@ -84,6 +84,7 @@ export async function uploadLibraryFile(file, { folder = 'General', kind } = {})
   };
   const { data, error } = await supabase.from('library_items').insert(payload).select(LIBRARY_FIELDS).single();
   if (error || !data) throw new Error('File uploaded but Library metadata save failed: ' + (error?.message || 'no row returned'));
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('aether:library-changed'));
   return data;
 }
 
@@ -110,4 +111,5 @@ export async function deleteLibraryFile(id) {
   if (deleteError) throw new Error(deleteError.message);
   const { error: storageError } = await supabase.storage.from(LIBRARY_BUCKET).remove([item.storage_path]);
   if (storageError) throw new Error('Library metadata deleted, but file cleanup failed: ' + storageError.message);
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event('aether:library-changed'));
 }

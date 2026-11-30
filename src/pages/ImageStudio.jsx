@@ -54,6 +54,7 @@ export default function ImageStudio() {
       } else {
         const base64 = result.imageDataUrl.split(',')[1] || '';
         addLibraryItem({ name, type: blob.type || 'image/png', size: Math.floor(base64.length * 3 / 4), dataUrl: result.imageDataUrl, folder: 'Generated', kind: 'image' });
+        if (typeof window !== 'undefined') window.dispatchEvent(new Event('aether:library-changed'));
       }
       notify('Image saved to Library', 'success');
     } catch (saveError) {

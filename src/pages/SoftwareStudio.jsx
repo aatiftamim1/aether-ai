@@ -101,6 +101,7 @@ export default function SoftwareStudio() {
       const file = new File([blob], 'aether-preview.html', { type: 'text/html' });
       if (supabaseConfigured()) await uploadLibraryFile(file, { folder: 'Software Studio', kind: 'file' });
       else notify('Supabase is not configured; saved locally only.', 'info');
+      if (typeof window !== 'undefined') window.dispatchEvent(new Event('aether:library-changed'));
       notify('Preview exported to Library', 'success');
     } catch (error) {
       notify(error?.message || 'Could not save to Library', 'error');
