@@ -128,3 +128,34 @@ Verified branch commit at start of this snapshot: `c3b5f6b703fdd6592f845e07a6ed7
 3. Deploy `chat` and `image` Edge Functions from the latest `backend-deploy` source.
 4. Update Cloudflare token scope to verify Pages/deployments.
 5. Provide authenticated browser testing for chat, attachments, memory, library, projects, image generation, owner access.
+
+
+## Cloud rollout — 2026-11-30 (verified through Supabase/GitHub APIs)
+
+### Database migrations applied
+- Applied prepared migrations in order: 0004 attachments, 0005 library storage, 0006 user memory, 0007 project-file storage, 0008 image-generation quota, and 0009 owner-role policy/performance.
+- Verified Supabase migration history now includes all 0001–0009.
+- Verified RLS is enabled on all listed public application tables.
+- Verified private Storage buckets now exist: `attachments` (10 MiB), `library-files` (20 MiB), and `project-files` (20 MiB).
+- Supabase project: `fjzdiezqninvwvbeulnf`.
+
+### Index follow-up
+- Supabase Performance Advisor identified the attachment `message_id` foreign key as missing a covering index.
+- Added `supabase/migrations/0010_attachment_message_index.sql` to `backend-deploy` (commit `5ae10de14f2d11ccacebff8d9940e4ac8e0e7bc2`).
+- Applied migration 0010 and created `idx_attachments_message`.
+
+### Edge Functions deployed
+- Deployed current GitHub `supabase/functions/chat/index.ts` to Supabase: chat version 9, ACTIVE, `verify_jwt=true`.
+- Deployed current GitHub `supabase/functions/image/index.ts` to Supabase: image version 1, ACTIVE, `verify_jwt=true`.
+- Verified both functions are listed as ACTIVE after deployment.
+- Live provider requests still require server-side `LLM_API_KEY` (OpenRouter) and any needed model secrets. This integration has not been end-to-end tested with a real user JWT/provider key in this session.
+
+### Advisor status after migrations
+- Security Advisor still flags authenticated execute on `has_owner()` and `is_owner()` SECURITY DEFINER helpers; these were retained intentionally for owner-role checks and were not modified in this rollout.
+- Auth leaked-password protection remains disabled; it requires a separate Auth dashboard setting.
+- Performance Advisor reported the attachment `message_id` FK index; migration 0010 addresses it. Several indexes are reported unused on this low-traffic database; none were removed.
+
+### Verification limits
+- GitHub source and migration history were accessed through cloud APIs only; no Termux/local project work was performed.
+- Cloudflare previously verified a successful production deploy for commit `fa9d1e4`. The new migration-only GitHub commits may trigger another Pages deploy; latest Pages deployment after commit 0010/doc update still needs checking.
+- No signed-in browser test, real OpenRouter request, cross-user RLS test, or image-generation request has been performed.
