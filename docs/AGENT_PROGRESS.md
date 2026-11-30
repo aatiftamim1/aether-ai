@@ -452,4 +452,6 @@ Verified branch commit at start of this snapshot: `c3b5f6b703fdd6592f845e07a6ed7
 ### Verification
 - `pnpm test`: 18 test files, 124 tests passed.
 - `pnpm build`: production build passed (CSS `index-DgLWWF5n.css`, JS `index-BQ8iMaJ0.js`).
-- CI / Cloudflare Pages verification pending for this commit.
+- CI for `ac24d5f`: frontend build ✅, Edge typecheck ✅, Cloudflare Pages ✅. Workers Builds ❌ unrelated separate Workers project.
+- Cloudflare Pages preview: `https://59f611e0.aether-ai-coi.pages.dev`.
+- Production bundle `/assets/index-PROyYUPq.js` + CSS `/assets/index-DgLWWF5n.css` verified: rune-gold tokens, theme-scoped borders, rune band, spirit avatar, reduced-motion guard, AETHER name, and “Spells & abilities” label present; no AURORA rename in shipped JS.
