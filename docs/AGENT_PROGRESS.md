@@ -548,3 +548,6 @@ User-reported screenshot issues: content squeezed into a narrow right strip with
 - `pnpm build`: production build passed (CSS `index-iTRDTs6I.css`, JS `index-HM2E-tDR.js`).
 - Production CSS verified: exactly one mobile `[data-theme] .sidebar{position:fixed}` rule, zero stale `[data-theme] .sidebar{position:relative}`, two safe-area composer padding rules, `overflow-wrap:anywhere` and the `380px` compact query.
 - In-app browser is not attached in this session, so no device screenshot QA was possible; the fix is verified from the real cascade plus automated/build checks, not a visual claim.
+- CI for `7cbde5b`: Frontend production build ✅, Install and production build ✅, Supabase Edge Function type check ✅, Cloudflare Pages ✅, Vercel Preview Comments ✅.
+- Cloudflare Pages preview: `https://b9ee8444.aether-ai-coi.pages.dev`. Deployed CSS `/assets/index-C2E8F9Kd.css` verified: one mobile `[data-theme] .sidebar{position:fixed}`, zero stale relative attribute overrides, safe-area composer padding, `overflow-wrap:anywhere`, compact 380px query, horizontal guard, all six canonical tokens, no preset ids, rune glyphs intact.
+- Workers Builds ❌ remains red for the separate Workers project (check `141903970580`); the Cloudflare MCP token still lacks `workers-ci.read`, so the real log is unreadable. No fake green workaround was added.

@@ -132,7 +132,7 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 
 ## Verification log
 
-- `2026-11-30` — Mobile Home layout fix: removed the `[data-theme] .sidebar` desktop-position override that kept the sidebar in flow on phones; greeting wraps, compact composer controls stay visible, dock spacing uses safe-area. 137/137 tests, build ✅.
+- `2026-11-30` — Mobile Home layout fix at `7cbde5b`: removed the `[data-theme] .sidebar` desktop-position override that kept the sidebar in flow on phones; greeting wraps, compact composer controls stay visible, dock spacing uses safe-area. 137/137 tests, build ✅, CI ✅, Pages ✅ (`b9ee8444`). Workers Builds ❌ unchanged (log access still blocked).
 
 - `2026-11-30` — Theme feature removed at `36b0352`: gallery/presets/custom themes/selector deleted; fixed Aether Mystic finish only. 134/134 tests, build ✅, CI ✅, Pages ✅ (`b1b7ab2f`), no theme chunks/preset ids in deployed bundle. Workers Builds ❌ unchanged (log access still blocked).
 
