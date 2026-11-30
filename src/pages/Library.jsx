@@ -14,6 +14,10 @@ export default function Library() {
   const [folder, setFolder] = useState('All');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
+  const [newFolder, setNewFolder] = useState('');
+  const [customFolders, setCustomFolders] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('aether.libraryFolders') || '[]'); } catch { return []; }
+  });
 
   async function refresh() {
     setLoading(true);
@@ -39,7 +43,25 @@ export default function Library() {
 
   useEffect(() => { refresh(); }, []);
 
-  const folders = ['General', ...Array.from(new Set(items.map((item) => item.folder).filter(Boolean)))].filter((value, index, all) => all.indexOf(value) === index);
+  const folders = ['General', ...customFolders, ...Array.from(new Set(items.map((item) => item.folder).filter(Boolean)))].filter((value, index, all) => all.indexOf(value) === index);
+
+  function addFolder() {
+    const name = newFolder.trim();
+    if (!name || folders.includes(name)) { setNewFolder(''); return; }
+    const next = [...customFolders, name];
+    setCustomFolders(next);
+    try { localStorage.setItem('aether.libraryFolders', JSON.stringify(next)); } catch { /* ignore */ }
+    setFolder(name);
+    setNewFolder('');
+  }
+
+  function removeFolder(name) {
+    if (items.some((item) => item.folder === name)) { notify('Folder is not empty', 'error'); return; }
+    const next = customFolders.filter((f) => f !== name);
+    setCustomFolders(next);
+    try { localStorage.setItem('aether.libraryFolders', JSON.stringify(next)); } catch { /* ignore */ }
+    if (folder === name) setFolder('All');
+  }
   const query = q.trim().toLowerCase();
   const shown = items.filter((item) =>
     (folder === 'All' || item.folder === folder) &&
@@ -109,6 +131,11 @@ export default function Library() {
         <select className="input" style={{ maxWidth: 180 }} value={folder} onChange={(e) => setFolder(e.target.value)}>
           <option value="All">All folders</option>{folders.map((f) => <option key={f}>{f}</option>)}
         </select>
+        <input className="input" style={{ maxWidth: 160 }} placeholder="New folder name" value={newFolder} onChange={(e) => setNewFolder(e.target.value)} />
+        <button className="btn btn-outline btn-sm" onClick={addFolder} disabled={!newFolder.trim()}>Create folder</button>
+        {folder !== 'All' && customFolders.includes(folder) ? (
+          <button className="btn btn-outline btn-sm" style={{ color: 'var(--danger)' }} onClick={() => removeFolder(folder)}>Delete folder</button>
+        ) : null}
       </div>
 
       {loadError ? <GlassCard><p className="muted">{loadError}</p><button className="btn btn-outline btn-sm" onClick={refresh}>Retry</button></GlassCard>
