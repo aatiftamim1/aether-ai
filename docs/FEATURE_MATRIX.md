@@ -125,12 +125,14 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | Auto-selection by task | Implemented | Based on latest user message; verified per cybersecurity skill |
 | Context injection | Implemented | `[Skills]` advisory block in first user message; full skill body injected, not just badges |
 | Active skills display | Implemented | Badges in title bar |
-| Custom skills (future) | Prepared | Migration 0012 `custom_skills` table; apply via SQL editor |
+| Custom skills | Implemented | `Skills` page: create/edit/enable/delete, scanner-validated, merged into chat selection; browser-local until migration 0012 is applied, then account-synced |
 | Security scanner | Implemented | Context-aware detection of destructive commands, pipe-to-shell, encoded payloads, prompt injection, secret exfiltration, unauthorized testing |
 | Cybersecurity scope controls | Implemented | Own apps, authorized systems, and legal bug bounty scope only; no credential theft or destructive actions |
 | Advisory-only enforcement | Implemented | Context explicitly says guidance, not commands; capped at 6000 chars |
 
 ## Verification log
+
+- `2026-11-30` — Custom skills shipped: new `Skills` page + `customSkillService` + chat merge. 154/154 tests, build ✅. Browser-local until migration 0012 is applied; no fake cloud claim.
 
 - `2026-11-30` — Settings sync fix at `f59235c`: Enter-to-send and Temperature now trigger cloud saves; Settings rows stack on phones. 139/139 tests, build ✅, CI ✅, Pages ✅ (`01c0a249`). Workers Builds ❌ unchanged.
 

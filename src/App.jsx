@@ -17,9 +17,11 @@ const Business = lazy(() => import('./pages/Business.jsx'));
 const Library = lazy(() => import('./pages/Library.jsx'));
 const Saved = lazy(() => import('./pages/Saved.jsx'));
 const History = lazy(() => import('./pages/History.jsx'));
+const Skills = lazy(() => import('./pages/Skills.jsx'));
 const Settings = lazy(() => import('./pages/Settings.jsx'));
 const OwnerAdmin = lazy(() => import('./pages/OwnerAdmin.jsx'));
 import { PAGE_TITLES, MODELS } from './data/navigation.js';
+import { refreshCustomSkills } from './services/customSkillService.js';
 import { AuthGate } from './components/AuthPanel.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 
@@ -70,6 +72,10 @@ function AppContent() {
     window.addEventListener('aether:context', onContext);
     return () => window.removeEventListener('aether:context', onContext);
   }, []);
+
+  // Warm the custom-skill cache so chat selection includes the user's skills
+  // without waiting for the Skills page to be opened.
+  useEffect(() => { refreshCustomSkills(); }, []);
   useEffect(() => { try { localStorage.setItem('aether.inspector', inspectorOpen ? '1' : '0'); } catch {} }, [inspectorOpen]);
 
   useEffect(() => { try { localStorage.setItem('aether.model', model); } catch {} }, [model]);
@@ -105,6 +111,7 @@ function AppContent() {
       case 'library': return <Library />;
       case 'saved': return <Saved />;
       case 'history': return <History />;
+      case 'skills': return <Skills />;
       case 'owner-admin': return <OwnerAdmin />;
       case 'settings': return <Settings model={model} onModelChange={setModel} />;
       default: return <Home key={chatKey} model={model} onModelChange={setModel} />;

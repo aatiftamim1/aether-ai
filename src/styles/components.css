@@ -180,6 +180,39 @@
   .pref-row > :last-child { margin-left: auto; }
 }
 
+/* skills page */
+.form-error { color: var(--danger, #ff8888); font-size: .84rem; margin: 0 0 10px; }
+.form-success { color: var(--success, #7ee0b0); font-size: .84rem; margin: 0 0 10px; }
+.skill-storage-note {
+  display: flex; align-items: flex-start; gap: 8px; margin-bottom: 12px;
+  padding: 9px 12px; border-radius: var(--r-md); border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--muted); font-size: .8rem;
+}
+.skill-storage-note.warn { border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
+.skill-storage-note.ok { border-color: var(--border-strong); color: var(--text); }
+.skill-form-grid { display: grid; gap: 12px; }
+.skill-form-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.skill-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 12px 0; border-top: 1px solid var(--border); }
+.skill-row:first-of-type { border-top: none; }
+.skill-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.skill-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.skill-peek { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; font-size: .74rem; color: var(--muted); }
+.skill-peek:hover { color: var(--text); }
+.skill-content {
+  margin: 8px 0 0; padding: 10px 12px; border-radius: var(--r-md);
+  background: #0b0b12; border: 1px solid var(--border); color: var(--text);
+  font-family: var(--font-mono); font-size: .75rem; line-height: 1.55;
+  white-space: pre-wrap; word-break: break-word; max-height: 240px; overflow: auto;
+}
+.skill-builtins { display: grid; gap: 6px; max-height: 340px; overflow: auto; padding-right: 4px; }
+.skill-builtin { display: grid; grid-template-columns: minmax(120px, 190px) 1fr; gap: 10px; padding: 7px 0; border-top: 1px solid var(--border); font-size: .8rem; }
+.skill-builtin:first-child { border-top: none; }
+@media (max-width: 520px) {
+  .skill-row { flex-wrap: wrap; }
+  .skill-actions { margin-left: auto; }
+  .skill-builtin { grid-template-columns: 1fr; gap: 2px; }
+}
+
 /* particles (limited areas) */
 .particles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
 .particle { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: var(--lavender); opacity: .5; animation: floatUp linear infinite; }

@@ -171,7 +171,7 @@ Verified directly in the deployed production bundle:
 ## 10. Honest limitations
 
 - Skills are advisory context, not autonomous executors. They do not themselves scan targets, run commands, or retrieve secrets.
-- Custom user-installed skills still require applying Supabase migration `0012_custom_skills.sql`; only the built-in architecture is live.
+- Custom skills now have a real `Skills` page (create/edit/enable/delete) and are merged into chat selection. They are validated by the same safety scanner. Account sync needs Supabase migration `0012_custom_skills.sql`; until it is applied the page saves in the browser and says so explicitly.
 - Live AI calls were not used as evidence here; evidence is the tested request-construction path and deployed bundle. This avoids claiming a fake AI response.
 - `Workers Builds: aether-ai` remains red because it is a separate Cloudflare Workers project, not the Pages site. Disconnecting that Workers build requires dashboard access; no app functionality is blocked.
 

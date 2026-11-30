@@ -568,3 +568,24 @@ User-reported screenshot issues: content squeezed into a narrow right strip with
 - CI for `f59235c`: Frontend production build ✅, Install and production build ✅, Supabase Edge Function type check ✅, Cloudflare Pages ✅, Vercel Preview Comments ✅.
 - Cloudflare Pages preview: `https://01c0a249.aether-ai-coi.pages.dev`; deployed CSS `/assets/index-Cj6csW6-.css` contains the `.pref-row` desktop/mobile rules, the fixed mobile sidebar guard, safe-area composer padding and all six canonical tokens.
 - Workers Builds ❌ still fails for the separate Workers project (build `76609ba7-fe48-44c5-92bd-fbad56a8f4ab`); the connected Cloudflare MCP token still cannot read the build log. No fake green workaround was added.
+
+---
+
+## Custom Skills — 2026-11-30
+
+### What changed
+- New `Skills` page (`src/pages/Skills.jsx`) under CONFIG in the sidebar and `#/skills` hash route. It lists the 38 built-in skills read-only and lets a signed-in user create, edit, enable/disable and delete their own skills with a name, description and bounded instructions (max 60 / 240 / 6000 characters, 20 skills).
+- New `src/services/customSkillService.js`: account-scoped Supabase CRUD against `custom_skills` when migration 0012 is applied, with an explicit browser-local fallback. The service reports the active mode and reason (`cloud`, `signed-out`, `supabase-disabled`, `migration-missing`, `error`) so the page never silently pretends data is synced.
+- `src/services/skillService.js` now keeps a custom-skill cache (`setCustomSkills`, `getCustomSkills`, `allSkills`), filters disabled/incomplete/unsafe rows, and merges custom skills into the existing keyword scoring, context injection and `listSkills()` output. `App.jsx` warms the cache on mount, so the next chat message can use a skill created on the Skills page without a reload.
+- Every custom write is validated and passed through `scanSkillContent` (prompt injection, destructive commands, pipe-to-shell, exfiltration). Local writes fail loudly if browser storage is full.
+- Added `.skill-row`, `.skill-content`, `.skill-builtin` styles with a `max-width: 520px` wrap rule, plus `src/pages/skillsWiring.test.js` and `src/services/customSkillService.test.js`.
+
+### Storage state
+- Live Supabase verification: `public.custom_skills` does not exist yet. Migration `0012_custom_skills.sql` remains prepared in the repo; the connected Supabase MCP runs SQL in a read-only transaction and no access token is available locally, so the table was **not** created from this session.
+- Until the migration is applied in the Supabase SQL editor, signed-in users get the browser-local mode and the Skills page shows the real migration warning. No fake "synced" state is displayed.
+
+### Verification
+- `pnpm test`: 24 test files, 154 tests passed.
+- `pnpm build`: production build passed (CSS `index-BDTElrcI.css`, Skills chunk `Skills-BdJklO6W.js`).
+- No live two-user RLS test was possible without the applied table; the client adapter is unit-tested and the migration still needs review before application.
+

@@ -1,7 +1,8 @@
 // Skill system for AETHER AI.
 // Built-in skills are shipped as src/skills/<name>/SKILL.md files and loaded
-// at build time via Vite's import.meta.glob. Custom skills (future) can be
-// stored in Supabase and merged by the loader.
+// at build time via Vite's import.meta.glob. Custom skills are loaded from
+// customSkillService (Supabase when migration 0012 is applied, browser-local
+// otherwise) and merged into the same selection/context pipeline.
 
 const MAX_SKILL_CONTEXT_CHARS = 6000;
 const MAX_SELECTED_SKILLS = 3;
@@ -68,13 +69,58 @@ export const BUILTIN_SKILLS = Object.entries(skillModules)
   .map(([path, raw]) => parseSkill(raw, path))
   .filter(Boolean);
 
+// Custom skills are supplied by customSkillService and cached here so chat
+// selection stays synchronous. Disabled or unsafe skills never enter the cache.
+let CUSTOM_SKILLS = [];
+
+function slugify(value) {
+  return String(value || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48) || 'custom-skill';
+}
+
+/** Replace the custom-skill cache. Returns the accepted skills. */
+export function setCustomSkills(rows) {
+  const next = [];
+  for (const row of Array.isArray(rows) ? rows : []) {
+    if (!row || row.enabled === false) continue;
+    const name = String(row.name || '').trim();
+    const description = String(row.description || '').trim();
+    const body = String(row.content ?? row.body ?? '').trim();
+    if (!name || !description || !body) continue;
+    if (!isSafeSkillContent(`${name}\n${description}\n${body}`)) continue;
+    next.push({
+      name,
+      description,
+      body,
+      slug: slugify(name),
+      source: 'custom',
+      id: row.id,
+      enabled: true,
+    });
+  }
+  CUSTOM_SKILLS = next;
+  return CUSTOM_SKILLS;
+}
+
+export function getCustomSkills() {
+  return CUSTOM_SKILLS.slice();
+}
+
+/** All active skills available to selection: built-ins first, custom after. */
+export function allSkills() {
+  return [...BUILTIN_SKILLS, ...CUSTOM_SKILLS];
+}
+
 // Keyword-based relevance scoring. Returns skills sorted by relevance.
 export function selectSkills(task, { limit = MAX_SELECTED_SKILLS } = {}) {
   if (!task || typeof task !== 'string') return [];
   const lower = task.toLowerCase();
   const words = lower.split(/[^a-z0-9]+/).filter((w) => w.length > 2);
 
-  const scored = BUILTIN_SKILLS.map((skill) => {
+  const scored = allSkills().map((skill) => {
     let score = 0;
     const nameLower = skill.name.toLowerCase();
     const descLower = skill.description.toLowerCase();
@@ -124,5 +170,11 @@ export function formatSkillContextMessage(skills) {
 
 // List all available skills (for UI display).
 export function listSkills() {
-  return BUILTIN_SKILLS.map((s) => ({ name: s.name, description: s.description, slug: s.slug, source: s.source }));
+  return allSkills().map((s) => ({
+    name: s.name,
+    description: s.description,
+    slug: s.slug,
+    source: s.source,
+    id: s.id,
+  }));
 }
