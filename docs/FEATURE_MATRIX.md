@@ -132,7 +132,7 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 
 ## Verification log
 
-- `2026-11-30` — Settings sync fix: Enter-to-send and Temperature now trigger cloud saves; Settings rows stack on phones. 139/139 tests, build ✅.
+- `2026-11-30` — Settings sync fix at `f59235c`: Enter-to-send and Temperature now trigger cloud saves; Settings rows stack on phones. 139/139 tests, build ✅, CI ✅, Pages ✅ (`01c0a249`). Workers Builds ❌ unchanged.
 
 - `2026-11-30` — Mobile Home layout fix at `7cbde5b`: removed the `[data-theme] .sidebar` desktop-position override that kept the sidebar in flow on phones; greeting wraps, compact composer controls stay visible, dock spacing uses safe-area. 137/137 tests, build ✅, CI ✅, Pages ✅ (`b9ee8444`). Workers Builds ❌ unchanged (log access still blocked).
 

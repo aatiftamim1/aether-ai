@@ -565,3 +565,6 @@ User-reported screenshot issues: content squeezed into a narrow right strip with
 - `pnpm test`: 22 test files, 139 tests passed.
 - `pnpm build`: production build passed (CSS `index-Cj6csW6-.css`, JS `index-DzFRBH1y.js`).
 - Node dependencies were reinstalled after the storage cleanup; tests and build above were run on the restored workspace.
+- CI for `f59235c`: Frontend production build ✅, Install and production build ✅, Supabase Edge Function type check ✅, Cloudflare Pages ✅, Vercel Preview Comments ✅.
+- Cloudflare Pages preview: `https://01c0a249.aether-ai-coi.pages.dev`; deployed CSS `/assets/index-Cj6csW6-.css` contains the `.pref-row` desktop/mobile rules, the fixed mobile sidebar guard, safe-area composer padding and all six canonical tokens.
+- Workers Builds ❌ still fails for the separate Workers project (build `76609ba7-fe48-44c5-92bd-fbad56a8f4ab`); the connected Cloudflare MCP token still cannot read the build log. No fake green workaround was added.
