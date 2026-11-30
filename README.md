@@ -37,7 +37,7 @@ The app includes a web app manifest, install prompt, service worker, safe static
 
 - **Web Search** is opt-in from the composer and is forwarded to the authenticated Edge Function as `webSearch`; the OpenRouter server-side web search tool is enabled only for that request. Search may add provider usage charges.
 - **Image generation** now has a separate authenticated Edge Function proxy to OpenRouter's dedicated Image API, a 5-per-24-hour user quota, and a functional Image Studio generate/download/save-to-Library UI. **Migration 0008 and the image function are not applied/deployed**, so generation is prepared but not live until reviewed, deployed, and configured.
-- **Attachment context** sends bounded image previews and extracted text; the original upload remains in private Storage. Only the newest three attachment contents are included per AI request. PDF/Word uploads are stored, but content extraction for those formats is not implemented.
+- **Attachment context** sends bounded image previews and extracted text; the original upload remains in private Storage. Only the newest three attachment contents are included per AI request. PDF text extraction and DOCX text extraction are implemented in the browser; neither has been browser-verified yet.
 - Live OpenRouter search/image generation and real user upload flows still require the server secret and reviewed Supabase migration/storage setup; CI does not claim those live integrations were tested.
 
 ## Backend status

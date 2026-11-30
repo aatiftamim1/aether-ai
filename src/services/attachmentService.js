@@ -66,21 +66,133 @@ export async function readImageForAI(file, { maxDimension = 1024, maxDataUrlChar
   }
 }
 
-// Best-effort text extraction for supported text-like files. Never fake; returns null if unsupported.
-export async function extractText(file) {
-  if (!file) return null;
-  const type = file.type || '';
-  const name = (file.name || '').toLowerCase();
-  if (type.startsWith('text/') || type === 'application/json' || type === 'application/csv' ||
-      name.endsWith('.txt') || name.endsWith('.md') || name.endsWith('.csv') || name.endsWith('.json')) {
-    return new Promise((resolve, reject) => {
-      const r = new FileReader();
-      r.onload = () => resolve(String(r.result || ''));
-      r.onerror = reject;
-      r.readAsText(file);
-    });
+const MAX_EXTRACTED_TEXT = 200_000;
+
+function isPdf(type, name) {
+  const t = String(type || '').toLowerCase();
+  const n = String(name || '').toLowerCase();
+  return t === 'application/pdf' || n.endsWith('.pdf');
+}
+
+function isDocx(type, name) {
+  const t = String(type || '').toLowerCase();
+  const n = String(name || '').toLowerCase();
+  return t === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' || n.endsWith('.docx');
+}
+
+async function readBlobAsText(blob) {
+  if (typeof blob?.text === 'function') return blob.text();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = reject;
+    reader.readAsText(blob);
+  });
+}
+
+async function extractPdfText(blob) {
+  if (typeof document === 'undefined') return null;
+  const pdfjs = await import('pdfjs-dist');
+  if (pdfjs.GlobalWorkerOptions) {
+    pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url);
+  }
+  const pdf = await pdfjs.getDocument({ data: await blob.arrayBuffer() }).promise;
+  const pages = [];
+  let used = 0;
+  for (let pageNumber = 1; pageNumber <= pdf.numPages && used < MAX_EXTRACTED_TEXT; pageNumber += 1) {
+    const page = await pdf.getPage(pageNumber);
+    const content = await page.getTextContent();
+    const pageText = (content.items || []).map((item) => (typeof item?.str === 'string' ? item.str : '')).join(' ');
+    if (pageText.trim()) {
+      const remaining = MAX_EXTRACTED_TEXT - used;
+      pages.push(pageText.slice(0, remaining));
+      used += Math.min(pageText.length, remaining);
+    }
+  }
+  const text = pages.join('\n\n').trim();
+  return text || null;
+}
+
+function findZipEntry(buffer, targetName) {
+  const view = new DataView(buffer);
+  const bytes = new Uint8Array(buffer);
+  let eocdOffset = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i -= 1) {
+    if (view.getUint32(i, true) === 0x06054b50) { eocdOffset = i; break; }
+  }
+  if (eocdOffset < 0) return null;
+  const centralDirectoryOffset = view.getUint32(eocdOffset + 16, true);
+  const centralDirectorySize = view.getUint32(eocdOffset + 12, true);
+  let position = centralDirectoryOffset;
+  const end = centralDirectoryOffset + centralDirectorySize;
+  while (position < end && position + 46 <= bytes.length) {
+    if (view.getUint32(position, true) !== 0x02014b50) break;
+    const method = view.getUint16(position + 10, true);
+    const compressedSize = view.getUint32(position + 20, true);
+    const nameLength = view.getUint16(position + 28, true);
+    const extraLength = view.getUint16(position + 30, true);
+    const commentLength = view.getUint16(position + 32, true);
+    const localHeaderOffset = view.getUint32(position + 42, true);
+    const name = new TextDecoder().decode(bytes.subarray(position + 46, position + 46 + nameLength));
+    if (name === targetName) {
+      const localNameLength = view.getUint16(localHeaderOffset + 26, true);
+      const localExtraLength = view.getUint16(localHeaderOffset + 28, true);
+      const dataOffset = localHeaderOffset + 30 + localNameLength + localExtraLength;
+      const compressed = bytes.subarray(dataOffset, dataOffset + compressedSize);
+      return { method, compressed };
+    }
+    position += 46 + nameLength + extraLength + commentLength;
   }
   return null;
+}
+
+async function inflateRaw(data) {
+  if (typeof DecompressionStream === 'undefined') return null;
+  const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
+async function extractDocxText(blob) {
+  if (typeof DOMParser === 'undefined') return null;
+  const entry = findZipEntry(await blob.arrayBuffer(), 'word/document.xml');
+  if (!entry) return null;
+  const xmlBytes = entry.method === 0 ? entry.compressed : entry.method === 8 ? await inflateRaw(entry.compressed) : null;
+  if (!xmlBytes) return null;
+  const xml = new TextDecoder().decode(xmlBytes);
+  const documentXml = new DOMParser().parseFromString(xml, 'application/xml');
+  const paragraphs = Array.from(documentXml.getElementsByTagNameNS('*', 'p'));
+  const lines = paragraphs.map((paragraph) => {
+    const textNodes = Array.from(paragraph.getElementsByTagNameNS('*', 't'));
+    return textNodes.map((node) => node.textContent || '').join('');
+  }).filter(Boolean);
+  const text = lines.join('\n').trim();
+  return text ? text.slice(0, MAX_EXTRACTED_TEXT) : null;
+}
+
+export async function extractTextFromBlob(blob, type = '', name = '') {
+  if (!blob) return null;
+  const normalizedType = String(type || '').toLowerCase();
+  const normalizedName = String(name || '').toLowerCase();
+  if (normalizedType.startsWith('text/') || normalizedType === 'application/json' || normalizedType === 'application/csv' ||
+      normalizedName.endsWith('.txt') || normalizedName.endsWith('.md') || normalizedName.endsWith('.csv') || normalizedName.endsWith('.json')) {
+    try { return (await readBlobAsText(blob)).slice(0, MAX_EXTRACTED_TEXT); }
+    catch { return null; }
+  }
+  if (isPdf(normalizedType, normalizedName)) {
+    try { return await extractPdfText(blob); }
+    catch { return null; }
+  }
+  if (isDocx(normalizedType, normalizedName)) {
+    try { return await extractDocxText(blob); }
+    catch { return null; }
+  }
+  return null;
+}
+
+// Best-effort text extraction for supported files. Never fake; returns null if unsupported.
+export async function extractText(file) {
+  if (!file) return null;
+  return extractTextFromBlob(file, file.type || '', file.name || '');
 }
 
 export function validateFile(file) {
@@ -248,7 +360,7 @@ export async function readAttachmentContent(meta) {
       const url = await createSignedDownloadUrl(meta.storage_path);
       const type = meta.type || '';
       const name = meta.name || '';
-      const supported = type.startsWith('image/') || isTextLike(type, name);
+      const supported = type.startsWith('image/') || isTextLike(type, name) || isPdf(type, name) || isDocx(type, name);
       if (!supported) {
         if (key) CONTENT_CACHE.set(key, null);
         return null;
@@ -262,6 +374,12 @@ export async function readAttachmentContent(meta) {
         const res = await fetch(url);
         if (!res.ok) throw new Error('attachment download failed HTTP ' + res.status);
         result = { dataUrl: null, text: await res.text() };
+      } else {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('attachment download failed HTTP ' + res.status);
+        const blob = await res.blob();
+        const text = await extractTextFromBlob(blob, type, name);
+        result = text ? { dataUrl: null, text } : null;
       }
     }
   } catch {
