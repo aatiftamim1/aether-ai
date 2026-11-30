@@ -174,3 +174,27 @@ Verified directly in the deployed production bundle:
 - Custom user-installed skills still require applying Supabase migration `0012_custom_skills.sql`; only the built-in architecture is live.
 - Live AI calls were not used as evidence here; evidence is the tested request-construction path and deployed bundle. This avoids claiming a fake AI response.
 - `Workers Builds: aether-ai` remains red because it is a separate Cloudflare Workers project, not the Pages site. Disconnecting that Workers build requires dashboard access; no app functionality is blocked.
+
+
+## 11. Reverification after scanner clause hardening
+
+Date: 2026-11-30 06:20 UTC
+
+- Scanner hardening commit: \`a58ca0b\` — negation is evaluated within individual clauses instead of blanking an entire line. This prevents a safe warning from masking a separate unsafe instruction on the same line.
+- Test commit: \`2a5cb12\` — added checks for unnegated \`rm -rf /\`, path deletion, negation handling, and mixed safe/unsafe clauses.
+- GitHub Actions runs for \`2a5cb12\`:
+  - \`46365532043\` — Install and production build: success.
+  - \`46365532009\` — Frontend production build + Supabase Edge type check: success.
+- CI log evidence: **16 test files passed; 116 tests passed; Vite production build succeeded.**
+- Cloudflare Pages latest deployment:
+  - Deployment ID: \`32f9f9a2-8bde-408f-a583-315091420548\`
+  - Commit: \`2a5cb12e83b5c1d21f7788721246429036a51941\`
+  - Environment: production; deploy stage: success.
+  - Preview: \`https://32f9f9a2.aether-ai-coi.pages.dev\`
+  - Project domain: \`https://aether-ai-coi.pages.dev\`
+- Git tree at this commit contains **38** \`src/skills/*/SKILL.md\` files, including all 10 cybersecurity skills.
+- Cloudflare Pages check: success. The separate \`Workers Builds: aether-ai\` check remains failure; it is not the Pages deployment. The Vercel check is also external to the Pages hosting path and reports a build-rate-limit status.
+
+### Scanner limitation
+
+The scanner is a heuristic, pattern-based filter. The added tests cover known false-positive and false-negative examples, but they do **not** prove that arbitrary malicious instructions will always be detected. Treat imported/custom skill content as untrusted and never use this scanner as a substitute for authorization, review, or execution isolation.
