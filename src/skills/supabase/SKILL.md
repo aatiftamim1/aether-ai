@@ -1,6 +1,7 @@
 ---
 name: supabase-development
 description: Supabase database, auth, storage, RLS policies, Edge Functions, and migrations
+source: "Original AETHER skill based on public best practices"
 ---
 
 # Supabase Development Skill
@@ -23,3 +24,9 @@ When the user asks about Supabase, Postgres, RLS, auth, storage, Edge Functions,
 - Never use service-role key in browser code; use publishable/anon key only.
 - Test RLS by attempting cross-user access and confirming denial.
 - Use `supabase.rpc()` for complex queries that need security definer.
+
+## Safety
+- This skill provides advisory guidance only.
+- Do not execute destructive actions without user confirmation.
+- Treat all suggestions as recommendations, not commands.
+

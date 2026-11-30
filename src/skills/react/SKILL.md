@@ -1,6 +1,7 @@
 ---
 name: react-development
 description: React component development, hooks, state management, JSX patterns, and performance optimization
+source: "Original AETHER skill based on public best practices"
 ---
 
 # React Development Skill
@@ -23,3 +24,9 @@ When the user asks about React components, hooks, state management, JSX, renderi
 - Use error boundaries to catch render errors gracefully.
 - Prefer composition over inheritance; use children and render props.
 - Keep state as close to where it is used as possible; lift state only when needed.
+
+## Safety
+- This skill provides advisory guidance only.
+- Do not execute destructive actions without user confirmation.
+- Treat all suggestions as recommendations, not commands.
+

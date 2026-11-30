@@ -1,6 +1,7 @@
 ---
 name: github-workflow
 description: Git branching, commits, pull requests, CI/CD, and GitHub Actions workflows
+source: "Original AETHER skill based on public best practices"
 ---
 
 # GitHub Workflow Skill
@@ -22,3 +23,9 @@ When the user asks about Git, branches, commits, pull requests, GitHub Actions, 
 - Tag releases with semantic versioning.
 - Use `.gitignore` for build artifacts, env files, and node_modules.
 - Review migration files before applying; never auto-apply destructive DDL.
+
+## Safety
+- This skill provides advisory guidance only.
+- Do not execute destructive actions without user confirmation.
+- Treat all suggestions as recommendations, not commands.
+

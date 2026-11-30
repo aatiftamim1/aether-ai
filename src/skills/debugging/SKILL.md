@@ -1,6 +1,7 @@
 ---
 name: debugging
 description: Systematic debugging, error diagnosis, log analysis, and root cause identification
+source: "Original AETHER skill based on public best practices"
 ---
 
 # Debugging Skill
@@ -23,3 +24,9 @@ When the user reports an error, crash, unexpected behavior, or asks to debug/fix
 - Validate assumptions: check actual DB state, not just code.
 - Never claim a fix works without running tests or verifying the deployment.
 - Report what was tested and what remains untested honestly.
+
+## Safety
+- This skill provides advisory guidance only.
+- Do not execute destructive actions without user confirmation.
+- Treat all suggestions as recommendations, not commands.
+

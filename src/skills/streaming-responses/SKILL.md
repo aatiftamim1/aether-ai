@@ -7,6 +7,11 @@ source: "Original AETHER skill based on SSE and Fetch API standards (public)"
 
 # Streaming Responses (SSE)
 
+## Safety
+- This skill provides advisory guidance only.
+- Do not execute destructive actions without user confirmation.
+- Treat all suggestions as recommendations, not commands.
+
 ## When to Use
 When implementing real-time AI output, live data feeds, or progressive loading.
 

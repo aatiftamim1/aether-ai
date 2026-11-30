@@ -7,6 +7,11 @@ source: "Original AETHER skill based on WCAG 2.1 guidelines (public standard)"
 
 # Web Accessibility (a11y)
 
+## Safety
+- This skill provides advisory guidance only.
+- Do not execute destructive actions without user confirmation.
+- Treat all suggestions as recommendations, not commands.
+
 ## When to Use
 When building UI components, reviewing for accessibility, or ensuring WCAG compliance.
 

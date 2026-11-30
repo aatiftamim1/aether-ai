@@ -7,6 +7,11 @@ source: "Original AETHER skill based on PostgreSQL documentation (public)"
 
 # PostgreSQL & SQL
 
+## Safety
+- This skill provides advisory guidance only.
+- Do not execute destructive actions without user confirmation.
+- Treat all suggestions as recommendations, not commands.
+
 ## When to Use
 When writing queries, designing schemas, or optimizing database performance.
 

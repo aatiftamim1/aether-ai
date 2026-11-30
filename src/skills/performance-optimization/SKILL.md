@@ -7,6 +7,11 @@ source: "Original AETHER skill based on web performance best practices"
 
 # Performance Optimization
 
+## Safety
+- This skill provides advisory guidance only.
+- Do not execute destructive actions without user confirmation.
+- Treat all suggestions as recommendations, not commands.
+
 ## When to Use
 When optimizing load times, reducing bundle size, or improving runtime performance.
 

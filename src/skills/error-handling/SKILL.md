@@ -7,6 +7,11 @@ source: "Original AETHER skill based on error handling best practices"
 
 # Error Handling
 
+## Safety
+- This skill provides advisory guidance only.
+- Do not execute destructive actions without user confirmation.
+- Treat all suggestions as recommendations, not commands.
+
 ## When to Use
 When implementing error handling, debugging failures, or improving resilience.
 

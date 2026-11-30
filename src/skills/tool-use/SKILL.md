@@ -7,6 +7,11 @@ source: "Original AETHER skill based on OpenAI/Anthropic tool use documentation 
 
 # Tool Use / Function Calling
 
+## Safety
+- This skill provides advisory guidance only.
+- Do not execute destructive actions without user confirmation.
+- Treat all suggestions as recommendations, not commands.
+
 ## When to Use
 When building AI agents that can call functions, use tools, or take actions.
 

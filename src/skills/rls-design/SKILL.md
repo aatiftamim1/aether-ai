@@ -7,6 +7,11 @@ source: "Original AETHER skill based on Supabase RLS documentation (public)"
 
 # Row-Level Security (RLS) Design
 
+## Safety
+- This skill provides advisory guidance only.
+- Do not execute destructive actions without user confirmation.
+- Treat all suggestions as recommendations, not commands.
+
 ## When to Use
 When designing database access control, writing RLS policies, or debugging permission issues.
 

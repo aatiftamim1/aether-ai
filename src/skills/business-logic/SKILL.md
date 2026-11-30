@@ -7,6 +7,11 @@ source: "Original AETHER skill based on domain-driven design principles"
 
 # Business Logic
 
+## Safety
+- This skill provides advisory guidance only.
+- Do not execute destructive actions without user confirmation.
+- Treat all suggestions as recommendations, not commands.
+
 ## When to Use
 When implementing business rules, workflows, validation, or domain models.
 

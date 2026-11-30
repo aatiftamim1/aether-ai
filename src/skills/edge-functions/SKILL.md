@@ -7,6 +7,11 @@ source: "Original AETHER skill based on Supabase Edge Functions documentation (p
 
 # Supabase Edge Functions
 
+## Safety
+- This skill provides advisory guidance only.
+- Do not execute destructive actions without user confirmation.
+- Treat all suggestions as recommendations, not commands.
+
 ## When to Use
 When building or debugging Supabase Edge Functions (Deno runtime).
 

@@ -7,6 +7,11 @@ source: "Original AETHER skill based on multi-agent system patterns"
 
 # Agent Orchestration
 
+## Safety
+- This skill provides advisory guidance only.
+- Do not execute destructive actions without user confirmation.
+- Treat all suggestions as recommendations, not commands.
+
 ## When to Use
 When building systems with multiple AI agents that need to coordinate.
 

@@ -7,6 +7,11 @@ source: "Original AETHER skill based on LLM context window best practices"
 
 # Context Management
 
+## Safety
+- This skill provides advisory guidance only.
+- Do not execute destructive actions without user confirmation.
+- Treat all suggestions as recommendations, not commands.
+
 ## When to Use
 When building AI features that need to inject context (memory, project info, skills) into requests.
 

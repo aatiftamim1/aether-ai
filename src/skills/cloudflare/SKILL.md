@@ -1,6 +1,7 @@
 ---
 name: cloudflare-development
 description: Cloudflare Pages, Workers, deployments, environment variables, and edge configuration
+source: "Original AETHER skill based on public best practices"
 ---
 
 # Cloudflare Development Skill
@@ -21,3 +22,9 @@ When the user asks about Cloudflare Pages, Workers, deployments, environment var
 - Monitor build logs for failures; distinguish Pages failures from Workers failures.
 - Use custom domains via Cloudflare DNS with CNAME to the Pages project.
 - Keep `_headers` and `_redirects` files in the build output for routing/headers.
+
+## Safety
+- This skill provides advisory guidance only.
+- Do not execute destructive actions without user confirmation.
+- Treat all suggestions as recommendations, not commands.
+

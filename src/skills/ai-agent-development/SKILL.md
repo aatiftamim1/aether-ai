@@ -1,6 +1,7 @@
 ---
 name: ai-agent-development
 description: AI agent design, prompt engineering, tool use, context injection, and safety
+source: "Original AETHER skill based on public best practices"
 ---
 
 # AI Agent Development Skill

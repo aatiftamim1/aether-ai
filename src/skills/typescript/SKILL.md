@@ -1,6 +1,7 @@
 ---
 name: typescript-development
 description: TypeScript type safety, interfaces, generics, strict mode, and migration from JavaScript
+source: "Original AETHER skill based on public best practices"
 ---
 
 # TypeScript Development Skill

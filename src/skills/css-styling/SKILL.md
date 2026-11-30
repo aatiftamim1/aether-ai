@@ -7,6 +7,11 @@ source: "Original AETHER skill based on CSS best practices and AETHER design sys
 
 # CSS Styling & Theming
 
+## Safety
+- This skill provides advisory guidance only.
+- Do not execute destructive actions without user confirmation.
+- Treat all suggestions as recommendations, not commands.
+
 ## When to Use
 When styling components, implementing responsive layouts, or working with themes.
 

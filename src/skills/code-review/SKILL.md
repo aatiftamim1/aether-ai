@@ -7,6 +7,11 @@ source: "Original AETHER skill based on code review best practices"
 
 # Code Review
 
+## Safety
+- This skill provides advisory guidance only.
+- Do not execute destructive actions without user confirmation.
+- Treat all suggestions as recommendations, not commands.
+
 ## When to Use
 When reviewing code changes, pull requests, or providing feedback on implementation.
 

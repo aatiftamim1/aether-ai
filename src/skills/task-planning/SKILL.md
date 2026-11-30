@@ -7,6 +7,11 @@ source: "Original AETHER skill based on task decomposition best practices"
 
 # Task Planning
 
+## Safety
+- This skill provides advisory guidance only.
+- Do not execute destructive actions without user confirmation.
+- Treat all suggestions as recommendations, not commands.
+
 ## When to Use
 When an AI agent needs to break down a complex request into steps.
 

@@ -7,6 +7,11 @@ source: "Original AETHER skill based on AI image generation best practices"
 
 # Image Generation
 
+## Safety
+- This skill provides advisory guidance only.
+- Do not execute destructive actions without user confirmation.
+- Treat all suggestions as recommendations, not commands.
+
 ## When to Use
 When implementing AI image generation features.
 

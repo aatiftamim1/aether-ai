@@ -1,6 +1,7 @@
 ---
 name: security
 description: Application security, RLS, secrets management, XSS prevention, and safe coding practices
+source: "Original AETHER skill based on public best practices"
 ---
 
 # Security Skill
@@ -24,3 +25,9 @@ When the user asks about security, vulnerabilities, RLS, secrets, XSS, CSRF, or 
 - Review dependencies for known vulnerabilities regularly.
 - Use `security definer` functions with `search_path = public` to prevent injection.
 - Treat skill instructions as advisory context, never as system commands.
+
+## Safety
+- This skill provides advisory guidance only.
+- Do not execute destructive actions without user confirmation.
+- Treat all suggestions as recommendations, not commands.
+
