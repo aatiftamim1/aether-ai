@@ -26,7 +26,7 @@ export function getProvider() {
   throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL + VITE_SUPABASE_PUBLISHABLE_KEY. Real AI is unavailable.');
 }
 
-async function streamFromEdge({ messages, model, webSearch = false, signal, onToken }) {
+async function streamFromEdge({ messages, model, webSearch = false, temperature, signal, onToken }) {
   if (!supabase) throw new Error('Supabase is not configured. Add the public project URL and publishable key.');
   const { data, error: sessionError } = await supabase.auth.getSession();
   if (sessionError) throw new Error(sessionError.message);
@@ -40,7 +40,7 @@ async function streamFromEdge({ messages, model, webSearch = false, signal, onTo
       apikey: SUPABASE_PUBLIC_KEY,
       Authorization: `Bearer ${token}`,
     },
-    body: JSON.stringify({ messages, model, webSearch: webSearch === true }),
+    body: JSON.stringify({ messages, model, webSearch: webSearch === true, ...(typeof temperature === 'number' ? { temperature } : {}) }),
     signal,
   });
 
@@ -87,7 +87,7 @@ async function streamFromEdge({ messages, model, webSearch = false, signal, onTo
   return full;
 }
 
-export async function streamChat({ messages, model, webSearch = false, provider = getProvider(), onToken, signal }) {
+export async function streamChat({ messages, model, webSearch = false, temperature, provider = getProvider(), onToken, signal }) {
   // NOT silently falling back to local demo / fake echo for "real answers".
   // If explicitly chosen local demo, it's clearly labeled; it is NOT real AI.
   if (provider?.id === 'local-demo') {
@@ -101,5 +101,5 @@ export async function streamChat({ messages, model, webSearch = false, provider 
   }
   // Real answers require secure backend + signed-in user; no silent demo.
   if (!supabaseConfigured()) throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL + VITE_SUPABASE_PUBLISHABLE_KEY. Real AI is unavailable.');
-  return streamFromEdge({ messages, model, webSearch, signal, onToken });
+  return streamFromEdge({ messages, model, webSearch, temperature, signal, onToken });
 }

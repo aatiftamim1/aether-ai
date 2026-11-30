@@ -273,8 +273,10 @@ export default function Home({ model, onModelChange }) {
         const messageContent = parts.length === 1 ? parts[0].text : parts;
         chatMessages.push({ role, content: messageContent });
       }
+      let temperature;
+      try { const s = JSON.parse(localStorage.getItem('aether.settings') || '{}'); if (typeof s.temperature === 'number') temperature = s.temperature; } catch { /* ignore */ }
       await streamChat({
-        messages: chatMessages, model, webSearch, signal: controller.signal,
+        messages: chatMessages, model, webSearch, temperature, signal: controller.signal,
         onToken: (_chunk, full) => {
           setMessages((cur) => cur.map((m) => (m.id === aiId ? { ...m, content: full } : m)));
         },

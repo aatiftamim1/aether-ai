@@ -1,9 +1,32 @@
+import { useCallback, useState } from 'react';
 import Icon from './Icon.jsx';
 import Dropdown, { DropdownItem, DropdownSep } from './Dropdown.jsx';
 import { MODELS } from '../data/navigation.js';
 import { memo } from 'react';
 
-function TopBar({ title, onToggleSidebar, model, onModelChange, showModel = true, onShare }) {
+function activeChatId() {
+  const match = (typeof location !== 'undefined' ? location.hash : '').match(/chat=([^&]+)/);
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
+function TopBar({ title, onToggleSidebar, model, onModelChange, showModel = true }) {
+  const [shareMsg, setShareMsg] = useState('');
+  const handleShare = useCallback(async () => {
+    const id = activeChatId();
+    if (!id) { setShareMsg('Open a conversation first.'); setTimeout(() => setShareMsg(''), 1800); return; }
+    const url = `${location.origin}${location.pathname}#/home?chat=${encodeURIComponent(id)}`;
+    try {
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(url);
+      else {
+        const ta = document.createElement('textarea'); ta.value = url; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      }
+      setShareMsg('Link copied');
+    } catch {
+      setShareMsg('Could not copy link');
+    }
+    setTimeout(() => setShareMsg(''), 1800);
+  }, []);
+
   return (
     <header className="topbar">
       <button className="icon-btn" onClick={onToggleSidebar} aria-label="Toggle sidebar" title="Toggle sidebar">
@@ -22,9 +45,10 @@ function TopBar({ title, onToggleSidebar, model, onModelChange, showModel = true
         </Dropdown>
       ) : null}
 
-      <button className="icon-btn" title="Sharing is not implemented in this build" aria-label="Share" disabled>
+      <button className="icon-btn" title="Copy link to this conversation" aria-label="Share" onClick={handleShare}>
         <Icon name="share" size={18} />
       </button>
+      {shareMsg ? <span className="muted" style={{ fontSize: '.72rem', marginLeft: 6 }}>{shareMsg}</span> : null}
 
       <Dropdown trigger={<Icon name="more" size={18} />} triggerClass="icon-btn" label="More options" align="right">
         <DropdownItem icon="message" disabled title="Rename is not implemented in this build">Rename</DropdownItem>

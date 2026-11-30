@@ -12,6 +12,7 @@ import { PAGE_TITLES, MODELS } from './data/navigation.js';
 import { DEFAULT_THEME, THEMES } from './data/themes.js';
 import { pickRandom, customThemeCss } from './lib/themeUtils.js';
 import { AuthGate } from './components/AuthPanel.jsx';
+import ErrorBoundary from './components/ErrorBoundary.jsx';
 
 function useHashRoute() {
   const [hash, setHash] = useState(() => location.hash || '#/home');
@@ -136,9 +137,11 @@ function AppContent() {
 
       <main className="main">
         <TopBar title={title} onToggleSidebar={toggleSidebar} model={model} onModelChange={setModel} showModel={route === 'home'} />
-        <Suspense fallback={<div className="content" style={{ display: 'grid', placeItems: 'center', minHeight: '40vh' }}>Loading…</div>}>
-          {route === 'home' ? renderPage() : <div className="content">{renderPage()}</div>}
-        </Suspense>
+        <ErrorBoundary>
+          <Suspense fallback={<div className="content" style={{ display: 'grid', placeItems: 'center', minHeight: '40vh' }}>Loading…</div>}>
+            {route === 'home' ? renderPage() : <div className="content">{renderPage()}</div>}
+          </Suspense>
+        </ErrorBoundary>
       </main>
       <Notifications />
       <InstallApp />

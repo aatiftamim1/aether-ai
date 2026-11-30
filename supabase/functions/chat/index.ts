@@ -46,7 +46,7 @@ Deno.serve(async (req: Request) => {
   const length = Number(req.headers.get('content-length') || 0);
   if (length > 1_250_000) return json({ error: 'Request is too large' }, 413);
 
-  let payload: { messages?: unknown; model?: unknown; webSearch?: unknown };
+  let payload: { messages?: unknown; model?: unknown; webSearch?: unknown; temperature?: unknown };
   try {
     const rawBody = await req.text();
     if (rawBody.length > 1_250_000) return json({ error: 'Request is too large' }, 413);
@@ -59,6 +59,17 @@ Deno.serve(async (req: Request) => {
     return json({ error: 'webSearch must be a boolean' }, 400);
   }
   const webSearch = payload.webSearch === true;
+
+  let temperature: number | undefined;
+  if (payload.temperature !== undefined) {
+    if (typeof payload.temperature !== 'number' || !Number.isFinite(payload.temperature)) {
+      return json({ error: 'temperature must be a finite number' }, 400);
+    }
+    if (payload.temperature < 0 || payload.temperature > 2) {
+      return json({ error: 'temperature must be between 0 and 2' }, 400);
+    }
+    temperature = payload.temperature;
+  }
 
   if (!Array.isArray(payload.messages) || payload.messages.length < 1 || payload.messages.length > 32) {
     return json({ error: 'Provide between 1 and 32 chat messages' }, 400);
@@ -160,6 +171,7 @@ Deno.serve(async (req: Request) => {
         messages,
         stream: true,
         stream_options: { include_usage: true },
+        ...(temperature !== undefined ? { temperature } : {}),
         ...(webSearch ? { plugins: [{ id: 'web', max_results: 5 }] } : {}),
       }),
       signal: AbortSignal.timeout(90_000),
