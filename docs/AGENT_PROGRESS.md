@@ -290,3 +290,14 @@ Verified branch commit at start of this snapshot: `c3b5f6b703fdd6592f845e07a6ed7
 
 ### Verification
 - CI on `407bc35`: build ✅, Edge typecheck ✅, Pages deploy ✅.
+
+---
+
+## Bug & refresh fixes — 2026-11-30
+
+### Commit
+- `205dc5a` fix: sidebar library refresh + clean dead code in Home
+
+### What changed
+- Sidebar now listens to `aether:library-changed` and refreshes saved images/files when a new item is saved (ImageStudio, SoftwareStudio, cloud upload).
+- Removed dead code from Home.jsx (unused recent-chats state/effects after dashboard cleanup).
