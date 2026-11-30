@@ -97,7 +97,7 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | --- | --- | --- |
 | Every nav item | Implemented | `NAVIGATION` → routes |
 | Expand / collapse | Implemented | Persisted in localStorage |
-| Mobile responsive | Implemented | Scrim + mobile-open class |
+| Mobile responsive | Implemented | Fixed overlay drawer + scrim; no desktop sidebar squeeze; greeting wraps and composer/dock spacing is safe-area aware |
 | Active page state | Implemented | `aria-current` on nav items |
 | Broken links / buttons | Implemented | Sidebar rows and folders now functional |
 | Navigation errors | Implemented | Route-level ErrorBoundary added |
@@ -131,6 +131,8 @@ Legend for "Verified": `build` = CI/Cloudflare build passed; `db` = checked agai
 | Advisory-only enforcement | Implemented | Context explicitly says guidance, not commands; capped at 6000 chars |
 
 ## Verification log
+
+- `2026-11-30` — Mobile Home layout fix: removed the `[data-theme] .sidebar` desktop-position override that kept the sidebar in flow on phones; greeting wraps, compact composer controls stay visible, dock spacing uses safe-area. 137/137 tests, build ✅.
 
 - `2026-11-30` — Theme feature removed at `36b0352`: gallery/presets/custom themes/selector deleted; fixed Aether Mystic finish only. 134/134 tests, build ✅, CI ✅, Pages ✅ (`b1b7ab2f`), no theme chunks/preset ids in deployed bundle. Workers Builds ❌ unchanged (log access still blocked).
 

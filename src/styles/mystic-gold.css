@@ -63,13 +63,17 @@
 
 /* ---- Sidebar: carved glass, gilded nav icons, faint rune band ---- */
 [data-theme] .sidebar {
-  position: relative;
   background: linear-gradient(
     180deg,
     color-mix(in srgb, var(--sidebar-bg) 92%, var(--sigil) 8%),
     var(--sidebar-bg)
   );
   border-right: 1px solid color-mix(in srgb, var(--sigil) 28%, transparent);
+}
+/* Mobile drawer: never let the fixed Aether styling layer put the sidebar
+   back into the flex flow. It must overlay the content, not squeeze it. */
+@media (max-width: 880px) {
+  [data-theme] .sidebar { position: fixed; }
 }
 [data-theme] .sidebar::after {
   content: 'ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ';

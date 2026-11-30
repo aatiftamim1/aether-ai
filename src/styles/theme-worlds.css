@@ -51,7 +51,7 @@ body::before {
 @media (max-width: 700px) {
   .sidebar { box-shadow: 18px 0 60px color-mix(in srgb,var(--bg) 75%,transparent); }
   .topbar { background-color: var(--glass-strong); }
-  .composer-wrap { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .composer-wrap { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) {
   body::before, .page-transition { animation: none !important; }

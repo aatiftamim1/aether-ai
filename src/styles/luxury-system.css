@@ -233,6 +233,8 @@ code, pre, .md-code, .md-inline-code, .input-code {
   .prompt-grid { gap: 8px; }
   .prompt-card { padding: 10px; min-height: 64px; }
   .prompt-card .prompt-icon { width: 30px; height: 30px; flex-basis: 30px; }
+  /* Loaded last: relax the wide-screen tracking so the greeting wraps instead of clipping. */
+  .welcome-title { letter-spacing: .01em; overflow-wrap: anywhere; }
 }
 @media (prefers-reduced-motion: reduce) {
   .orb .orb-core, .orb .orb-runes, .spinner, .skeleton { animation: none; }
@@ -401,7 +403,17 @@ code, pre, .md-code, .md-inline-code, .input-code {
     box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 35%, transparent);
   }
   .main { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .chat, .welcome-shell, .composer { min-width: 0; }
+  .composer-bar .chip { min-width: 0; }
   .topbar { height: 54px; }
   .topbar-model { margin-inline: auto; font-size: 0.72rem; padding: 5px 8px; }
   .topbar .share-btn { display: none; }
+}
+/* Very narrow phones: keep attachment, tools, voice and send all reachable. */
+@media (max-width: 380px) {
+  .composer-wrap { padding-inline: 8px; }
+  .composer { padding: 6px; }
+  .composer-bar { gap: 4px; }
+  .composer-bar .icon-btn, .composer-bar .orb { width: 36px; height: 36px; }
+  .composer-bar .chip { padding: 6px; }
 }

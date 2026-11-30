@@ -525,3 +525,26 @@ This change supersedes the all-theme work above. The user chose to remove the th
 - CI for `36b0352`: Frontend production build ✅, Install and production build ✅, Supabase Edge Function type check ✅, Cloudflare Pages ✅, Vercel Preview Comments ✅.
 - Cloudflare Pages preview: `https://b1b7ab2f.aether-ai-coi.pages.dev`. Deployed CSS `/assets/index-CN8lpcdm.css` contains only `[data-theme=mystic-purple]` (plus the shared `[data-theme]` craft), no preset ids, no gallery classes, all six canonical tokens and the rune glyphs. Deployed JS `/assets/index-DVkHUBqK.js` contains no gallery strings or `#/themes` route.
 - Workers Builds remains ❌ for the separate Workers check; the Cloudflare MCP token still lacks `workers-ci.read`, so its log is unreadable. This frontend-only change does not alter that status.
+
+---
+
+## Mobile Home Layout Fix — 2026-11-30
+
+User-reported screenshot issues: content squeezed into a narrow right strip with blank space at left, greeting cut off, drawer not overlaying, and tight composer/dock spacing. The attached image could not be read by the current model, so the reported symptoms were traced against the shipped CSS cascade instead of guessed.
+
+### Root cause
+- `layout.css` turns the sidebar into a fixed drawer at `max-width: 880px`, but `mystic-gold.css` (loaded later) declared `[data-theme] .sidebar { position: relative; }`. Because `index.html` always sets `data-theme="mystic-purple"`, that higher-specificity rule won on mobile: the sidebar stayed in the flex flow at `264px`, was translated off-screen, and pushed `.main` into the remaining right-hand strip. Opening the drawer translated it back into the flow instead of overlaying the page.
+- `luxury-system.css` also forces `letter-spacing: .08em` on `.welcome-title`, which, combined with the squeezed width, made the uppercase greeting wrap/clip instead of flowing.
+
+### What changed
+- `layout.css` now owns `position: relative` for the desktop sidebar; `mystic-gold.css` no longer overrides it and explicitly restores `position: fixed` for `[data-theme] .sidebar` below 880px. Collapsed mobile sidebars also get `flex-basis: auto`.
+- `aether-unique.css` gives `.welcome-title` `overflow-wrap: anywhere`, a smaller phone font-size (`clamp(1.6rem, 7.8vw, 2.2rem)`) and looser line-height. `luxury-system.css` relaxes letter-spacing on phones so the greeting wraps cleanly.
+- `base.css`, `components.css` and `luxury-system.css` add `min-width: 0`/`overflow-x: hidden` guards so no child can force horizontal scrolling.
+- Composer and dock spacing: `.main` keeps `64px + safe-area` bottom room for the fixed dock; composer gets `16px + safe-area` bottom padding consistently across layers. A `max-width: 380px` rule shrinks padding/gaps/controls so attachment, image/search, voice and send stay visible on very narrow phones.
+- Added `src/styles/mobileLayout.test.js` to lock the drawer specificity fix, greeting wrap, safe-area spacing and compact composer rules.
+
+### Verification
+- `pnpm test`: 21 test files, 137 tests passed.
+- `pnpm build`: production build passed (CSS `index-iTRDTs6I.css`, JS `index-HM2E-tDR.js`).
+- Production CSS verified: exactly one mobile `[data-theme] .sidebar{position:fixed}` rule, zero stale `[data-theme] .sidebar{position:relative}`, two safe-area composer padding rules, `overflow-wrap:anywhere` and the `380px` compact query.
+- In-app browser is not attached in this session, so no device screenshot QA was possible; the fix is verified from the real cascade plus automated/build checks, not a visual claim.

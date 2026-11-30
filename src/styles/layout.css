@@ -4,6 +4,7 @@
 
 /* ---------- Sidebar ---------- */
 .sidebar {
+  position: relative;
   width: var(--sidebar-w);
   flex: 0 0 var(--sidebar-w);
   height: 100dvh;
@@ -169,7 +170,7 @@
     transform: translateX(-105%); width: min(82vw, 300px); flex-basis: auto;
   }
   .app.mobile-open .sidebar { transform: translateX(0); }
-  .app.sidebar-collapsed .sidebar { width: min(82vw, 300px); }
+  .app.sidebar-collapsed .sidebar { width: min(82vw, 300px); flex-basis: auto; }
   .app.sidebar-collapsed .nav-label,
   .app.sidebar-collapsed .brand-text,
   .app.sidebar-collapsed .section-label,

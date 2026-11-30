@@ -2,7 +2,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html, body, #root { height: 100%; }
+html, body, #root { height: 100%; max-width: 100%; overflow-x: hidden; }
 
 body {
   margin: 0;
