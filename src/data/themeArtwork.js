@@ -1,1 +1,22 @@
-export const THEME_ARTWORK = Object.freeze({\n  'dark-void': '/theme-artwork/dark-void.svg',\n  'mystic-purple': '/theme-artwork/mystic-purple.svg',\n  'shadow-realm': '/theme-artwork/shadow-realm.svg',\n  'cosmic-galaxy': '/theme-artwork/cosmic-galaxy.svg',\n  'dark-sakura': '/theme-artwork/dark-sakura.svg',\n  'inferno': '/theme-artwork/inferno.svg',\n  'moonlight': '/theme-artwork/moonlight.svg',\n  'dragon-realm': '/theme-artwork/dragon-realm.svg',\n  'crystal-abyss': '/theme-artwork/crystal-abyss.svg',\n  'eclipse': '/theme-artwork/eclipse.svg',\n  'celestial-dawn': '/theme-artwork/celestial-dawn.svg',\n  'crystal-bloom': '/theme-artwork/crystal-bloom.svg',\n  'sakura-dream': '/theme-artwork/sakura-dream.svg',\n  'angelic-sky': '/theme-artwork/angelic-sky.svg',\n  'frozen-kingdom': '/theme-artwork/frozen-kingdom.svg',\n  'golden-fantasy': '/theme-artwork/golden-fantasy.svg',\n  'enchanted-forest': '/theme-artwork/enchanted-forest.svg',\n  'aurora-light': '/theme-artwork/aurora-light.svg',\n  'fairy-garden': '/theme-artwork/fairy-garden.svg',\n  'moonlit-garden': '/theme-artwork/moonlit-garden.svg'\n});\n
+export const THEME_ARTWORK = Object.freeze({
+  'dark-void': '/theme-artwork/dark-void.svg',
+  'mystic-purple': '/theme-artwork/mystic-purple.svg',
+  'shadow-realm': '/theme-artwork/shadow-realm.svg',
+  'cosmic-galaxy': '/theme-artwork/cosmic-galaxy.svg',
+  'dark-sakura': '/theme-artwork/dark-sakura.svg',
+  'inferno': '/theme-artwork/inferno.svg',
+  'moonlight': '/theme-artwork/moonlight.svg',
+  'dragon-realm': '/theme-artwork/dragon-realm.svg',
+  'crystal-abyss': '/theme-artwork/crystal-abyss.svg',
+  'eclipse': '/theme-artwork/eclipse.svg',
+  'celestial-dawn': '/theme-artwork/celestial-dawn.svg',
+  'crystal-bloom': '/theme-artwork/crystal-bloom.svg',
+  'sakura-dream': '/theme-artwork/sakura-dream.svg',
+  'angelic-sky': '/theme-artwork/angelic-sky.svg',
+  'frozen-kingdom': '/theme-artwork/frozen-kingdom.svg',
+  'golden-fantasy': '/theme-artwork/golden-fantasy.svg',
+  'enchanted-forest': '/theme-artwork/enchanted-forest.svg',
+  'aurora-light': '/theme-artwork/aurora-light.svg',
+  'fairy-garden': '/theme-artwork/fairy-garden.svg',
+  'moonlit-garden': '/theme-artwork/moonlit-garden.svg'
+});
