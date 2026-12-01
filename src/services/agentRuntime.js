@@ -89,10 +89,13 @@ export async function runAgent({ goal, history = [], model, agent = null, temper
     workflow ? `[Workflow]\n${workflow}\n[End workflow]` : '',
   ].filter(Boolean).join('\n');
   const messages = [{ role: 'user', content: `[Agent instructions]\n${sys}\n[End agent instructions]\n\n[Goal]\n${goal}` }, ...history.filter((m) => (m.role === 'user' || m.role === 'assistant') && String(m.content || '').trim()).map((m) => ({ role: m.role, content: m.content }))];
-  const ctx = { model, signal, attachments };
+  // A saved custom agent's model actually controls provider routing. Fall back
+  // to the composer model only when no agent-specific model is set.
+  const modelToUse = agent?.model || model;
+  const ctx = { model: modelToUse, signal, attachments };
 
   for (let step = 0; step < maxSteps; step++) {
-    const res = await agentChat({ messages, model, tools, toolChoice: 'auto', temperature, signal, webSearch });
+    const res = await agentChat({ messages, model: modelToUse, tools, toolChoice: 'auto', temperature, signal, webSearch });
     const msg = res?.choices?.[0]?.message || {};
     const toolCalls = Array.isArray(msg.tool_calls) ? msg.tool_calls : [];
     messages.push({ role: 'assistant', content: typeof msg.content === 'string' ? msg.content : null, ...(toolCalls.length ? { tool_calls: toolCalls } : {}) });
@@ -113,7 +116,7 @@ export async function runAgent({ goal, history = [], model, agent = null, temper
     }
   }
   // Bound tools; make one final no-tools synthesis request, not fake success.
-  const final = await agentChat({ messages: [...messages, { role: 'user', content: 'Tool budget reached. Summarize actual results, errors, and anything incomplete. Do not claim success without evidence.' }], model, tools: [], toolChoice: 'none', temperature, signal });
+  const final = await agentChat({ messages: [...messages, { role: 'user', content: 'Tool budget reached. Summarize actual results, errors, and anything incomplete. Do not claim success without evidence.' }], model: modelToUse, tools: [], toolChoice: 'none', temperature, signal });
   const content = final?.choices?.[0]?.message?.content || '';
   return { content, messages, steps: maxSteps + 1, toolResults: messages.filter((m) => m.role === 'tool'), budgetReached: true };
 }
