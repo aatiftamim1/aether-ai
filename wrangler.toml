@@ -10,3 +10,10 @@ SERVICE_NAME = "aether-ai"
 # reuse production resources or secrets. Production vars remain unchanged.
 [previews.vars]
 SERVICE_NAME = "aether-ai-preview"
+
+# Workers AI binding is used by the isolated branch Preview. Production is not deployed here.
+[ai]
+binding = "AI"
+
+[previews.ai]
+binding = "AI"

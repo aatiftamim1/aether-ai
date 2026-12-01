@@ -1,6 +1,6 @@
 // Real multi-step AI agent runtime. No mocked/fake AI. Tools execute real
 // Supabase/Storage/provider actions under the signed-in user's RLS context.
-import { agentChat } from './llm.js';
+import { agentChat, getProvider } from './llm.js';
 import { generateImage } from './imageService.js';
 import { getActiveMemoryContext } from './memoryService.js';
 import { readAttachmentContent } from './attachmentService.js';
@@ -16,6 +16,19 @@ export const AGENT_TOOL_SCHEMAS = [
   { type: 'function', function: { name: 'memory', description: 'Read saved user memory context. Memory is user-managed and RLS-scoped.', parameters: { type: 'object', properties: {}, additionalProperties: false } } },
   { type: 'function', function: { name: 'calculator', description: 'Evaluate a basic arithmetic expression safely (+ - * / % parentheses). No code execution.', parameters: { type: 'object', properties: { expression: { type: 'string' } }, required: ['expression'], additionalProperties: false } } },
 ];
+
+
+function explicitCalculation(goal) {
+  const match = String(goal || '').match(/\b(?:calculate|compute|solve|what is|what's|how much is)\s+([0-9][0-9\s().+\-*/%]*[0-9)])/i);
+  if (!match) return null;
+  const expression = match[1].trim();
+  try { return { expression, value: safeCalculate(expression) }; }
+  catch { return null; }
+}
+
+function needsUnsupportedTool(goal) {
+  return /\b(?:search the web|web search|browse|latest news|create (?:a )?project|generate (?:an )?image|image generation|run (?:a )?scan|scan (?:this|the|my)|read (?:this|the) file|analy[sz]e (?:this|the) file)\b/i.test(String(goal || ''));
+}
 
 // Safe arithmetic only; never eval. Rejects anything not a number/operator.
 export function safeCalculate(expression) {
@@ -74,6 +87,8 @@ async function executeTool(name, args, ctx) {
 }
 
 export async function runAgent({ goal, history = [], model, agent = null, temperature, signal, attachments = [], onEvent, maxSteps = 8, webSearch = false, workflow = null }) {
+  const provider = getProvider();
+  const modelToUse = agent?.model || model;
   const selected = agent ? (Array.isArray(agent.tools) ? agent.tools : []) : null; // null = default agent: all real tools
   const requested = selected === null ? AGENT_TOOL_NAMES : selected;
   const aliases = { image_gen: 'image_gen', web_search: 'web_search', code: 'create_project', create_project: 'create_project', read_file: 'read_file', memory: 'memory', calculator: 'calculator' };
@@ -91,12 +106,37 @@ export async function runAgent({ goal, history = [], model, agent = null, temper
   const messages = [{ role: 'user', content: `[Agent instructions]\n${sys}\n[End agent instructions]\n\n[Goal]\n${goal}` }, ...history.filter((m) => (m.role === 'user' || m.role === 'assistant') && String(m.content || '').trim()).map((m) => ({ role: m.role, content: m.content }))];
   // A saved custom agent's model actually controls provider routing. Fall back
   // to the composer model only when no agent-specific model is set.
-  const modelToUse = agent?.model || model;
   const ctx = { model: modelToUse, signal, attachments };
 
+  if (provider.id === 'cloudflare-workers-ai' && enabled.includes('calculator')) {
+    const calc = explicitCalculation(goal);
+    if (calc) {
+      const result = { expression: calc.expression, result: calc.value };
+      onEvent?.({ type: 'tool', name: 'calculator', ok: true, result });
+      return { content: `Calculation: ${calc.value}`, messages, steps: 0, toolResults: [{ role: 'tool', name: 'calculator', content: JSON.stringify(result) }], deterministicFallback: true };
+    }
+  }
+  if (provider.id === 'cloudflare-workers-ai' && enabled.includes('memory') && /\b(?:what do you remember|show (?:my )?memory|my saved memory|memory context)\b/i.test(String(goal || ''))) {
+    const memory = await getActiveMemoryContext();
+    return { content: memory ? `Saved memory context:\n${memory}` : 'No active saved memory context was available.', messages, steps: 0, toolResults: [], deterministicFallback: true };
+  }
+  if (provider.id === 'cloudflare-workers-ai' && enabled.includes('read_file') && attachments.length && /\b(?:read|summari[sz]e|inspect|analy[sz]e)\b/i.test(String(goal || ''))) {
+    const attachment = attachments[attachments.length - 1];
+    const file = await readAttachmentContent(attachment);
+    const text = String(file?.text || '');
+    if (text) return { content: `Attachment: ${attachment.name || 'file'}\n\n${text.slice(0, 15000)}${text.length > 15000 ? '\n\n[File excerpt truncated]' : ''}`, messages, steps: 0, toolResults: [], deterministicFallback: true };
+  }
+
   for (let step = 0; step < maxSteps; step++) {
-    const res = await agentChat({ messages, model: modelToUse, tools, toolChoice: 'auto', temperature, signal, webSearch });
+    const res = await agentChat({ messages, model: modelToUse, tools, toolChoice: 'auto', temperature, signal, webSearch, provider });
     const msg = res?.choices?.[0]?.message || {};
+    if (res?.providerCapabilities?.toolCalling === false) {
+      let content = typeof msg.content === 'string' ? msg.content : '';
+      if (needsUnsupportedTool(goal)) {
+        content += '\n\nCapability notice: this free Cloudflare model currently supports text responses only. Web search, image generation, project creation, and autonomous tool-calling are not available through this provider. No paid fallback was used.';
+      }
+      return { content, messages, steps: step + 1, toolResults: [], providerCapabilities: res.providerCapabilities, unsupportedTools: needsUnsupportedTool(goal) };
+    }
     const toolCalls = Array.isArray(msg.tool_calls) ? msg.tool_calls : [];
     messages.push({ role: 'assistant', content: typeof msg.content === 'string' ? msg.content : null, ...(toolCalls.length ? { tool_calls: toolCalls } : {}) });
     onEvent?.({ type: 'model', step, content: msg.content || '', toolCalls });
@@ -116,7 +156,7 @@ export async function runAgent({ goal, history = [], model, agent = null, temper
     }
   }
   // Bound tools; make one final no-tools synthesis request, not fake success.
-  const final = await agentChat({ messages: [...messages, { role: 'user', content: 'Tool budget reached. Summarize actual results, errors, and anything incomplete. Do not claim success without evidence.' }], model: modelToUse, tools: [], toolChoice: 'none', temperature, signal });
+  const final = await agentChat({ messages: [...messages, { role: 'user', content: 'Tool budget reached. Summarize actual results, errors, and anything incomplete. Do not claim success without evidence.' }], model: modelToUse, tools: [], toolChoice: 'none', temperature, signal, provider });
   const content = final?.choices?.[0]?.message?.content || '';
   return { content, messages, steps: maxSteps + 1, toolResults: messages.filter((m) => m.role === 'tool'), budgetReached: true };
 }

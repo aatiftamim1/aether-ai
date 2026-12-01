@@ -31,6 +31,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Syntax-check Cloudflare AI Worker and client adapter
+        run: node --check worker/index.js && node --check src/services/cloudflareAi.js
       - run: pnpm test
       - run: pnpm build
 
