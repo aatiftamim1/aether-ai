@@ -417,3 +417,72 @@ code, pre, .md-code, .md-inline-code, .input-code {
   .composer-bar .icon-btn, .composer-bar .orb { width: 36px; height: 36px; }
   .composer-bar .chip { padding: 6px; }
 }
+
+/* ---- Mobile accessibility + clipping hardening (appended; preserves design) ---- */
+.chat-meta-header {
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+  overflow-x: visible;
+}
+.chat-meta-header > * { min-width: 0; }
+.skill-suggestions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px;
+}
+.skill-suggestions .skill-chip {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.25;
+}
+.skill-suggestions .skill-chip::before { content: none; }
+
+/* Keep AETHER premium styling; improve readability + touch targets on phones. */
+@media (max-width: 520px) {
+  .chat-meta-header { justify-content: flex-start; padding-inline: 4px; }
+
+  /* Header actions: don't crowd/clip; wrap + keep title readable. */
+  .topbar { min-width: 0; }
+  .topbar-title { min-width: 0; }
+  .topbar .icon-btn { flex-shrink: 0; }
+}
+@media (max-width: 480px) {
+  .topbar {
+    height: auto;
+    min-height: 54px;
+    flex-wrap: wrap;
+    align-content: center;
+    padding-top: 6px;
+    padding-bottom: 6px;
+    row-gap: 6px;
+  }
+  .topbar-title { flex: 1 1 100%; margin-right: 0; order: -1; }
+  .topbar-model { flex: 1 1 140px; min-width: 0; max-width: 100%; }
+  .topbar .icon-btn { width: 44px; height: 44px; }
+  .topbar .topbar-model { min-height: 44px; }
+}
+
+/* Accessible tap targets for home shortcuts + composer controls on small screens. */
+@media (max-width: 520px) {
+  .welcome-utilities { gap: 8px; }
+  .welcome-utilities .mini-btn { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+  .mini-btn { min-width: 44px; min-height: 44px; }
+  .prompt-card { min-height: 64px; }
+  .composer-bar { flex-wrap: wrap; row-gap: 6px; }
+  .composer-bar .icon-btn,
+  .composer-bar .orb { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+  .composer-bar .chip { min-height: 44px; padding: 8px 12px; }
+  .composer-actions { gap: 8px; }
+}
+@media (max-width: 380px) {
+  .composer-bar .icon-btn, .composer-bar .orb { width: 44px; height: 44px; }
+  .composer-bar .chip { padding: 8px 10px; }
+}

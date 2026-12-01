@@ -116,7 +116,7 @@ function ChatInputImpl({ onSend, model, onModelChange, disabled, thinking = fals
         />
         <div className="composer-bar">
           {/* Attachment — real authenticated upload; honest failure, not fake */}
-          <button className="icon-btn tooltip" data-tip="Attach file" aria-label="Attachment" type="button" onClick={() => fileRef.current?.click()}>
+          <button className="icon-btn tooltip" data-tip="Attach file" aria-label="Attach file" type="button" onClick={() => fileRef.current?.click()}>
             <Icon name="paperclip" size={18} />
           </button>
           <input ref={fileRef} type="file" hidden onChange={onPickFile} />
@@ -125,14 +125,14 @@ function ChatInputImpl({ onSend, model, onModelChange, disabled, thinking = fals
           <button
             className={`chip tooltip ${imageMode ? 'on' : ''}`} data-tip="Generate an image from your prompt (5 per day)" type="button"
             onClick={() => { setImageMode((v) => !v); setAttachMsg(imageMode ? '' : 'Image mode: your next message will generate an image.'); }}
-            aria-pressed={imageMode}
+            aria-pressed={imageMode} aria-label="Image generation"
           >
             <Icon name="image" size={16} /> <span className="hide-mobile">Image</span>
           </button>
           {/* Web search */}
           <button
             className={`chip tooltip ${webSearch ? 'on' : ''}`} data-tip="Web search (OpenRouter may charge additional search usage)" type="button"
-            onClick={() => setWebSearch((v) => !v)} aria-pressed={webSearch}
+            onClick={() => setWebSearch((v) => !v)} aria-pressed={webSearch} aria-label="Web search"
           >
             <Icon name="globe" size={16} /> <span className="hide-mobile">Search</span>
           </button>

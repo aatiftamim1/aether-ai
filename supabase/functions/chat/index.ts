@@ -194,8 +194,8 @@ Deno.serve(async (req: Request) => {
 
   if (!upstream.ok) {
     // Do not forward provider response bodies: they can contain sensitive diagnostics.
-    console.error('AI provider returned HTTP', upstream.status);
-    return json({ error: 'AI provider rejected the request', providerStatus: upstream.status }, 502);
+    console.error('AI provider returned HTTP', upstream.status, 'model', model);
+    return json({ error: 'AI provider rejected the request', providerStatus: upstream.status, model }, 502);
   }
   if (!upstream.body) return json({ error: 'AI provider returned an empty stream' }, 502);
 

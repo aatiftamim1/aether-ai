@@ -46,7 +46,16 @@ async function streamFromEdge({ messages, model, webSearch = false, temperature,
 
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
-    throw new Error(body.error || `AI request failed (HTTP ${response.status})`);
+    const message = body?.error || `AI request failed (HTTP ${response.status})`;
+    const details = [];
+    if (Number.isFinite(Number(body?.providerStatus))) {
+      const providerStatus = Number(body.providerStatus);
+      details.push(`provider HTTP ${providerStatus}`);
+      if (providerStatus === 402) details.push('provider credits/billing may be exhausted');
+    }
+    if (typeof body?.model === 'string' && body.model) details.push(`model ${body.model}`);
+    if (details.length) throw new Error(`${message} (${details.join('; ')})`);
+    throw new Error(message);
   }
   if (!response.body) throw new Error('AI provider returned no response stream.');
 

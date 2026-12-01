@@ -101,8 +101,8 @@ Deno.serve(async (req: Request) => {
   }
 
   if (!upstream.ok) {
-    console.error('Image provider returned HTTP', upstream.status);
-    return json({ error: 'Image provider rejected the request', providerStatus: upstream.status }, 502);
+    console.error('Image provider returned HTTP', upstream.status, 'model', model);
+    return json({ error: 'Image provider rejected the request', providerStatus: upstream.status, model }, 502);
   }
 
   let result: { data?: Array<{ b64_json?: unknown; media_type?: unknown }>; usage?: { cost?: unknown } };

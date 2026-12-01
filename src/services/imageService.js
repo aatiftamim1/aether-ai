@@ -24,7 +24,13 @@ export async function generateImage({ prompt, aspectRatio = '1:1' } = {}) {
     body: JSON.stringify({ prompt: cleanPrompt, aspectRatio }),
   });
   const result = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(result.error || `Image generation failed (HTTP ${response.status}).`);
+  if (!response.ok) {
+    const message = result.error || `Image generation failed (HTTP ${response.status}).`;
+    const details = [];
+    if (Number.isFinite(Number(result?.providerStatus))) details.push(`provider HTTP ${Number(result.providerStatus)}`);
+    if (typeof result?.model === 'string' && result.model) details.push(`model ${result.model}`);
+    throw new Error(details.length ? `${message} (${details.join('; ')})` : message);
+  }
   if (typeof result.imageDataUrl !== 'string' || !/^data:image\/(?:png|jpeg|webp);base64,/.test(result.imageDataUrl)) {
     throw new Error('Image service returned an invalid image.');
   }

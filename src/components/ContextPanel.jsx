@@ -86,7 +86,7 @@ function ContextPanel({ open, onClose, context, onAgentSelect }) {
             <div className="context-item"><Icon name="folder" size={14} /> Project: <strong>{c.project.name}</strong> · {c.project.files?.length || 0} files</div>
           ) : <div className="context-item muted">No project attached</div>}
           {c.skills?.length ? (
-            c.skills.map((s) => <div className="context-item" key={s.slug} title={s.description}><Icon name="wand" size={14} /> Skill: {s.name}</div>)
+            c.skills.map((s) => <div className="context-item" key={s.slug} title={s.description}><Icon name="wand" size={14} /> {s.name}</div>)
           ) : <div className="context-item muted">No skills selected for this message</div>}
           <div className="context-item"><Icon name="paperclip" size={14} /> {c.attachmentCount || 0} attachments in session</div>
           <div className="context-item"><Icon name="message" size={14} /> {c.temporary ? 'Temporary chat' : 'Persistent chat'}</div>

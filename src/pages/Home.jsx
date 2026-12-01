@@ -551,7 +551,7 @@ export default function Home({ model, onModelChange }) {
         ) : (
           <div className="chat-inner">
             {/* conversation title controls */}
-            <div style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', marginBottom: 4 }}>
+            <div className="chat-meta-header" style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'center', marginBottom: 4 }}>
               {editingId === '__title__' ? (
                 <input className="input" style={{ maxWidth: 320, textAlign: 'center' }} value={titleDraft}
                   onChange={(e) => setTitleDraft(e.target.value)} autoFocus
@@ -571,7 +571,15 @@ export default function Home({ model, onModelChange }) {
               {temporary ? <span className="badge">temporary</span> : null}
               {agent ? <span className="badge" title="Active agent">agent: {agent.name}</span> : null}
               {project ? <span className="badge" title="Active project">project: {project.name}</span> : null}
-              {activeSkills.length ? activeSkills.map((s) => <span key={s.slug} className="badge" title={s.description}>skill: {s.name}</span>) : null}
+              {activeSkills.length ? (
+                <span className="skill-suggestions" aria-label="Active skills">
+                  {activeSkills.map((s) => (
+                    <span key={s.slug} className="badge skill-chip" title={s.description} aria-label={`Active skill: ${s.name}`}>
+                      {s.name}
+                    </span>
+                  ))}
+                </span>
+              ) : null}
             </div>
 
             {messages.map((m) => (
