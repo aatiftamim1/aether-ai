@@ -131,7 +131,6 @@
 @media (max-width: 1279px) {
   html[data-drag-side="right"] .context-panel { display:flex; transform: translateX(calc(100% + var(--edge-drag-x, 0px))) !important; }
   html[data-drag-side="right-open"] .context-panel { display:flex; transform: translateX(var(--edge-drag-x, 0px)) !important; }
-  html[data-drag-side="right-open"] .context-panel { transform: translateX(calc(100% + var(--edge-drag-x, 0px))) !important; }
 }
 @media (min-width: 1280px) {
   /* desktop left is collapse/expand; still snap open/close */
