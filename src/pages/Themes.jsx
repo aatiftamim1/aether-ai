@@ -123,28 +123,7 @@ export default function Themes() {
         <label className="field">Swipe sensitivity <input type="range" min="10" max="100" value={a.swipeSensitivity} onChange={(e) => update({ swipeSensitivity: Number(e.target.value) })} /><span className="muted">{a.swipeSensitivity}%</span></label>
       </GlassCard>
 
-      <section className="theme-gallery-section">
-        <div className="theme-gallery-heading">
-          <div><h3>Theme gallery</h3><p className="muted">Choose a palette with its own atmosphere and wallpaper.</p></div>
-          <div className="theme-mode-filters" role="group" aria-label="Filter themes">
-            {['all', 'light', 'dark'].map((mode) => <button key={mode} type="button" className={modeFilter === mode ? 'active' : ''} aria-pressed={modeFilter === mode} onClick={() => setModeFilter(mode)}>{mode === 'all' ? 'All' : mode === 'light' ? 'Light' : 'Dark'}</button>)}
-          </div>
-        </div>
-        <div className="theme-gallery">
-          {filteredThemes.map((t) => (
-            <article key={t.id} className={`theme-card ${a.theme === t.id ? 'active' : ''}`} style={{ '--theme-bg': t.bg, '--theme-surface': t.surface, '--theme-accent': t.accent, '--theme-secondary': t.secondary }}>
-              <button type="button" className="theme-apply-main" onClick={() => update({ theme: t.id, accent: '' })} aria-pressed={a.theme === t.id}>
-                <span className="theme-art-preview" style={{ '--theme-art-image': THEME_ARTWORK[t.id] ? `url("${THEME_ARTWORK[t.id]}")` : 'none' }}>
-                  <span className="theme-art-swatches"><i style={{ background: t.accent }} /><i style={{ background: t.secondary }} /><i style={{ background: t.violet }} /></span>
-                  <span className="theme-art-label">{t.mode === 'dark' ? 'Dark atmosphere' : 'Light atmosphere'}</span>
-                </span>
-                <span className="theme-card-copy"><strong>{t.name}</strong><small>{t.mode === 'dark' ? 'Dark theme' : 'Light theme'}</small></span>
-              </button>
-              <span className="theme-actions"><button type="button" className="mini-btn" aria-label={`Favorite ${t.name}`} onClick={() => toggleFavorite('theme', t.id)}><Icon name="star" size={13} /></button><button type="button" className="btn btn-ghost btn-sm" onClick={() => update({ theme: t.id, accent: '' })}>Apply</button></span>
-            </article>
-          ))}
-        </div>
-      </section>
+      
 
       <section style={{ marginTop: 18 }}>
         <h3>20 workspace launchers</h3>
