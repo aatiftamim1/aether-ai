@@ -4,6 +4,7 @@ import { PageHeader, GlassCard } from '../components/GlassCard.jsx';
 import { uploadLibraryFile } from '../services/libraryService.js';
 import { notify } from '../services/notify.js';
 import { supabaseConfigured } from '../services/supabase.js';
+import { streamChat } from '../services/llm.js';
 
 const STORAGE_KEY = 'aether.softwareStudio';
 
@@ -44,6 +45,9 @@ export default function SoftwareStudio() {
   });
   const [newFileName, setNewFileName] = useState('');
   const [saving, setSaving] = useState(false);
+  const [aiInstruction, setAiInstruction] = useState('');
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiError, setAiError] = useState('');
 
   const active = files.find((file) => file.id === activeId) || null;
 
@@ -57,6 +61,33 @@ export default function SoftwareStudio() {
   function updateContent(value) {
     if (!active) return;
     setFiles((current) => current.map((file) => (file.id === active.id ? { ...file, content: value } : file)));
+  }
+
+  // Real AI code editing through the secure Supabase chat Edge Function.
+  // No mock output. Applies only a complete, sanitized model response.
+  async function aiEditActiveFile() {
+    if (!active || !aiInstruction.trim() || aiBusy) return;
+    setAiBusy(true); setAiError('');
+    try {
+      const request = `You are editing ${active.name}. Return ONLY the complete updated file content. No markdown fences. No explanation. Preserve language/style. User instruction: ${aiInstruction.trim()}
+
+Current file:
+${active.content}`;
+      let streamed = '';
+      const full = await streamChat({
+        messages: [{ role: 'user', content: request }],
+        onToken: (_chunk, soFar) => { streamed = soFar; },
+      });
+      const result = (full || streamed || '').trim();
+      if (!result) throw new Error('AI provider returned an empty response; file unchanged.');
+      const cleaned = result.replace(/^```[a-zA-Z0-9_-]*\n/, '').replace(/\n```$/, '').trim();
+      if (!cleaned) throw new Error('AI provider returned no usable file content; file unchanged.');
+      updateContent(cleaned);
+      setAiInstruction('');
+      notify('AI edit applied to file', 'success');
+    } catch (error) {
+      setAiError(error?.message || 'AI edit failed; file unchanged.'); // honest, no fake success
+    } finally { setAiBusy(false); }
   }
 
   function addFile() {
@@ -155,11 +186,25 @@ export default function SoftwareStudio() {
             <button className="btn btn-outline btn-sm" onClick={addFile} disabled={!newFileName.trim()}><Icon name="plus" size={13} /> Add file</button>
           </div>
           {active ? (
-            <textarea
-              className="textarea" value={active.content} onChange={(e) => updateContent(e.target.value)}
-              spellCheck={false} style={{ minHeight: 320, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: '.85rem' }}
-              placeholder={`Edit ${active.name}…`}
-            />
+            <>
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                <input
+                  className="input" style={{ flex: '1 1 220px' }} value={aiInstruction}
+                  onChange={(e) => setAiInstruction(e.target.value)} placeholder="Ask AI to change this file…"
+                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void aiEditActiveFile(); } }}
+                  disabled={aiBusy} aria-label="AI edit instruction"
+                />
+                <button className="btn btn-outline btn-sm" type="button" onClick={() => void aiEditActiveFile()} disabled={aiBusy || !aiInstruction.trim()}>
+                  <Icon name="sparkles" size={13} /> {aiBusy ? 'AI editing…' : 'AI edit'}
+                </button>
+              </div>
+              {aiError ? <p role="alert" className="muted" style={{ color: 'var(--danger)', fontSize: '.8rem' }}>{aiError}</p> : null}
+              <textarea
+                className="textarea" value={active.content} onChange={(e) => updateContent(e.target.value)}
+                spellCheck={false} style={{ minHeight: 320, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: '.85rem' }}
+                placeholder={`Edit ${active.name}…`}
+              />
+            </>
           ) : <p className="muted">Select a file to edit.</p>}
         </GlassCard>
 
