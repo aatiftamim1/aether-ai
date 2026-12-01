@@ -9,6 +9,7 @@ function ChatInputImpl({ onSend, model, onModelChange, disabled, thinking = fals
   const [text, setText] = useState('');
   const [webSearch, setWebSearch] = useState(false);
   const [imageMode, setImageMode] = useState(false);
+  const [workflow, setWorkflow] = useState(null);
   const [attachments, setAttachments] = useState([]);
   const [attachMsg, setAttachMsg] = useState('');
   const [uploadPct, setUploadPct] = useState(null);
@@ -37,6 +38,7 @@ function ChatInputImpl({ onSend, model, onModelChange, disabled, thinking = fals
       // Never inherit stale modes from a previous quick spell / toggle.
       setImageMode(typeof options.imageMode === 'boolean' ? options.imageMode : false);
       setWebSearch(typeof options.webSearch === 'boolean' ? options.webSearch : false);
+      setWorkflow(typeof options.workflow === 'string' ? options.workflow : null);
       setAttachMsg(options.imageMode ? 'Image mode: your next message will generate an image.' : '');
       requestAnimationFrame(() => {
         taRef.current?.focus();
@@ -44,7 +46,7 @@ function ChatInputImpl({ onSend, model, onModelChange, disabled, thinking = fals
         if (taRef.current) taRef.current.style.height = `${Math.min(taRef.current.scrollHeight, 160)}px`;
       });
     },
-    clearModes: () => { setImageMode(false); setWebSearch(false); setAttachMsg(''); },
+    clearModes: () => { setImageMode(false); setWebSearch(false); setWorkflow(null); setAttachMsg(''); },
   }), []);
 
   async function onPickFile(e) {
@@ -71,8 +73,8 @@ function ChatInputImpl({ onSend, model, onModelChange, disabled, thinking = fals
   function submit() {
     const value = text.trim();
     if ((!value && attachments.length === 0) || disabled) return;
-    onSend?.(value || '(attachment)', { webSearch, imageGen: imageMode, attachments });
-    setText(''); setAttachments([]); setAttachMsg(''); setImageMode(false);
+    onSend?.(value || '(attachment)', { webSearch, imageGen: imageMode, attachments, workflow });
+    setText(''); setAttachments([]); setAttachMsg(''); setImageMode(false); setWorkflow(null);
     if (taRef.current) taRef.current.style.height = 'auto';
   }
 

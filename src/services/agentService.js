@@ -4,7 +4,7 @@ import { MODELS } from '../data/navigation.js';
 
 const KEY = 'agents';
 export const VOICES = ['Alloy', 'Echo', 'Nova', 'Onyx', 'Shimmer', 'Fable'];
-export const AGENT_TOOLS = ['web_search', 'image_gen', 'code', 'read_file', 'memory', 'calculator', 'voice'];
+export const AGENT_TOOLS = ['web_search', 'image_gen', 'create_project', 'read_file', 'memory', 'calculator'];
 export const AGENT_MODELS = MODELS;
 
 function localAgents() { return loadJSON(KEY, []); }

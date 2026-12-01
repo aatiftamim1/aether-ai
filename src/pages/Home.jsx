@@ -10,7 +10,7 @@ import {
   deleteMessage, deleteConversation, getConversation, renameConversation,
   pinConversation, archiveConversation, deriveConversationTitle, notifyConversationsChanged,
 } from '../services/chatService.js';
-import { streamChat } from '../services/llm.js';
+import { runAgent } from '../services/agentRuntime.js';
 import { linkAttachmentToMessage, readAttachmentContent, deleteAttachment, uploadAttachment, createSignedDownloadUrl } from '../services/attachmentService.js';
 import { generateImage } from '../services/imageService.js';
 import { getDefaultAgent, listAgents } from '../services/agentService.js';
@@ -188,7 +188,7 @@ export default function Home({ model, onModelChange }) {
     return c;
   }, [conv, temporary, agent, project]);
 
-  const runAssistant = useCallback(async (c, historyMsgs, { webSearch = false } = {}) => {
+  const runAssistant = useCallback(async (c, historyMsgs, { webSearch = false, workflow = null } = {}) => {
     const aiMsg = await addMessage(c.id, { role: 'ai', content: '' });
     const aiId = aiMsg?.messages?.[aiMsg.messages.length - 1]?.id;
     setMessages(aiMsg?.messages || []);
@@ -282,12 +282,16 @@ export default function Home({ model, onModelChange }) {
       }
       let temperature;
       try { const s = JSON.parse(localStorage.getItem('aether.settings') || '{}'); if (typeof s.temperature === 'number') temperature = s.temperature; } catch { /* ignore */ }
-      await streamChat({
-        messages: chatMessages, model, webSearch, temperature, signal: controller.signal,
-        onToken: (_chunk, full) => {
-          setMessages((cur) => cur.map((m) => (m.id === aiId ? { ...m, content: full } : m)));
-        },
-      }).then(async (full) => {
+      // Real agent mode: provider tool-calling + multi-step real tool execution.
+      const finalUser = chatMessages[chatMessages.length - 1];
+      const goal = typeof finalUser?.content === 'string' ? finalUser.content : (finalUser?.content || []).filter((x) => x?.type === 'text').map((x) => x.text).join('\n');
+      const historyForAgent = chatMessages.slice(0, -1);
+      await runAgent({
+        goal, history: historyForAgent, model, agent, temperature, signal: controller.signal, attachments: allAttachments, webSearch, workflow,
+        onEvent: () => { /* real tool events handled inside agent runtime; no fake success */ },
+      }).then(async (result) => {
+        const full = result?.content || '';
+        setMessages((cur) => cur.map((m) => (m.id === aiId ? { ...m, content: full } : m)));
         if (aiId) await updateMessage(c.id, aiId, { content: full });
       });
     } catch (e) {
@@ -306,7 +310,7 @@ export default function Home({ model, onModelChange }) {
       const c = await ensureConv(title);
       if (title) setConv((current) => (current && current.id === c.id ? { ...current, title: c.title || title } : current));
       const persistedAttachments = (opts.attachments || []).map(({ dataUrl, text, ...meta }) => meta); // metadata only; no base64/private content in DB
-      const userMsg = { role: 'user', content: text, webSearch: !!opts.webSearch, imageGen: !!opts.imageGen, attachments: persistedAttachments };
+      const userMsg = { role: 'user', content: text, webSearch: !!opts.webSearch, imageGen: !!opts.imageGen, workflow: opts.workflow || null, attachments: persistedAttachments };
       const updated = await addMessage(c.id, userMsg);
       const hist = updated?.messages || [...messagesRef.current, userMsg];
       setMessages(hist);
@@ -318,7 +322,7 @@ export default function Home({ model, onModelChange }) {
         catch (e) { setMessages((cur) => [...cur, { id: `attach-err-${Date.now()}`, role: 'ai', content: `[Attachment link failed] ${e?.message || 'unknown'}. Message and uploaded file preserved.`, error: true }]); }
       }
       if (opts.imageGen) { await runImageGeneration(c, text); return; }
-      await runAssistant(c, hist, { webSearch: !!opts.webSearch });
+      await runAssistant(c, hist, { webSearch: !!opts.webSearch, workflow: opts.workflow || null });
     } catch (e) {
       setMessages((cur) => [...cur, { id: `error-${Date.now()}`, role: 'ai', content: `[Backend error] ${e?.message || 'Unable to save this message.'}`, error: true }]);
     }
@@ -466,21 +470,23 @@ export default function Home({ model, onModelChange }) {
   const quickPrompts = [
     {
       icon: 'wand', label: 'Build a website', desc: 'Plan and scaffold a responsive app',
-      prompt: 'Plan and build a responsive website. Start by asking me for the purpose, audience, and pages, then provide the structure and code.',
+      prompt: 'Build a complete responsive website end-to-end. Understand my goal; infer reasonable purpose, audience, and pages if not specified. Generate real source files, then use create_project to create a real project and save the source to private project-files. Do not claim success unless tools succeed.',
+      options: { workflow: 'build-website' },
     },
     {
       icon: 'shield', label: 'Audit security', desc: 'Review code in authorized scope',
-      prompt: 'Review the following code for security issues. Only assess systems I own or am explicitly authorized to test, and explain each fix.',
+      prompt: 'Run a real security audit on the code/files provided in this conversation. Only assess systems I own or am explicitly authorized to test. Inspect available code, use read_file when attachments exist, identify concrete issues, severity, evidence, fixes, and residual risk. Never claim external scanning or success not performed.',
+      options: { workflow: 'security-audit' },
     },
     {
       icon: 'image', label: 'Generate art', desc: 'Create art from a prompt',
-      prompt: 'A luminous celestial library with obsidian shelves, golden runes and floating cyan dust, cinematic luxury concept art.',
-      options: { imageMode: true },
+      prompt: 'Generate a real image with the configured image provider: a luminous celestial library with obsidian shelves, golden runes and floating cyan dust, cinematic luxury concept art. Do not use a mock or demo.',
+      options: { imageMode: true, workflow: 'generate-art' },
     },
     {
       icon: 'chart', label: 'Business strategy', desc: 'Research a go-to-market plan',
-      prompt: 'Research current market signals and outline a practical go-to-market strategy for a small AI software product.',
-      options: { webSearch: true },
+      prompt: 'Research current market signals with real web search and produce a practical, sourced go-to-market strategy for a small AI software product. Do not invent market data; clearly mark uncertainty.',
+      options: { webSearch: true, workflow: 'business-strategy' },
     },
   ];
 

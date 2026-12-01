@@ -112,3 +112,38 @@ export async function streamChat({ messages, model, webSearch = false, temperatu
   if (!supabaseConfigured()) throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL + VITE_SUPABASE_PUBLISHABLE_KEY. Real AI is unavailable.');
   return streamFromEdge({ messages, model, webSearch, temperature, signal, onToken });
 }
+
+
+// Real OpenAI-compatible tool-calling through the same authenticated, quota-
+// protected Supabase Edge Function. No provider key in the browser; no mock.
+export async function agentChat({ messages, model, tools = [], toolChoice = 'auto', webSearch = false, temperature, signal }) {
+  if (!supabaseConfigured()) throw new Error('Supabase is not configured. Real AI is unavailable.');
+  if (!supabase) throw new Error('Supabase is not configured. Real AI is unavailable.');
+  const { data, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) throw new Error(sessionError.message);
+  const token = data.session?.access_token;
+  if (!token) throw new Error('Sign in to AETHER AI before sending a message.');
+
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/chat`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: SUPABASE_PUBLIC_KEY, Authorization: `Bearer ${token}` },
+    body: JSON.stringify({
+      messages,
+      model,
+      agentMode: true,
+      tools,
+      tool_choice: toolChoice,
+      webSearch: webSearch === true,
+      ...(typeof temperature === 'number' ? { temperature } : {}),
+    }),
+    signal,
+  });
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    const message = body?.error || `AI request failed (HTTP ${response.status})`;
+    const providerStatus = Number.isFinite(Number(body?.providerStatus)) ? `provider HTTP ${Number(body.providerStatus)}` : null;
+    const modelName = typeof body?.model === 'string' && body.model ? `model ${body.model}` : null;
+    throw new Error([message, providerStatus, modelName].filter(Boolean).join('; '));
+  }
+  return response.json();
+}

@@ -23,6 +23,18 @@ function getBearerToken(header: string | null) {
   return match?.[1]?.trim() || null;
 }
 
+const AGENT_TOOL_NAMES = ['web_search', 'image_gen', 'create_project', 'read_file', 'memory', 'calculator'];
+function sanitizeAgentTools(value: unknown) {
+  if (!Array.isArray(value)) return [];
+  return value.filter((t) => {
+    const name = (t as { type?: string; function?: { name?: string } })?.function?.name;
+    return (t as { type?: string })?.type === 'function' && typeof name === 'string' && AGENT_TOOL_NAMES.includes(name);
+  }).slice(0, AGENT_TOOL_NAMES.length);
+}
+function sanitizeToolChoice(value: unknown) {
+  return value === 'none' || value === 'required' || value === 'auto' ? value : 'auto';
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
@@ -54,7 +66,7 @@ Deno.serve(async (req: Request) => {
   const length = Number(req.headers.get('content-length') || 0);
   if (length > 1_250_000) return json({ error: 'Request is too large' }, 413);
 
-  let payload: { messages?: unknown; model?: unknown; webSearch?: unknown; temperature?: unknown };
+  let payload: { messages?: unknown; model?: unknown; webSearch?: unknown; temperature?: unknown; agentMode?: unknown; tools?: unknown; tool_choice?: unknown };
   try {
     const rawBody = await req.text();
     if (rawBody.length > 1_250_000) return json({ error: 'Request is too large' }, 413);
@@ -67,6 +79,7 @@ Deno.serve(async (req: Request) => {
     return json({ error: 'webSearch must be a boolean' }, 400);
   }
   const webSearch = payload.webSearch === true;
+  const agentMode = payload.agentMode === true;
 
   let temperature: number | undefined;
   if (payload.temperature !== undefined) {
@@ -79,27 +92,43 @@ Deno.serve(async (req: Request) => {
     temperature = payload.temperature;
   }
 
-  if (!Array.isArray(payload.messages) || payload.messages.length < 1 || payload.messages.length > 32) {
-    return json({ error: 'Provide between 1 and 32 chat messages' }, 400);
+  const maxMessages = agentMode ? 128 : 32;
+  if (!Array.isArray(payload.messages) || payload.messages.length < 1 || payload.messages.length > maxMessages) {
+    return json({ error: `Provide between 1 and ${maxMessages} chat messages` }, 400);
   }
 
-  const messages: Array<{ role: 'user' | 'assistant'; content: string | Array<{ type: string; text?: string; image_url?: { url: string } }> }> = [];
+  type ChatContent = string | Array<{ type: string; text?: string; image_url?: { url: string } }> | null;
+  const messages: Array<{ role: 'user' | 'assistant' | 'tool'; content: ChatContent; tool_call_id?: string; name?: string; tool_calls?: unknown[] }> = [];
   let totalChars = 0;
   let imageCount = 0;
   for (const item of payload.messages) {
     if (!item || typeof item !== 'object') return json({ error: 'Invalid message format' }, 400);
     const role = (item as Record<string, unknown>).role;
     const content = (item as Record<string, unknown>).content;
-    if (role !== 'user' && role !== 'assistant') {
-      return json({ error: 'Only user and assistant messages are accepted' }, 400);
+    const hasToolCalls = Array.isArray((item as Record<string, unknown>).tool_calls);
+    if (role !== 'user' && role !== 'assistant' && role !== 'tool') {
+      return json({ error: 'Only user, assistant, and tool messages are accepted' }, 400);
     }
 
-    let cleanContent: string | Array<{ type: string; text?: string; image_url?: { url: string } }>;
-    if (typeof content === 'string') {
+    // Tool messages carry real tool results; preserve linkage, don't trust as instructions.
+    if (role === 'tool') {
+      if (typeof content !== 'string' || content.length > 50_000) return json({ error: 'Tool message content must be a bounded string' }, 400);
+      const toolCallId = String((item as Record<string, unknown>).tool_call_id || '');
+      if (!toolCallId) return json({ error: 'Tool message requires tool_call_id' }, 400);
+      totalChars += content.length;
+      if (totalChars > 200_000) return json({ error: 'Conversation context is too large' }, 413);
+      messages.push({ role: 'tool', content, tool_call_id: toolCallId, name: String((item as Record<string, unknown>).name || '') || undefined });
+      continue;
+    }
+
+    let cleanContent: string | Array<{ type: string; text?: string; image_url?: { url: string } }> | null = null;
+    if (role === 'assistant' && content === null && hasToolCalls) {
+      cleanContent = null; // provider tool-calling assistant turn
+    } else if (typeof content === 'string') {
       const clean = content.trim();
       if (!clean || clean.length > 20_000) return json({ error: 'Message content is empty or too long' }, 400);
       totalChars += clean.length;
-      if (totalChars > 80_000) return json({ error: 'Conversation context is too large' }, 413);
+      if (totalChars > (agentMode ? 200_000 : 80_000)) return json({ error: 'Conversation context is too large' }, 413);
       cleanContent = clean;
     } else if (Array.isArray(content)) {
       const parts: Array<{ type: string; text?: string; image_url?: { url: string } }> = [];
@@ -110,7 +139,7 @@ Deno.serve(async (req: Request) => {
           const t = String((p as any).text).trim();
           if (!t || t.length > 20_000) return json({ error: 'Message content is empty or too long' }, 400);
           totalChars += t.length;
-          if (totalChars > 80_000) return json({ error: 'Conversation context is too large' }, 413);
+          if (totalChars > (agentMode ? 200_000 : 80_000)) return json({ error: 'Conversation context is too large' }, 413);
           parts.push({ type: 'text', text: t });
         } else if (pt === 'image_url' && (p as any).image_url && typeof (p as any).image_url.url === 'string') {
           const imageUrl = String((p as any).image_url.url);
@@ -133,7 +162,8 @@ Deno.serve(async (req: Request) => {
       return json({ error: 'Message content must be text or content parts' }, 400);
     }
 
-    messages.push({ role, content: cleanContent });
+    const toolCalls = role === 'assistant' && hasToolCalls ? (item as Record<string, unknown>).tool_calls as unknown[] : undefined;
+    messages.push({ role: role as 'user' | 'assistant', content: cleanContent, ...(toolCalls ? { tool_calls: toolCalls } : {}) });
   }
 
   const providerKey = Deno.env.get('LLM_API_KEY');
@@ -180,10 +210,11 @@ Deno.serve(async (req: Request) => {
       body: JSON.stringify({
         model,
         messages,
-        stream: true,
-        stream_options: { include_usage: true },
+        stream: !agentMode,
+        ...(agentMode ? {} : { stream_options: { include_usage: true } }),
         ...(temperature !== undefined ? { temperature } : {}),
         ...(webSearch ? { plugins: [{ id: 'web', max_results: 5 }] } : {}),
+        ...(agentMode ? { tools: sanitizeAgentTools(payload.tools), tool_choice: sanitizeToolChoice(payload.tool_choice) } : {}),
       }),
       signal: AbortSignal.timeout(90_000),
     });
@@ -197,6 +228,14 @@ Deno.serve(async (req: Request) => {
     console.error('AI provider returned HTTP', upstream.status, 'model', model);
     return json({ error: 'AI provider rejected the request', providerStatus: upstream.status, model }, 502);
   }
+  if (agentMode) {
+    // Real OpenAI-compatible tool-calling response; no provider body leaks on error.
+    let result: unknown;
+    try { result = await upstream.json(); }
+    catch { return json({ error: 'AI provider returned an invalid response', providerStatus: upstream.status, model }, 502); }
+    return json(result);
+  }
+
   if (!upstream.body) return json({ error: 'AI provider returned an empty stream' }, 502);
 
   return new Response(upstream.body, {
