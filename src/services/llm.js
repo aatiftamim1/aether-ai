@@ -4,6 +4,11 @@
  * The provider key is never read by or bundled into this browser module.
  */
 import { supabase, supabaseConfigured, SUPABASE_URL, SUPABASE_PUBLIC_KEY } from './supabase.js';
+import { streamCloudflareAi, callCloudflareAiAgent } from './cloudflareAi.js';
+
+const env = import.meta.env || {};
+const AI_PROVIDER = env.VITE_AI_PROVIDER || 'cloudflare-workers-ai';
+const PAID_OPENROUTER_OPT_IN = env.VITE_ALLOW_PAID_OPENROUTER === 'true';
 
 export const localDemoProvider = {
   id: 'local-demo',
@@ -21,9 +26,22 @@ export const localDemoProvider = {
 };
 
 export function getProvider() {
-  // secure edge when configured; NOT silently local demo for "real answers".
-  if (supabaseConfigured()) return { id: 'supabase-edge', name: 'AETHER Secure AI' };
-  throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL + VITE_SUPABASE_PUBLISHABLE_KEY. Real AI is unavailable.');
+  // Free Cloudflare inference is the default. Never silently route to paid OpenRouter.
+  if (AI_PROVIDER === 'cloudflare-workers-ai') {
+    if (!env.VITE_CLOUDFLARE_AI_URL) {
+      throw new Error('Cloudflare Workers AI Preview URL is not configured. Set VITE_CLOUDFLARE_AI_URL in Pages Preview settings. Paid fallback is disabled.');
+    }
+    return { id: 'cloudflare-workers-ai', name: 'Cloudflare Workers AI (free daily allocation)' };
+  }
+  if (AI_PROVIDER === 'supabase-edge') {
+    if (!PAID_OPENROUTER_OPT_IN) {
+      throw new Error('OpenRouter may incur paid charges. Set VITE_ALLOW_PAID_OPENROUTER=true and explicitly choose VITE_AI_PROVIDER=supabase-edge to enable it.');
+    }
+    if (!supabaseConfigured()) throw new Error('Supabase is not configured. Real AI is unavailable.');
+    return { id: 'supabase-edge', name: 'OpenRouter (explicit paid opt-in)' };
+  }
+  if (AI_PROVIDER === 'local-demo') return { id: 'local-demo', name: 'Local Demo (not real AI)' };
+  throw new Error('Unsupported AI provider. Cloudflare Workers AI is the default; paid provider fallback is disabled.');
 }
 
 async function streamFromEdge({ messages, model, webSearch = false, temperature, signal, onToken }) {
@@ -96,10 +114,9 @@ async function streamFromEdge({ messages, model, webSearch = false, temperature,
   return full;
 }
 
-export async function streamChat({ messages, model, webSearch = false, temperature, provider = getProvider(), onToken, signal }) {
-  // NOT silently falling back to local demo / fake echo for "real answers".
-  // If explicitly chosen local demo, it's clearly labeled; it is NOT real AI.
-  if (provider?.id === 'local-demo') {
+export async function streamChat({ messages, model, webSearch = false, temperature, provider = null, onToken, signal }) {
+  const selected = provider || getProvider();
+  if (selected?.id === 'local-demo') {
     let full = '';
     for await (const chunk of localDemoProvider.streamChat({ messages, model, signal })) {
       if (signal?.aborted) break;
@@ -108,15 +125,27 @@ export async function streamChat({ messages, model, webSearch = false, temperatu
     }
     return full;
   }
-  // Real answers require secure backend + signed-in user; no silent demo.
-  if (!supabaseConfigured()) throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL + VITE_SUPABASE_PUBLISHABLE_KEY. Real AI is unavailable.');
-  return streamFromEdge({ messages, model, webSearch, temperature, signal, onToken });
+  if (selected?.id === 'cloudflare-workers-ai') {
+    return streamCloudflareAi({ messages, model, webSearch, temperature, signal, onToken });
+  }
+  if (selected?.id === 'supabase-edge') {
+    if (!PAID_OPENROUTER_OPT_IN) throw new Error('Paid OpenRouter provider is disabled; no automatic paid fallback.');
+    if (!supabaseConfigured()) throw new Error('Supabase is not configured. Real AI is unavailable.');
+    return streamFromEdge({ messages, model, webSearch, temperature, signal, onToken });
+  }
+  throw new Error('Unsupported AI provider. No fallback was attempted.');
 }
 
 
 // Real OpenAI-compatible tool-calling through the same authenticated, quota-
 // protected Supabase Edge Function. No provider key in the browser; no mock.
-export async function agentChat({ messages, model, tools = [], toolChoice = 'auto', webSearch = false, temperature, signal }) {
+export async function agentChat({ messages, model, tools = [], toolChoice = 'auto', webSearch = false, temperature, signal, provider = null }) {
+  const selected = provider || getProvider();
+  if (selected?.id === 'cloudflare-workers-ai') {
+    return callCloudflareAiAgent({ messages, model, webSearch, temperature, signal });
+  }
+  if (selected?.id !== 'supabase-edge') throw new Error('Unsupported agent provider. No fallback was attempted.');
+  if (!PAID_OPENROUTER_OPT_IN) throw new Error('Paid OpenRouter provider is disabled; no automatic paid fallback.');
   if (!supabaseConfigured()) throw new Error('Supabase is not configured. Real AI is unavailable.');
   if (!supabase) throw new Error('Supabase is not configured. Real AI is unavailable.');
   const { data, error: sessionError } = await supabase.auth.getSession();

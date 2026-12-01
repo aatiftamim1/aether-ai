@@ -5,6 +5,12 @@ const mocks = vi.hoisted(() => ({
   fetch: vi.fn(),
 }));
 
+// These transport tests exercise the existing Supabase Edge path explicitly.
+// They must not depend on the production default (free Cloudflare AI) or any
+// Pages Preview environment variable.
+vi.stubEnv('VITE_AI_PROVIDER', 'supabase-edge');
+vi.stubEnv('VITE_ALLOW_PAID_OPENROUTER', 'true');
+
 vi.mock('./supabase.js', () => ({
   supabase: { auth: { getSession: (...args) => mocks.getSession(...args) } },
   supabaseConfigured: () => true,
@@ -22,8 +28,8 @@ describe('llm secure chat transport', () => {
     mocks.fetch.mockReset();
   });
 
-  it('uses the secure Supabase Edge provider when configured', () => {
-    expect(getProvider()).toEqual({ id: 'supabase-edge', name: 'AETHER Secure AI' });
+  it('uses the explicitly opted-in Supabase Edge provider for these transport tests', () => {
+    expect(getProvider()).toEqual({ id: 'supabase-edge', name: 'OpenRouter (explicit paid opt-in)' });
   });
 
   it('requires a signed-in session before calling the Edge Function', async () => {
@@ -60,7 +66,7 @@ describe('llm secure chat transport', () => {
     mocks.getSession.mockResolvedValue({ data: { session: { access_token: 'token' } }, error: null });
     const stream = new ReadableStream({
       start(controller) {
-        controller.enqueue(new TextEncoder().encode('data: [DONE]\\n'));
+        controller.enqueue(new TextEncoder().encode('data: [DONE]\n'));
         controller.close();
       },
     });
@@ -76,7 +82,6 @@ describe('llm secure chat transport', () => {
     expect(full).toContain('Local demo');
   });
 });
-
 
 describe('SSE stream termination', () => {
   it('processes a final data event when the provider omits its trailing newline', async () => {
