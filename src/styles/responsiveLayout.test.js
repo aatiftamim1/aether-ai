@@ -10,6 +10,9 @@ const contextPanel = read('../components/ContextPanel.jsx');
 const mobileNav = read('../components/MobileNav.jsx');
 const dashboard = read('../pages/Dashboard.jsx');
 const themeBackground = read('../components/ThemeBackground.jsx');
+const themeBackgroundCss = read('./theme-background.css');
+const appearanceCss = read('./appearance.css');
+const themesPage = read('../pages/Themes.jsx');
 const navigation = read('../data/navigation.js');
 const dropdown = read('../components/Dropdown.jsx');
 const sidebar = read('../components/Sidebar.jsx');
@@ -71,7 +74,8 @@ describe('responsive layout + accessibility regression', () => {
     expect(dashboard).toContain('listProjects');
     expect(dashboard).toContain('listConversations');
     expect(dashboard).toContain('listLibraryItems');
-    expect(themeBackground).toContain('loading="lazy"');
+    expect(themeBackground).toContain('loading="eager"');
+    expect(themeBackground).toContain('THEME_ARTWORK[theme.id]');
     for (const route of ['website-builder', 'app-builder', 'backend-builder', 'marketplace']) expect(navigation).toContain(route);
     expect(css).toContain('@media (hover:none)');
     expect(css).toContain(':focus-visible');
@@ -84,6 +88,21 @@ describe('responsive layout + accessibility regression', () => {
     expect(css).toContain('.app[data-route="chat"] .topbar-title { display:none');
     expect(css).toContain('.app[data-route="chat"] .prompt-card small { display:none');
     expect(css).toContain('.app[data-route="chat"] .composer-wrap');
+  });
+
+  it('renders artwork-led theme previews and keeps the active wallpaper visible', () => {
+    expect(themesPage).toContain('THEME_ARTWORK[t.id]');
+    expect(themesPage).toContain('theme-mode-filters');
+    expect(appearanceCss).toContain('.theme-art-preview');
+    expect(appearanceCss).toContain('grid-template-columns:repeat(2,minmax(0,1fr))');
+    expect(themeBackgroundCss).toContain('opacity:.58');
+    expect(themeBackgroundCss).toContain('object-fit:cover');
+  });
+
+  it('keeps the mobile dashboard compact and scrollable above the dock', () => {
+    expect(css).toContain('.app[data-route="home"] .dashboard-hero');
+    expect(css).toContain('.app[data-route="home"] .dashboard');
+    expect(css).toContain('calc(112px + env(safe-area-inset-bottom))');
   });
 
   it('respects reduced motion and does not fake unsupported layouts', () => {
