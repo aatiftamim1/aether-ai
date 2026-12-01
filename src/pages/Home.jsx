@@ -211,7 +211,7 @@ export default function Home({ model, onModelChange }) {
         if (project.instructions) contextLines.push(`Project instructions: ${project.instructions}`);
         if (project.notes) contextLines.push(`Project notes: ${String(project.notes).slice(0, 1000)}`);
       }
-      const contextText = contextLines.join('\\n');
+      const contextText = contextLines.join('\n');
       // Skill context: select relevant skills based on the latest user message.
       const lastUserMessage = [...history].reverse().find((m) => m.role === 'user');
       const selectedSkills = selectSkills(lastUserMessage?.content || '', { limit: 3 });
@@ -273,6 +273,11 @@ export default function Home({ model, onModelChange }) {
           parts.push({ type: 'text', text: `\n\n[Note: ${omittedAttachments} older attachment(s) were omitted to keep this request within size limits.]` });
         }
         const messageContent = parts.length === 1 ? parts[0].text : parts;
+        // Never send empty content (backend rejects it) — drop blank turns.
+        const hasContent = typeof messageContent === 'string'
+          ? messageContent.trim().length > 0
+          : Array.isArray(messageContent) && messageContent.some((p) => (p?.type === 'text' ? String(p.text || '').trim().length > 0 : true));
+        if (!hasContent) continue;
         chatMessages.push({ role, content: messageContent });
       }
       let temperature;

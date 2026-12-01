@@ -30,11 +30,13 @@ function ChatInputImpl({ onSend, model, onModelChange, disabled, thinking = fals
     openAttachments: () => fileRef.current?.click(),
     startVoice: () => startVoice(),
     openAgentSelector: () => setAgentOpenSignal((n) => n + 1),
-    // Quick-prompt cards prefill the real composer; nothing is auto-sent.
+    // Quick-prompt cards prefill the real composer and set exactly the
+    // requested real mode. Nothing is auto-sent; the user can edit, then send.
     setDraft: (draft = '', options = {}) => {
       setText(draft);
-      if (typeof options.imageMode === 'boolean') setImageMode(options.imageMode);
-      if (typeof options.webSearch === 'boolean') setWebSearch(options.webSearch);
+      // Never inherit stale modes from a previous quick spell / toggle.
+      setImageMode(typeof options.imageMode === 'boolean' ? options.imageMode : false);
+      setWebSearch(typeof options.webSearch === 'boolean' ? options.webSearch : false);
       setAttachMsg(options.imageMode ? 'Image mode: your next message will generate an image.' : '');
       requestAnimationFrame(() => {
         taRef.current?.focus();
