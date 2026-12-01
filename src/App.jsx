@@ -6,11 +6,15 @@ import InstallApp from './components/InstallApp.jsx';
 import ContextPanel from './components/ContextPanel.jsx';
 import MobileNav from './components/MobileNav.jsx';
 import Home from './pages/Home.jsx';
+import Dashboard from './pages/Dashboard.jsx';
+import ThemeBackground from './components/ThemeBackground.jsx';
 const SearchChats = lazy(() => import('./pages/SearchChats.jsx'));
 const Explore = lazy(() => import('./pages/Explore.jsx'));
 const Agents = lazy(() => import('./pages/Agents.jsx'));
 const Projects = lazy(() => import('./pages/Projects.jsx'));
 const SoftwareStudio = lazy(() => import('./pages/SoftwareStudio.jsx'));
+const BackendBuilder = lazy(() => import('./pages/BackendBuilder.jsx'));
+const Marketplace = lazy(() => import('./pages/Marketplace.jsx'));
 const ImageStudio = lazy(() => import('./pages/ImageStudio.jsx'));
 const CyberLab = lazy(() => import('./pages/CyberLab.jsx'));
 const Business = lazy(() => import('./pages/Business.jsx'));
@@ -35,10 +39,13 @@ function useHashRoute() {
     addEventListener('hashchange', on);
     return () => removeEventListener('hashchange', on);
   }, []);
-  return (hash.replace(/^#\/?/, '').split('?')[0] || 'home');
+  const route = hash.replace(/^#\/?/, '').split('?')[0] || 'home';
+  // Backward-compatible links from the old conversation-first home route.
+  if (route === 'home' && /(?:\?|&)chat=/.test(hash)) return 'chat';
+  return route;
 }
 
-const isMobile = () => typeof matchMedia === 'function' && matchMedia('(max-width: 880px)').matches;
+const isMobile = () => typeof matchMedia === 'function' && matchMedia('(max-width: 1279px)').matches;
 
 function AppContent() {
   const route = useHashRoute();
@@ -52,7 +59,8 @@ function AppContent() {
     } catch { return MODELS[0]; }
   });
   const [chatKey, setChatKey] = useState(0);
-  const [inspectorOpen, setInspectorOpen] = useState(() => localStorage.getItem('aether.inspector') !== '0');
+  const [initialPrompt, setInitialPrompt] = useState('');
+  const [inspectorOpen, setInspectorOpen] = useState(() => localStorage.getItem('aether.inspector') === '1');
   const [sessionContext, setSessionContext] = useState(null);
   const [appearance, setAppearance] = useState(loadAppearance);
 
@@ -104,11 +112,13 @@ function AppContent() {
 
   const go = useCallback((item) => {
     setMobileOpen(false);
-    if (item.action === 'new-chat') { setChatKey((k) => k + 1); location.hash = '#/home'; return; }
+    if (item.action === 'new-chat') { setChatKey((k) => k + 1); location.hash = '#/chat'; return; }
     location.hash = '#/' + (item.route || 'home');
   }, []);
 
-  const newChat = useCallback(() => { setChatKey((k) => k + 1); setMobileOpen(false); location.hash = '#/home'; }, []);
+  const newChat = useCallback(() => { setInitialPrompt(''); setChatKey((k) => k + 1); setMobileOpen(false); location.hash = '#/chat'; }, []);
+  const startChatWithPrompt = useCallback((prompt) => { setInitialPrompt(String(prompt || '')); setChatKey((k) => k + 1); setMobileOpen(false); location.hash = '#/chat'; }, []);
+  const consumeInitialPrompt = useCallback(() => setInitialPrompt(''), []);
   const toggleSidebar = useCallback(() => { if (isMobile()) setMobileOpen((o) => !o); else setCollapsed((c) => !c); }, []);
   const toggleSidebarCollapse = useCallback(() => setCollapsed((c) => !c), []);
   const toggleInspector = useCallback(() => setInspectorOpen((o) => !o), []);
@@ -139,12 +149,17 @@ function AppContent() {
 
   function renderPage() {
     switch (route) {
-      case 'home': return <Home key={chatKey} model={model} onModelChange={setModel} />;
+      case 'home': return <Dashboard onStartChat={startChatWithPrompt} />;
+      case 'chat': return <Home key={chatKey} model={model} onModelChange={setModel} initialPrompt={initialPrompt} onPromptConsumed={consumeInitialPrompt} />;
       case 'search-chats': return <SearchChats />;
       case 'explore': return <Explore />;
       case 'agents': return <Agents />;
       case 'projects': return <Projects />;
-      case 'software-studio': return <SoftwareStudio />;
+      case 'software-studio': return <SoftwareStudio mode="software" />;
+      case 'website-builder': return <SoftwareStudio mode="website" />;
+      case 'app-builder': return <SoftwareStudio mode="app" />;
+      case 'backend-builder': return <BackendBuilder />;
+      case 'marketplace': return <Marketplace />;
       case 'image-studio': return <ImageStudio />;
       case 'cyber-lab': return <CyberLab />;
       case 'business': return <Business />;
@@ -155,12 +170,13 @@ function AppContent() {
       case 'owner-admin': return <OwnerAdmin />;
       case 'themes': return <Themes />;
       case 'settings': return <Settings model={model} onModelChange={setModel} />;
-      default: return <Home key={chatKey} model={model} onModelChange={setModel} />;
+      default: return <Dashboard onStartChat={startChatWithPrompt} />;
     }
   }
 
   return (
     <div className={`app ${collapsed ? 'sidebar-collapsed' : ''} ${mobileOpen ? 'mobile-open' : ''} ${inspectorOpen ? 'inspector-open' : ''} ${appearance.pushVsOverlay === 'push' ? 'push-mode' : ''}`} data-launcher={appearance.launcherKind || 'classic'}>
+      <ThemeBackground appearance={appearance} />
       <Sidebar activeRoute={route} onNavigate={go} collapsed={collapsed} onToggleCollapse={toggleSidebarCollapse} onNewChat={newChat} />
       {mobileOpen ? <button className="scrim" aria-label="Close menu" onClick={() => setMobileOpen(false)} /> : null}
 
@@ -170,7 +186,8 @@ function AppContent() {
           onToggleSidebar={toggleSidebar}
           model={model}
           onModelChange={setModel}
-          showModel={route === 'home'}
+          showModel={route === 'chat'}
+          onNavigate={go}
           onNewChat={newChat}
           onToggleInspector={toggleInspector}
           inspectorOpen={inspectorOpen}

@@ -5,6 +5,22 @@ import { THEMES, LAUNCHERS, loadAppearance, persistAppearance, DEFAULT_APPEARANC
 
 function Toggle({ label, on, onChange }) { return <label className="switch-row"><span>{label}</span><button type="button" className={`switch ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => onChange(!on)} /></label>; }
 
+async function optimizeBackground(file) {
+  if (!file || !file.type.startsWith('image/')) throw new Error('Choose an image file.');
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1600 / bitmap.width, 1000 / bitmap.height);
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Image optimization is not supported in this browser.');
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close?.();
+  const data = canvas.toDataURL('image/webp', 0.76);
+  if (data.length > 1_100_000) throw new Error('This image is still too large after optimization. Try a smaller image.');
+  return data;
+}
+
 export default function Themes() {
   const [a, setA] = useState(loadAppearance);
   const [query, setQuery] = useState('');
@@ -54,7 +70,9 @@ export default function Themes() {
         <div className="field"><label>Theme gallery search</label><input className="input" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search themes…" /></div>
         <div className="form-grid-2">
           <label className="field">Custom accent <input type="color" className="input" value={a.accent || theme.accent} onChange={(e) => update({ accent: e.target.value })} /></label>
-          <label className="field">Background <select className="input" value={a.background} onChange={(e) => update({ background: e.target.value })}><option value="default">Theme default</option><option value="aurora">Aurora glow</option><option value="starlight">Starlight</option><option value="none">Solid</option></select></label>
+          <label className="field">Background atmosphere <select className="input" value={a.background} onChange={(e) => update({ background: e.target.value })}><option value="default">Theme artwork</option><option value="aurora">Aurora overlay</option><option value="starlight">Starlight overlay</option><option value="none">No artwork</option></select></label>
+          <label className="field">Custom background artwork <input ref={fileRef} className="input" type="file" accept="image/*" onChange={async (e) => { const file = e.target.files?.[0]; if (!file) return; try { update({ customBackground: await optimizeBackground(file) }); } catch (error) { window.alert(error?.message || 'Could not load background image.'); } e.target.value = ''; }} /></label>
+          <div className="form-actions"><button className="btn btn-outline btn-sm" type="button" disabled={!a.customBackground} onClick={() => update({ customBackground: '' })}>Reset custom background</button></div>
           <label className="field">Glow intensity <input type="range" min="0" max="100" value={a.glowIntensity} onChange={(e) => update({ glowIntensity: Number(e.target.value) })} /></label>
           <label className="field">Animation intensity <input type="range" min="0" max="100" value={a.animationIntensity} onChange={(e) => update({ animationIntensity: Number(e.target.value) })} /></label>
           <label className="field">Animation speed <input type="range" min="0.1" max="3" step="0.1" value={a.animationSpeed ?? 1} onChange={(e) => update({ animationSpeed: Number(e.target.value) })} /></label>

@@ -8,20 +8,27 @@ const app = read('../App.jsx');
 const chatInput = read('../components/ChatInput.jsx');
 const contextPanel = read('../components/ContextPanel.jsx');
 const mobileNav = read('../components/MobileNav.jsx');
+const dashboard = read('../pages/Dashboard.jsx');
+const themeBackground = read('../components/ThemeBackground.jsx');
+const navigation = read('../data/navigation.js');
 const dropdown = read('../components/Dropdown.jsx');
 const sidebar = read('../components/Sidebar.jsx');
 
 describe('responsive layout + accessibility regression', () => {
   it('loads hardening without replacing any existing design/stylesheet', () => {
     expect(main).toContain('./styles/responsive-layout.css');
+    expect(main).toContain('./styles/theme-background.css');
+    expect(main).toContain('./styles/dashboard.css');
     for (const existing of ['luxury-system.css', 'mystic-gold.css', 'theme-worlds.css', 'appearance.css', 'launchers.css']) expect(main).toContain(existing);
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}|rgba\(|rgb\(/); // no palette changes
   });
 
   it('supports desktop/tablet/mobile/narrow viewports and safe areas', () => {
     expect(css).toContain('@media (min-width:1280px)');
+    expect(css).toContain('@media (max-width:1279px)');
     expect(css).toContain('@media (min-width:768px) and (max-width:1279px)');
     expect(css).toContain('@media (max-width:767px)');
+    expect(css).toContain('@media (max-width:1279px)');
     expect(css).toContain('@media (max-width:480px)');
     expect(css).toContain('env(safe-area-inset-bottom)');
     expect(css).toContain('env(safe-area-inset-left)');
@@ -61,6 +68,11 @@ describe('responsive layout + accessibility regression', () => {
     expect(contextPanel).toContain('inert={!open}');
     expect(contextPanel).toContain('aria-hidden={!open}');
     expect(mobileNav).toContain('aria-current');
+    expect(dashboard).toContain('listProjects');
+    expect(dashboard).toContain('listConversations');
+    expect(dashboard).toContain('listLibraryItems');
+    expect(themeBackground).toContain('loading="lazy"');
+    for (const route of ['website-builder', 'app-builder', 'backend-builder', 'marketplace']) expect(navigation).toContain(route);
     expect(css).toContain('@media (hover:none)');
     expect(css).toContain(':focus-visible');
   });

@@ -4,6 +4,7 @@ export const DEFAULT_APPEARANCE = {
   launcher: 'classic-arcane-sidebar',
   accent: '',
   background: 'default',
+  customBackground: '',
   glowIntensity: 55,
   animationIntensity: 45,
   animationSpeed: 1,
@@ -89,6 +90,7 @@ export function applyAppearance(state) {
   const launcher = LAUNCHERS.find((l) => l.id === a.launcher) || LAUNCHERS[0];
   const accent = a.accent || theme.accent;
   root.setAttribute('data-theme', theme.id);
+  root.setAttribute('data-theme-art', theme.id);
   root.setAttribute('data-theme-mode', theme.mode);
   root.setAttribute('data-launcher', launcher.kind);
   a.launcherKind = launcher.kind;

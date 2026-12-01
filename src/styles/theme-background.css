@@ -1,0 +1,15 @@
+
+/* Theme art is a decorative image layer; panels remain the readable foreground. */
+.theme-background { position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; background:radial-gradient(ellipse at 22% 12%, color-mix(in srgb,var(--art-a) 24%,transparent), transparent 44%),radial-gradient(ellipse at 82% 18%,color-mix(in srgb,var(--art-b) 20%,transparent),transparent 42%),var(--art-bg); }
+.theme-background img { position:absolute; inset:0; width:100%; height:100%; max-width:none; object-fit:cover; object-position:center 42%; opacity:.42; filter:saturate(.9); }
+.theme-background::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(4,3,12,.34) 0%,rgba(4,3,12,.58) 52%,rgba(4,3,12,.78) 100%),radial-gradient(ellipse at 50% 45%,transparent 15%,rgba(2,2,8,.22) 100%); }
+.theme-background.is-light img { opacity:.24; }
+.theme-background.is-light::after { background:linear-gradient(180deg,rgba(250,250,255,.42),rgba(250,250,255,.74) 62%,rgba(250,250,255,.86)); }
+.theme-background.is-disabled img,.theme-background.is-disabled::after { display:none; }
+.theme-background.is-disabled { background:var(--art-bg); }
+.theme-background.has-aurora::before { content:""; position:absolute; inset:-20%; background:radial-gradient(ellipse at 25% 25%,color-mix(in srgb,var(--art-a) 18%,transparent),transparent 38%),radial-gradient(ellipse at 80% 30%,color-mix(in srgb,var(--art-b) 16%,transparent),transparent 40%); filter:blur(32px); }
+.theme-background.has-starlight { background-image:radial-gradient(1px 1px at 18% 20%,#fff8 50%,transparent 52%),radial-gradient(1px 1px at 66% 35%,#fff7 50%,transparent 52%),radial-gradient(1px 1px at 82% 76%,#fff6 50%,transparent 52%),var(--art-bg); background-size:180px 180px,240px 240px,300px 300px,auto; }
+.app > .sidebar,.app > .main,.app > .context-panel,.app > .mobile-nav { z-index:1; }
+.app > .main { position:relative; }
+@media (max-width:1279px) { .theme-background img { object-position:50% 36%; } }
+@media (prefers-reduced-motion:reduce) { .theme-background * { animation:none!important; transition:none!important; } }

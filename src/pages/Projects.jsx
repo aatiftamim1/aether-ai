@@ -11,7 +11,7 @@ import { notify } from '../services/notify.js';
 // Projects module (Project 2 §4). Local-first; Project 3 server persistence.
 export default function Projects() {
   const [projects, setProjects] = useState([]);
-  const [openId, setOpenId] = useState(null);
+  const [openId, setOpenId] = useState(() => { try { return new URLSearchParams((location.hash.split('?')[1] || '')).get('project'); } catch { return null; } });
   const [loadError, setLoadError] = useState('');
   const refresh = async () => { const rows = await listProjects(); setProjects(rows); return rows; };
   const open = projects.find((p) => p.id === openId);

@@ -23,7 +23,7 @@ import { selectSkills, formatSkillContextMessage } from '../services/skillServic
 // PROJECT 2: real chat service + streaming + actions + persistence.
 // NOTHING besides minimal chat lives here. AI streaming uses a provider;
 // real model + keys come in Project 3 (local demo provider otherwise).
-export default function Home({ model, onModelChange }) {
+export default function Home({ model, onModelChange, initialPrompt = '', onPromptConsumed }) {
   const [conv, setConv] = useState(null); // current conversation
   const [messages, setMessages] = useState([]);
   const [streaming, setStreaming] = useState(false);
@@ -44,6 +44,16 @@ export default function Home({ model, onModelChange }) {
   const [agents, setAgents] = useState([]);
   const [project, setProject] = useState(null);
   const [activeSkills, setActiveSkills] = useState([]);
+
+  useEffect(() => {
+    if (!initialPrompt) return undefined;
+    const timer = window.setTimeout(() => {
+      composerRef.current?.setDraft(initialPrompt);
+      composerRef.current?.focusComposer();
+      onPromptConsumed?.();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [initialPrompt]);
 
   useEffect(() => {
     let active = true;
@@ -399,7 +409,7 @@ export default function Home({ model, onModelChange }) {
     setConv(null);
     setMessages([]);
     setTemporary(false);
-    location.hash = '#/home';
+    location.hash = '#/chat';
     notifyConversationsChanged();
   }, []);
 

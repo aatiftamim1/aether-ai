@@ -14,7 +14,10 @@ import './styles/mystic-gold.css'; // Aether Mystic signature: rune gold + obsid
 import './styles/luxury-system.css'; // exact fantasy tokens, typography, orb and loading craft
 import './styles/appearance.css'; // 20 real themes + live customizer
 import './styles/launchers.css'; // 20 real workspace layouts
-import './styles/responsive-layout.css'; // responsive alignment hardening (loaded last, no redesign)
+import './styles/responsive-layout.css'; // responsive alignment hardening
+import './styles/theme-background.css';
+import './styles/dashboard.css';
+import './styles/backend-builder.css';
 
 // highlight.js theme for syntax-highlighted code blocks
 import 'highlight.js/styles/github-dark-dimmed.css';
