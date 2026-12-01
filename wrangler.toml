@@ -5,3 +5,8 @@ workers_dev = true
 
 [vars]
 SERVICE_NAME = "aether-ai"
+
+# `wrangler preview` requires a previews block. Keep preview isolated; do not
+# reuse production resources or secrets. Production vars remain unchanged.
+[previews.vars]
+SERVICE_NAME = "aether-ai-preview"
