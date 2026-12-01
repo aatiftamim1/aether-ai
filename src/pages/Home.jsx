@@ -155,7 +155,7 @@ export default function Home({ model, onModelChange, initialPrompt = '', onPromp
   useEffect(() => {
     let active = true;
     async function openFromHash() {
-      const match = (location.hash || '').match(/#\/home\?(?:.*&)?chat=([^&]+)/);
+      const match = (location.hash || '').match(/#\/(?:home|chat)\?(?:.*&)?chat=([^&]+)/);
       if (!match) {
         if (active) { setConv(null); setMessages([]); setTemporary(false); setOpening(false); setProject(null); setRecentError(''); }
         return;

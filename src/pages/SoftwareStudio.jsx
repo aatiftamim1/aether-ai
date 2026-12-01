@@ -40,7 +40,8 @@ function buildPreview(files) {
   return html;
 }
 
-export default function SoftwareStudio({ mode = 'software' }) {\n  const config = mode === 'website' ? { title: 'Website Builder', subtitle: 'Build and preview a responsive website with the existing real editor.', starter: WEBSITE_STARTER } : mode === 'app' ? { title: 'App Builder', subtitle: 'Create and preview an interactive app interface in the browser.', starter: APP_STARTER } : { title: 'Software Studio', subtitle: 'A real in-browser editor with live HTML/CSS/JS preview.', starter: STARTER_FILES };\n  const STORAGE_KEY = storageKey(mode);
+export default function SoftwareStudio({ mode = 'software' }) {
+  const config = mode === 'website' ? { title: 'Website Builder', subtitle: 'Build and preview a responsive website with the existing real editor.', starter: WEBSITE_STARTER } : mode === 'app' ? { title: 'App Builder', subtitle: 'Create and preview an interactive app interface in the browser.', starter: APP_STARTER } : { title: 'Software Studio', subtitle: 'A real in-browser editor with live HTML/CSS/JS preview.', starter: STARTER_FILES };\n  const STORAGE_KEY = storageKey(mode);
   const [files, setFiles] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');

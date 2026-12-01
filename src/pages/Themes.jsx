@@ -60,7 +60,7 @@ export default function Themes() {
       <GlassCard className="appearance-grid" style={{ marginBottom: 14 }}>
         <div className="appearance-preview" data-preview-theme={a.theme} data-preview-launcher={launcher.kind}>
           <div className="preview-top"><span>AETHER AI</span><span>{theme.name}</span></div>
-          <div className="preview-card"><strong>Mystic preview</strong><p>Real conversation layout remains unchanged. Tools stay honest.</p><button className="btn btn-primary btn-sm" type="button">Crystal action</button></div>
+          <div className="preview-card"><strong>Mystic preview</strong><p>Preview of the active theme atmosphere and workspace frame.</p><button className="btn btn-primary btn-sm" type="button">Crystal action</button></div>
         </div>
         <div className="preview-info"><strong>{launcher.name}</strong><p>Active workspace: <code>{launcher.kind}</code>. Session state is preserved on switch.</p></div>
       </GlassCard>
@@ -71,7 +71,7 @@ export default function Themes() {
         <div className="form-grid-2">
           <label className="field">Custom accent <input type="color" className="input" value={a.accent || theme.accent} onChange={(e) => update({ accent: e.target.value })} /></label>
           <label className="field">Background atmosphere <select className="input" value={a.background} onChange={(e) => update({ background: e.target.value })}><option value="default">Theme artwork</option><option value="aurora">Aurora overlay</option><option value="starlight">Starlight overlay</option><option value="none">No artwork</option></select></label>
-          <label className="field">Custom background artwork <input ref={fileRef} className="input" type="file" accept="image/*" onChange={async (e) => { const file = e.target.files?.[0]; if (!file) return; try { update({ customBackground: await optimizeBackground(file) }); } catch (error) { window.alert(error?.message || 'Could not load background image.'); } e.target.value = ''; }} /></label>
+          <label className="field">Custom background artwork <input className="input" type="file" accept="image/*" onChange={async (e) => { const file = e.target.files?.[0]; if (!file) return; try { update({ customBackground: await optimizeBackground(file) }); } catch (error) { window.alert(error?.message || 'Could not load background image.'); } e.target.value = ''; }} /></label>
           <div className="form-actions"><button className="btn btn-outline btn-sm" type="button" disabled={!a.customBackground} onClick={() => update({ customBackground: '' })}>Reset custom background</button></div>
           <label className="field">Glow intensity <input type="range" min="0" max="100" value={a.glowIntensity} onChange={(e) => update({ glowIntensity: Number(e.target.value) })} /></label>
           <label className="field">Animation intensity <input type="range" min="0" max="100" value={a.animationIntensity} onChange={(e) => update({ animationIntensity: Number(e.target.value) })} /></label>

@@ -9,7 +9,10 @@
 .theme-background.is-disabled { background:var(--art-bg); }
 .theme-background.has-aurora::before { content:""; position:absolute; inset:-20%; background:radial-gradient(ellipse at 25% 25%,color-mix(in srgb,var(--art-a) 18%,transparent),transparent 38%),radial-gradient(ellipse at 80% 30%,color-mix(in srgb,var(--art-b) 16%,transparent),transparent 40%); filter:blur(32px); }
 .theme-background.has-starlight { background-image:radial-gradient(1px 1px at 18% 20%,#fff8 50%,transparent 52%),radial-gradient(1px 1px at 66% 35%,#fff7 50%,transparent 52%),radial-gradient(1px 1px at 82% 76%,#fff6 50%,transparent 52%),var(--art-bg); background-size:180px 180px,240px 240px,300px 300px,auto; }
-.app > .sidebar,.app > .main,.app > .context-panel,.app > .mobile-nav { z-index:1; }
+.app > .sidebar { z-index:40; }
+.app > .main { z-index:1; }
+.app > .context-panel { z-index:46; }
+.app > .mobile-nav { z-index:50; }
 .app > .main { position:relative; }
 @media (max-width:1279px) { .theme-background img { object-position:50% 36%; } }
 @media (prefers-reduced-motion:reduce) { .theme-background * { animation:none!important; transition:none!important; } }

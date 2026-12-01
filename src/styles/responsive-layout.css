@@ -71,7 +71,7 @@ img, svg, video, canvas, iframe, table { max-width:100%; }
   .app.sidebar-collapsed .nav-label, .app.sidebar-collapsed .brand-text, .app.sidebar-collapsed .section-label, .app.sidebar-collapsed .side-block { display:revert; }
   .app.sidebar-collapsed .nav-item { justify-content:flex-start; }
   .sidebar > .icon-btn:last-child { display:none; }
-  .scrim { display:block; position:fixed; inset:0; background:rgba(0,0,0,.48); z-index:40; border:0; }
+  .scrim { display:block; position:fixed; inset:0; background:color-mix(in srgb, black 48%, transparent); z-index:40; border:0; }
   .context-panel { position:fixed; top:0; right:0; height:100dvh; width:min(88vw,360px); z-index:46; transform:translateX(105%); box-shadow:var(--shadow); }
   .app.inspector-open .context-panel { transform:translateX(0); }
 }

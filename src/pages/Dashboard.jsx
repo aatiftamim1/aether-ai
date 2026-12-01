@@ -11,6 +11,9 @@ const ACTIONS = [
   { title: 'App Builder', description: 'Prototype an interactive app', icon: 'layout', route: 'app-builder' },
   { title: 'Image Studio', description: 'Create and manage artwork', icon: 'image', route: 'image-studio' },
   { title: 'AI Agents', description: 'Choose or configure an agent', icon: 'bot', route: 'agents' },
+  { title: 'Backend Builder', description: 'Design a schema proposal', icon: 'database', route: 'backend-builder' },
+  { title: 'Cyber Lab', description: 'Open authorized security tools', icon: 'shield', route: 'cyber-lab' },
+  { title: 'Marketplace', description: 'Browse available agent catalog', icon: 'store', route: 'marketplace' },
   { title: 'Projects', description: 'Organize files and work', icon: 'folder', route: 'projects' },
 ];
 

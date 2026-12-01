@@ -112,7 +112,7 @@ function AppContent() {
 
   const go = useCallback((item) => {
     setMobileOpen(false);
-    if (item.action === 'new-chat') { setChatKey((k) => k + 1); location.hash = '#/chat'; return; }
+    if (item.action === 'new-chat') { setInitialPrompt(''); setChatKey((k) => k + 1); location.hash = '#/chat'; return; }
     location.hash = '#/' + (item.route || 'home');
   }, []);
 

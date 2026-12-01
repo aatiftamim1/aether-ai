@@ -48,6 +48,11 @@ const PATHS = {
   grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
   layout: 'M3 5h18v14H3zM3 9h18M9 9v10',
   chart2: 'M4 20V4M4 20h16',
+  database: 'M4 6c0-2 16-2 16 0v12c0 2-16 2-16 0zM4 6c0 2 16 2 16 0M4 12c0 2 16 2 16 0',
+  store: 'M3 10h18l-2-6H5zM5 10v10h14V10M9 20v-6h6v6',
+  'arrow-up-right': 'M7 17L17 7M8 7h9v9',
+  'arrow-up': 'M12 19V5M5 12l7-7 7 7',
+  file: 'M6 3h8l4 4v14H6zM14 3v5h4M9 13h6M9 17h6',
 };
 
 export default function Icon({ name, size = 18, strokeWidth = 1.7, className = '', ...rest }) {
