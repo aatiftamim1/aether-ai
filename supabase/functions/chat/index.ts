@@ -28,14 +28,22 @@ Deno.serve(async (req: Request) => {
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
 
   const token = getBearerToken(req.headers.get('Authorization'));
-  const apiKey = req.headers.get('apikey');
-  if (!token || !apiKey) return json({ error: 'Authentication required' }, 401);
+  if (!token) return json({ error: 'Authentication required' }, 401);
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
   if (!supabaseUrl) return json({ error: 'Backend is not configured' }, 503);
 
+  // Never trust a caller-supplied apikey for the server-side Supabase client.
+  // Use the function's own publishable/anon key; user identity comes from the JWT.
+  const supabaseApiKey =
+    Deno.env.get('SUPABASE_ANON_KEY') ||
+    Deno.env.get('SUPABASE_PUBLISHABLE_KEY') ||
+    Deno.env.get('SUPABASE_PUBLISHABLE_DEFAULT_KEY') ||
+    '';
+  if (!supabaseApiKey) return json({ error: 'Backend is not configured' }, 503);
+
   // This client carries the caller's JWT. All database operations remain under RLS.
-  const supabase = createClient(supabaseUrl, apiKey, {
+  const supabase = createClient(supabaseUrl, supabaseApiKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     global: { headers: { Authorization: `Bearer ${token}` } },
   });
@@ -138,17 +146,12 @@ Deno.serve(async (req: Request) => {
   } catch {
     return json({ error: 'LLM_API_URL must be a valid HTTPS URL' }, 500);
   }
-  if (parsedUrl.protocol !== 'https:' && parsedUrl.hostname !== 'localhost' && parsedUrl.hostname !== '127.0.0.1') {
-    return json({ error: 'LLM_API_URL must use HTTPS' }, 500);
+  if (parsedUrl.protocol !== 'https:' && !(parsedUrl.protocol === 'http:' && (parsedUrl.hostname === 'localhost' || parsedUrl.hostname === '127.0.0.1'))) {
+    return json({ error: 'LLM_API_URL must use HTTPS (or http localhost in local development)' }, 500);
   }
 
-  const { data: allowed, error: quotaError } = await supabase.rpc('consume_chat_quota');
-  if (quotaError) {
-    console.error('Chat quota check failed:', quotaError.message);
-    return json({ error: 'Chat service is not ready. Apply the reviewed database migration first.' }, 503);
-  }
-  if (allowed !== true) return json({ error: 'Rate limit reached. Please wait a minute and try again.' }, 429);
-
+  // Validate the model tier BEFORE consuming quota; never bill a request that
+  // would be rejected as unsupported.
   const validTiers = ['Aether Pro', 'Aether Core', 'Aether Light', 'Aether Vision'];
   const modelTier = typeof payload.model === 'string' ? payload.model : 'Aether Core';
   if (!validTiers.includes(modelTier)) return json({ error: 'Unsupported model tier' }, 400);
@@ -157,6 +160,14 @@ Deno.serve(async (req: Request) => {
     : modelTier === 'Aether Vision' ? 'LLM_MODEL_VISION'
     : 'LLM_MODEL_CORE';
   const model = Deno.env.get(modelEnv) || Deno.env.get('LLM_MODEL') || 'openai/gpt-4o-mini'; // OpenRouter id; configured tiers preserved; not claiming free/verified
+
+  const { data: allowed, error: quotaError } = await supabase.rpc('consume_chat_quota');
+  if (quotaError) {
+    console.error('Chat quota check failed:', quotaError.message);
+    return json({ error: 'Chat service is not ready. Apply the reviewed database migration first.' }, 503);
+  }
+  if (allowed !== true) return json({ error: 'Rate limit reached. Please wait a minute and try again.' }, 429);
+
   let upstream: Response;
   try {
     upstream = await fetch(providerUrl, {

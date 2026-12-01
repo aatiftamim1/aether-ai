@@ -28,12 +28,18 @@ Deno.serve(async (req: Request) => {
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
 
   const token = getBearerToken(req.headers.get('Authorization'));
-  const apiKey = req.headers.get('apikey');
-  if (!token || !apiKey) return json({ error: 'Authentication required' }, 401);
+  if (!token) return json({ error: 'Authentication required' }, 401);
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
   if (!supabaseUrl) return json({ error: 'Backend is not configured' }, 503);
-  const supabase = createClient(supabaseUrl, apiKey, {
+  // Never trust a caller-supplied apikey for the server-side Supabase client.
+  const supabaseApiKey =
+    Deno.env.get('SUPABASE_ANON_KEY') ||
+    Deno.env.get('SUPABASE_PUBLISHABLE_KEY') ||
+    Deno.env.get('SUPABASE_PUBLISHABLE_DEFAULT_KEY') ||
+    '';
+  if (!supabaseApiKey) return json({ error: 'Backend is not configured' }, 503);
+  const supabase = createClient(supabaseUrl, supabaseApiKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     global: { headers: { Authorization: `Bearer ${token}` } },
   });
