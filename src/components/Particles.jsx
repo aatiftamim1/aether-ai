@@ -1,13 +1,13 @@
 import { useEffect, useRef } from 'react';
 
-// Ambient golden dust motes on a real canvas. Decorative only: no input
+// Ambient magical dust on a real canvas; uses active theme accent. Decorative only: no input
 // interception, disabled entirely for reduced-motion users.
 export default function Particles({ count = 60, opacity = 0.15 }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas || typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (!canvas || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) || document.documentElement.getAttribute('data-reduced-motion') === 'true' || document.documentElement.classList.contains('reduce-motion')) return undefined;
     const ctx = canvas.getContext('2d');
     if (!ctx) return undefined;
 
@@ -43,8 +43,11 @@ export default function Particles({ count = 60, opacity = 0.15 }) {
         if (mote.y < -4) { mote.y = height + 4; mote.x = Math.random() * width; }
         ctx.beginPath();
         ctx.arc(mote.x, mote.y, mote.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(212, 175, 55, ${mote.alpha})`;
+        const accent = getComputedStyle(document.documentElement).getPropertyValue('--glow-color').trim() || getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#D4AF37';
+        ctx.globalAlpha = mote.alpha;
+        ctx.fillStyle = accent;
         ctx.fill();
+        ctx.globalAlpha = 1;
       }
       frame = requestAnimationFrame(draw);
     };

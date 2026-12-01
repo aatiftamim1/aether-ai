@@ -60,10 +60,15 @@
 .app[data-launcher="voice"] .composer-bar .orb { width:56px;height:56px; }
 .app[data-launcher="voice"] .welcome { text-align:center; }
 
-/* 12 Split-Studio Multitasker */
-.app[data-launcher="split"] .page { max-width:1600px; }
+/* 12 Split-Studio Multitasker -> triple-pane studio */
+.app[data-launcher="split"] .page { max-width:1700px; }
 .app[data-launcher="split"] .split { display:grid;grid-template-columns:1fr 1fr;gap:12px; }
+@media (min-width:1280px) {
+  .app[data-launcher="split"].inspector-open .main { display:grid;grid-template-columns:1fr minmax(0,2fr); }
+}
 .app[data-launcher="split"] .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+/* triple pane when inspector is open: left rail + center + right inspector */
+@media (min-width:1280px) { .app[data-launcher="split"].inspector-open { display:grid; grid-template-columns:260px minmax(0,1fr) 320px; } }
 
 /* 13 Mobile Thumb-Arc Launcher */
 .app[data-launcher="thumb"] .mobile-nav { border-radius:28px; }
@@ -83,7 +88,7 @@
 
 /* 16 Creator & Gallery Canvas */
 .app[data-launcher="creator"] .page { max-width:1600px; }
-.app[data-launcher="creator"] .grid { grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); }
+.app[data-launcher="creator"] .grid { display:block; column-width:240px; column-gap:12px; }.app[data-launcher="creator"] .grid > * { break-inside:avoid; margin-bottom:12px; }
 .app[data-launcher="creator"] .card { border-radius:8px; }
 
 /* 17 Academy & Study Desk */
@@ -115,3 +120,20 @@
 }
 @media (max-width: 768px) { .app[data-launcher="pocket"] .context-panel { display:none; } }
 @media (max-width: 520px) { .mini-btn,.icon-btn { min-width:44px;min-height:44px; } }
+
+/* real-time edge drag (not just snap-on-release) */
+[data-dragging="true"] .app, [data-dragging="true"] .sidebar, [data-dragging="true"] .context-panel, [data-dragging="true"] .main { transition: none !important; }
+@media (max-width: 880px) {
+  html[data-drag-side="left"] .sidebar { transform: translateX(calc(-100% + var(--edge-drag-x, 0px))) !important; }
+  html[data-drag-side="left-open"] .sidebar { transform: translateX(calc(-100% + var(--edge-drag-x, 260px))) !important; }
+  .app.mobile-open .main { transform:none; }
+}
+@media (max-width: 1279px) {
+  html[data-drag-side="right"] .context-panel { display:flex; transform: translateX(calc(100% + var(--edge-drag-x, 0px))) !important; }
+  html[data-drag-side="right-open"] .context-panel { display:flex; transform: translateX(var(--edge-drag-x, 0px)) !important; }
+  html[data-drag-side="right-open"] .context-panel { transform: translateX(calc(100% + var(--edge-drag-x, 0px))) !important; }
+}
+@media (min-width: 1280px) {
+  /* desktop left is collapse/expand; still snap open/close */
+  html[data-drag-side="left"] .sidebar, html[data-drag-side="left-open"] .sidebar { transition:none; }
+}

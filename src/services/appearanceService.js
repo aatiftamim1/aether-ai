@@ -25,26 +25,26 @@ export const DEFAULT_APPEARANCE = {
 };
 
 export const THEMES = [
-  { id: 'dark-void', name: 'Dark Void', mode: 'dark', bg: '#07060D', surface: '#0F0C1D', accent: '#D4AF37', secondary: '#38BDF8', violet: '#7C3AED', text: '#F8FAFC', muted: '#94A3B8' },
-  { id: 'mystic-purple', name: 'Mystic Purple', mode: 'dark', bg: '#07060D', surface: '#120E24', accent: '#D4AF37', secondary: '#38BDF8', violet: '#7C3AED', text: '#F8FAFC', muted: '#94A3B8' },
-  { id: 'shadow-realm', name: 'Shadow Realm', mode: 'dark', bg: '#06070C', surface: '#10121B', accent: '#C7A94A', secondary: '#7C3AED', violet: '#6D28D9', text: '#F8FAFC', muted: '#94A3B8' },
-  { id: 'cosmic-galaxy', name: 'Cosmic Galaxy', mode: 'dark', bg: '#070A18', surface: '#11162A', accent: '#E2C36B', secondary: '#38BDF8', violet: '#7C3AED', text: '#F8FAFC', muted: '#94A3B8' },
-  { id: 'dark-sakura', name: 'Dark Sakura', mode: 'dark', bg: '#100A12', surface: '#1D1320', accent: '#F3E5AB', secondary: '#F472B6', violet: '#7C3AED', text: '#FFF7FB', muted: '#C4A8B8' },
-  { id: 'inferno', name: 'Inferno', mode: 'dark', bg: '#100809', surface: '#1F1012', accent: '#F3C36B', secondary: '#FB7185', violet: '#7C3AED', text: '#FFF7F5', muted: '#C7A59D' },
-  { id: 'moonlight', name: 'Moonlight', mode: 'dark', bg: '#070A12', surface: '#101827', accent: '#E2C36B', secondary: '#BFDBFE', violet: '#7C3AED', text: '#F8FAFC', muted: '#94A3B8' },
-  { id: 'dragon-realm', name: 'Dragon Realm', mode: 'dark', bg: '#0B0906', surface: '#19130C', accent: '#D4AF37', secondary: '#22C55E', violet: '#7C3AED', text: '#F8FAFC', muted: '#A69A7A' },
-  { id: 'crystal-abyss', name: 'Crystal Abyss', mode: 'dark', bg: '#061014', surface: '#0D1C22', accent: '#F3E5AB', secondary: '#38BDF8', violet: '#7C3AED', text: '#F8FAFC', muted: '#8FB3C2' },
-  { id: 'eclipse', name: 'Eclipse', mode: 'dark', bg: '#050507', surface: '#0E0E14', accent: '#F3E5AB', secondary: '#A78BFA', violet: '#7C3AED', text: '#F8FAFC', muted: '#94A3B8' },
-  { id: 'celestial-dawn', name: 'Celestial Dawn', mode: 'light', bg: '#F8FAFC', surface: '#FFFFFF', accent: '#9A6B00', secondary: '#0284C7', violet: '#7C3AED', text: '#0F172A', muted: '#64748B' },
-  { id: 'crystal-bloom', name: 'Crystal Bloom', mode: 'light', bg: '#F8FAFC', surface: '#FFFFFF', accent: '#7C3AED', secondary: '#0EA5E9', violet: '#7C3AED', text: '#0F172A', muted: '#64748B' },
-  { id: 'sakura-dream', name: 'Sakura Dream', mode: 'light', bg: '#FFF7FB', surface: '#FFFFFF', accent: '#9D174D', secondary: '#F472B6', violet: '#7C3AED', text: '#3F1D32', muted: '#8A6175' },
-  { id: 'angelic-sky', name: 'Angelic Sky', mode: 'light', bg: '#F0F9FF', surface: '#FFFFFF', accent: '#0369A1', secondary: '#7C3AED', violet: '#7C3AED', text: '#0C4A6E', muted: '#52738A' },
-  { id: 'frozen-kingdom', name: 'Frozen Kingdom', mode: 'light', bg: '#F0F9FF', surface: '#FFFFFF', accent: '#0F766E', secondary: '#38BDF8', violet: '#7C3AED', text: '#0F172A', muted: '#64748B' },
-  { id: 'golden-fantasy', name: 'Golden Fantasy', mode: 'light', bg: '#FFFBEB', surface: '#FFFFFF', accent: '#92400E', secondary: '#D97706', violet: '#7C3AED', text: '#451A03', muted: '#78654A' },
-  { id: 'enchanted-forest', name: 'Enchanted Forest', mode: 'light', bg: '#F0FDF4', surface: '#FFFFFF', accent: '#166534', secondary: '#0F766E', violet: '#7C3AED', text: '#052E16', muted: '#4D6A58' },
-  { id: 'aurora-light', name: 'Aurora Light', mode: 'light', bg: '#F5F3FF', surface: '#FFFFFF', accent: '#6D28D9', secondary: '#0D9488', violet: '#7C3AED', text: '#1E1B4B', muted: '#6B658A' },
-  { id: 'fairy-garden', name: 'Fairy Garden', mode: 'light', bg: '#FDF4FF', surface: '#FFFFFF', accent: '#A21CAF', secondary: '#10B981', violet: '#7C3AED', text: '#4A1D5C', muted: '#7A5A82' },
-  { id: 'moonlit-garden', name: 'Moonlit Garden', mode: 'light', bg: '#F8FAFC', surface: '#FFFFFF', accent: '#4F46E5', secondary: '#22C55E', violet: '#7C3AED', text: '#1E1B4B', muted: '#64748B' },
+  { id: 'dark-void', name: 'Dark Void', mode: 'dark', bg: '#050508', surface: '#0F0C1D', accent: '#D4AF37', secondary: '#FACC15', violet: '#7C3AED', text: '#F8FAFC', muted: '#94A3B8', glow: '#D4AF37', particle: 'gold' },
+  { id: 'mystic-purple', name: 'Mystic Purple', mode: 'dark', bg: '#0C071A', surface: '#120E24', accent: '#D4AF37', secondary: '#9333EA', violet: '#9333EA', text: '#F8FAFC', muted: '#C4B5FD', glow: '#9333EA', particle: 'violet' },
+  { id: 'shadow-realm', name: 'Shadow Realm', mode: 'dark', bg: '#07080C', surface: '#111827', accent: '#E2E8F0', secondary: '#94A3B8', violet: '#64748B', text: '#F8FAFC', muted: '#94A3B8', glow: '#E2E8F0', particle: 'silver' },
+  { id: 'cosmic-galaxy', name: 'Cosmic Galaxy', mode: 'dark', bg: '#050716', surface: '#0B1224', accent: '#38BDF8', secondary: '#E879F9', violet: '#7C3AED', text: '#F8FAFC', muted: '#94A3B8', glow: '#38BDF8', particle: 'nebula' },
+  { id: 'dark-sakura', name: 'Dark Sakura', mode: 'dark', bg: '#12060D', surface: '#1D1320', accent: '#FB7185', secondary: '#FACC15', violet: '#7C3AED', text: '#FFF7FB', muted: '#E8B4C4', glow: '#FB7185', particle: 'sakura' },
+  { id: 'inferno', name: 'Inferno', mode: 'dark', bg: '#120504', surface: '#1F1012', accent: '#F97316', secondary: '#FACC15', violet: '#EF4444', text: '#FFF7F5', muted: '#FDBA74', glow: '#F97316', particle: 'ember' },
+  { id: 'moonlight', name: 'Moonlight', mode: 'dark', bg: '#070D1A', surface: '#0F172A', accent: '#F1F5F9', secondary: '#93C5FD', violet: '#7C3AED', text: '#F8FAFC', muted: '#CBD5E1', glow: '#BFDBFE', particle: 'star' },
+  { id: 'dragon-realm', name: 'Dragon Realm', mode: 'dark', bg: '#0D0705', surface: '#19130C', accent: '#FACC15', secondary: '#EF4444', violet: '#7C3AED', text: '#F8FAFC', muted: '#D6C9A8', glow: '#FACC15', particle: 'ember' },
+  { id: 'crystal-abyss', name: 'Crystal Abyss', mode: 'dark', bg: '#040F14', surface: '#0A1C22', accent: '#2DD4BF', secondary: '#22D3EE', violet: '#0EA5E9', text: '#F8FAFC', muted: '#99D6E4', glow: '#2DD4BF', particle: 'crystal' },
+  { id: 'eclipse', name: 'Eclipse', mode: 'dark', bg: '#060508', surface: '#111018', accent: '#F59E0B', secondary: '#FBBF24', violet: '#7C3AED', text: '#F8FAFC', muted: '#94A3B8', glow: '#F59E0B', particle: 'gold' },
+  { id: 'celestial-dawn', name: 'Celestial Dawn', mode: 'light', bg: '#FAF7F2', surface: '#FFFFFF', accent: '#B45309', secondary: '#F59E0B', violet: '#D97706', text: '#0F172A', muted: '#64748B', glow: '#F59E0B', particle: 'gold' },
+  { id: 'crystal-bloom', name: 'Crystal Bloom', mode: 'light', bg: '#F5F3FF', surface: '#FFFFFF', accent: '#7C3AED', secondary: '#A78BFA', violet: '#7C3AED', text: '#1E1B4B', muted: '#6B658A', glow: '#C4B5FD', particle: 'crystal' },
+  { id: 'sakura-dream', name: 'Sakura Dream', mode: 'light', bg: '#FFF5F7', surface: '#FFFFFF', accent: '#E11D48', secondary: '#F472B6', violet: '#BE185D', text: '#4C1D2F', muted: '#8A6175', glow: '#F9A8D4', particle: 'sakura' },
+  { id: 'angelic-sky', name: 'Angelic Sky', mode: 'light', bg: '#F0F9FF', surface: '#FFFFFF', accent: '#0284C7', secondary: '#FACC15', violet: '#7C3AED', text: '#0C4A6E', muted: '#52738A', glow: '#BAE6FD', particle: 'star' },
+  { id: 'frozen-kingdom', name: 'Frozen Kingdom', mode: 'light', bg: '#F0FAFC', surface: '#FFFFFF', accent: '#0891B2', secondary: '#CBD5E1', violet: '#0EA5E9', text: '#0F172A', muted: '#64748B', glow: '#A5F3FC', particle: 'crystal' },
+  { id: 'golden-fantasy', name: 'Golden Fantasy', mode: 'light', bg: '#FEFCE8', surface: '#FFFFFF', accent: '#CA8A04', secondary: '#FACC15', violet: '#B45309', text: '#451A03', muted: '#78654A', glow: '#FDE68A', particle: 'gold' },
+  { id: 'enchanted-forest', name: 'Enchanted Forest', mode: 'light', bg: '#F2FAF5', surface: '#FFFFFF', accent: '#059669', secondary: '#FACC15', violet: '#047857', text: '#052E16', muted: '#4D6A58', glow: '#86EFAC', particle: 'fairy' },
+  { id: 'aurora-light', name: 'Aurora Light', mode: 'light', bg: '#F2FBF9', surface: '#FFFFFF', accent: '#10B981', secondary: '#8B5CF6', violet: '#8B5CF6', text: '#134E4A', muted: '#4F766E', glow: '#A7F3D0', particle: 'aurora' },
+  { id: 'fairy-garden', name: 'Fairy Garden', mode: 'light', bg: '#FDF4FF', surface: '#FFFFFF', accent: '#C026D3', secondary: '#FACC15', violet: '#C026D3', text: '#4A1D5C', muted: '#7A5A82', glow: '#F5D0FE', particle: 'fairy' },
+  { id: 'moonlit-garden', name: 'Moonlit Garden', mode: 'light', bg: '#F1F5F9', surface: '#FFFFFF', accent: '#4F46E5', secondary: '#CBD5E1', violet: '#4F46E5', text: '#1E1B4B', muted: '#64748B', glow: '#C7D2FE', particle: 'star' },
 ];
 
 export const LAUNCHERS = [
@@ -110,6 +110,10 @@ export function applyAppearance(state) {
   root.style.setProperty('--secondary-accent', theme.secondary);
   root.style.setProperty('--ethereal-cyan', theme.secondary);
   root.style.setProperty('--mystic-violet', theme.violet);
+  root.style.setProperty('--glow-color', theme.glow || accent);
+  root.style.setProperty('--glow', `color-mix(in srgb, ${theme.glow || accent} 32%, transparent)`);
+  root.style.setProperty('--glow-soft', `color-mix(in srgb, ${theme.glow || accent} 16%, transparent)`);
+  root.setAttribute('data-particle', theme.particle || 'gold');
   root.style.setProperty('--glass-blur', `${a.glassBlur}px`);
   root.style.setProperty('--glow-intensity', String(a.glowIntensity / 100));
   root.style.setProperty('--animation-intensity', String(a.animationIntensity / 100));
