@@ -150,7 +150,7 @@ function AppContent() {
   }
 
   return (
-    <div className={`app ${collapsed ? 'sidebar-collapsed' : ''} ${mobileOpen ? 'mobile-open' : ''} ${inspectorOpen ? 'inspector-open' : ''} ${(appearance.pushVsOverlay === 'push' || appearance.pushMode) ? 'push-mode' : ''}`} data-launcher={appearance.launcherKind || 'classic'}>
+    <div className={`app ${collapsed ? 'sidebar-collapsed' : ''} ${mobileOpen ? 'mobile-open' : ''} ${inspectorOpen ? 'inspector-open' : ''} ${appearance.pushVsOverlay === 'push' ? 'push-mode' : ''}`} data-launcher={appearance.launcherKind || 'classic'}>
       <Sidebar activeRoute={route} onNavigate={go} collapsed={collapsed} onToggleCollapse={toggleSidebarCollapse} onNewChat={newChat} />
       {mobileOpen ? <button className="scrim" aria-label="Close menu" onClick={() => setMobileOpen(false)} /> : null}
 

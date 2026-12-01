@@ -1,24 +1,27 @@
 // AETHER luxury-fantasy theme system. Real CSS variables; no framework.
 export const DEFAULT_APPEARANCE = {
   theme: 'mystic-purple',
-  launcher: 'arcane-classic',
+  launcher: 'classic-arcane-sidebar',
   accent: '',
   background: 'default',
   glowIntensity: 55,
   animationIntensity: 45,
+  animationSpeed: 1,
+  particleType: 'theme',
+  particleIntensity: 55,
   glassBlur: 20,
   frame: 'gold',
   fontPairing: 'cinzel-jakarta',
   density: 'comfortable',
   reducedMotion: false,
-  favorites: ['mystic-purple', 'arcane-classic'],
+  favorites: ['mystic-purple', 'classic-arcane-sidebar'],
   customPresets: [],
   // Navigation & gestures (existing persistence extended)
   leftEdgeSwipe: true,
   rightEdgeSwipe: true,
   edgeWidth: 24,
   swipeSensitivity: 35,
-  pushMode: true,
+  pushMode: false,
   hapticFeedback: true,
   soundFeedback: false,
   pushVsOverlay: 'overlay',
@@ -48,26 +51,26 @@ export const THEMES = [
 ];
 
 export const LAUNCHERS = [
-  { id: 'arcane-classic', name: 'Arcane Classic', kind: 'classic' },
-  { id: 'jarvis-edith-command-hud', name: 'JARVIS / EDITH Command HUD', kind: 'hud' },
-  { id: 'bento-grid-os', name: 'Bento Grid OS', kind: 'bento' },
-  { id: 'zen-minimalist-sanctuary', name: 'Zen Minimalist Sanctuary', kind: 'zen' },
-  { id: 'dual-screen-architect', name: 'Dual-Screen Architect', kind: 'dual' },
-  { id: 'grimoire-spellbook', name: 'Grimoire Spellbook', kind: 'grimoire' },
-  { id: 'cyberpunk-terminal-hud', name: 'Cyberpunk Terminal HUD', kind: 'terminal' },
-  { id: 'floating-dock-os', name: 'Floating Dock OS', kind: 'dock' },
+  { id: 'classic-arcane-sidebar', name: 'Classic Arcane Sidebar Layout', kind: 'classic' },
+  { id: 'jarvis-edith-holographic-hud', name: 'JARVIS / EDITH Holographic HUD', kind: 'hud' },
+  { id: 'bento-grid-dashboard', name: 'Bento Grid Dashboard Launcher', kind: 'bento' },
+  { id: 'zen-sanctuary-orb', name: 'Zen Sanctuary Orb Layout', kind: 'zen' },
+  { id: 'dual-pane-split-architect', name: 'Dual-Pane Split Architect Layout', kind: 'dual' },
+  { id: 'open-grimoire-book', name: 'Open Grimoire Book Layout', kind: 'grimoire' },
+  { id: 'cyberpunk-command-deck', name: 'Cyberpunk Command Deck Layout', kind: 'terminal' },
+  { id: 'floating-macos-dock', name: 'Floating macOS Dock Layout', kind: 'dock' },
   { id: 'radial-wheel-launcher', name: 'Radial Wheel Launcher', kind: 'radial' },
-  { id: 'kanban-project-board', name: 'Kanban & Project Board', kind: 'kanban' },
-  { id: 'voice-first-companion', name: 'Voice-First Companion', kind: 'voice' },
-  { id: 'split-studio-multitasker', name: 'Split-Studio Multitasker', kind: 'split' },
-  { id: 'mobile-thumb-arc-launcher', name: 'Mobile Thumb-Arc Launcher', kind: 'thumb' },
-  { id: 'constellation-node-map', name: 'Constellation Node Map', kind: 'constellation' },
-  { id: 'executive-ceo-dashboard', name: 'Executive CEO Dashboard', kind: 'executive' },
-  { id: 'creator-gallery-canvas', name: 'Creator & Gallery Canvas', kind: 'creator' },
-  { id: 'academy-study-desk', name: 'Academy & Study Desk', kind: 'academy' },
-  { id: 'tactical-cyber-war-room', name: 'Tactical Cyber War-Room', kind: 'warroom' },
-  { id: 'gaming-rpg-guild-interface', name: 'Gaming RPG Guild Interface', kind: 'guild' },
-  { id: 'compact-pocket-widget-mode', name: 'Compact Pocket Widget Mode', kind: 'pocket' },
+  { id: 'kanban-board-launcher', name: 'Kanban Board Launcher', kind: 'kanban' },
+  { id: 'voice-aura-stage', name: 'Voice & Aura Stage Launcher', kind: 'voice' },
+  { id: 'triple-pane-studio', name: 'Triple-Pane Studio Layout', kind: 'split' },
+  { id: 'mobile-thumb-arc', name: 'Mobile Thumb-Arc Layout', kind: 'thumb' },
+  { id: 'constellation-node-map', name: 'Constellation Node Map Layout', kind: 'constellation' },
+  { id: 'executive-command-center', name: 'Executive Command Center Layout', kind: 'executive' },
+  { id: 'masonry-gallery-canvas', name: 'Masonry Gallery Canvas Layout', kind: 'creator' },
+  { id: 'split-study-reference-desk', name: 'Split Study & Reference Desk Layout', kind: 'academy' },
+  { id: 'tactical-cyber-war-room', name: 'Tactical Cyber War-Room Layout', kind: 'warroom' },
+  { id: 'rpg-guild-quest', name: 'RPG Guild & Quest Layout', kind: 'guild' },
+  { id: 'compact-pocket-window', name: 'Compact Pocket Window Layout', kind: 'pocket' },
 ];
 
 const KEY = 'aether.appearance';
@@ -110,6 +113,7 @@ export function applyAppearance(state) {
   root.style.setProperty('--secondary-accent', theme.secondary);
   root.style.setProperty('--ethereal-cyan', theme.secondary);
   root.style.setProperty('--mystic-violet', theme.violet);
+  root.style.setProperty('--orb-b', theme.secondary);
   root.style.setProperty('--glow-color', theme.glow || accent);
   root.style.setProperty('--glow', `color-mix(in srgb, ${theme.glow || accent} 32%, transparent)`);
   root.style.setProperty('--glow-soft', `color-mix(in srgb, ${theme.glow || accent} 16%, transparent)`);
@@ -117,6 +121,11 @@ export function applyAppearance(state) {
   root.style.setProperty('--glass-blur', `${a.glassBlur}px`);
   root.style.setProperty('--glow-intensity', String(a.glowIntensity / 100));
   root.style.setProperty('--animation-intensity', String(a.animationIntensity / 100));
+  root.style.setProperty('--animation-speed', String(a.animationSpeed));
+  root.style.setProperty('--particle-intensity', String((Number(a.particleIntensity) || 0) / 100));
+  root.setAttribute('data-particle', a.particleType === 'theme' ? theme.particle : a.particleType);
+  root.setAttribute('data-particle-intensity', String(a.particleIntensity));
+  root.setAttribute('data-animation-speed', String(a.animationSpeed));
   root.style.colorScheme = theme.mode;
   return a;
 }
