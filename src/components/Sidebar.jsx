@@ -146,10 +146,10 @@ function Sidebar({ activeRoute, onNavigate, collapsed, onToggleCollapse, onNewCh
         <span className="chat-title">{c.title || 'New Chat'}</span>
       </button>
       <div className="chat-row-actions">
-        <button type="button" className="mini-btn" title="Pin" onClick={(e) => { e.stopPropagation(); pinConversation(c.id, !c.pinned).then(() => { void refreshConversations(); }).catch(() => {}); }}>
+        <button type="button" className="mini-btn" title="Pin" aria-label="Pin conversation" onClick={(e) => { e.stopPropagation(); pinConversation(c.id, !c.pinned).then(() => { void refreshConversations(); }).catch(() => {}); }}>
           <Icon name="pin" size={12} />
         </button>
-        <button type="button" className="mini-btn" title="Delete" onClick={(e) => { e.stopPropagation(); if (window.confirm(`Delete “${c.title || 'New Chat'}”?`)) deleteConversation(c.id).then(() => { void refreshConversations(); }).catch(() => {}); }}>
+        <button type="button" className="mini-btn" title="Delete" aria-label="Delete conversation" onClick={(e) => { e.stopPropagation(); if (window.confirm(`Delete “${c.title || 'New Chat'}”?`)) deleteConversation(c.id).then(() => { void refreshConversations(); }).catch(() => {}); }}>
           <Icon name="trash" size={12} />
         </button>
       </div>

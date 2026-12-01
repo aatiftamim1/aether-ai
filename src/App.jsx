@@ -92,6 +92,16 @@ function AppContent() {
   useEffect(() => { try { localStorage.setItem('aether.model', model); } catch {} }, [model]);
   useEffect(() => { localStorage.setItem('aether.sidebar', collapsed ? 'collapsed' : 'expanded'); }, [collapsed]);
 
+  useEffect(() => {
+    const onEscape = (event) => {
+      if (event.key !== 'Escape') return;
+      setMobileOpen(false);
+      setInspectorOpen(false);
+    };
+    window.addEventListener('keydown', onEscape);
+    return () => window.removeEventListener('keydown', onEscape);
+  }, []);
+
   const go = useCallback((item) => {
     setMobileOpen(false);
     if (item.action === 'new-chat') { setChatKey((k) => k + 1); location.hash = '#/home'; return; }

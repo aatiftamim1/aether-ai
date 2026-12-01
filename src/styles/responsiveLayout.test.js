@@ -1,0 +1,73 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
+const css = read('./responsive-layout.css');
+const main = read('../main.jsx');
+const app = read('../App.jsx');
+const chatInput = read('../components/ChatInput.jsx');
+const contextPanel = read('../components/ContextPanel.jsx');
+const mobileNav = read('../components/MobileNav.jsx');
+const dropdown = read('../components/Dropdown.jsx');
+const sidebar = read('../components/Sidebar.jsx');
+
+describe('responsive layout + accessibility regression', () => {
+  it('loads hardening without replacing any existing design/stylesheet', () => {
+    expect(main).toContain('./styles/responsive-layout.css');
+    for (const existing of ['luxury-system.css', 'mystic-gold.css', 'theme-worlds.css', 'appearance.css', 'launchers.css']) expect(main).toContain(existing);
+    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}|rgba\(|rgb\(/); // no palette changes
+  });
+
+  it('supports desktop/tablet/mobile/narrow viewports and safe areas', () => {
+    expect(css).toContain('@media (min-width:1280px)');
+    expect(css).toContain('@media (min-width:768px) and (max-width:1279px)');
+    expect(css).toContain('@media (max-width:767px)');
+    expect(css).toContain('@media (max-width:480px)');
+    expect(css).toContain('env(safe-area-inset-bottom)');
+    expect(css).toContain('env(safe-area-inset-left)');
+    expect(css).toContain('env(safe-area-inset-right)');
+    expect(css).toContain('overflow-x:clip');
+    expect(css).toContain('min-width:0');
+    expect(css).toContain('max-width:100%');
+  });
+
+  it('keeps sidebars, context panel, topbar, composer and controls aligned', () => {
+    expect(css).toContain('width:260px');
+    expect(css).toContain('width:72px');
+    expect(css).toContain('width:320px');
+    expect(css).toContain('.composer-wrap');
+    expect(css).toContain('.composer-bar');
+    expect(css).toContain('.topbar');
+    expect(css).toContain('.context-panel');
+    expect(css).toContain('.mobile-nav');
+    expect(css).toContain('min-height:44px');
+    expect(css).toContain('min-width:44px');
+  });
+
+  it('preserves touch, mouse and keyboard behavior', () => {
+    expect(app).toContain("event.key !== 'Escape'");
+    expect(app).toContain("setMobileOpen(false);\n      setInspectorOpen(false);");
+    expect(chatInput).toContain("e.key === 'Enter'");
+    expect(chatInput).toContain('aria-label="Attach file"');
+    expect(chatInput).toContain('aria-label="Image generation"');
+    expect(chatInput).toContain('aria-label="Web search"');
+    expect(chatInput).toContain('aria-label="Voice input"');
+    expect(chatInput).toContain('aria-label="Send"');
+    expect(dropdown).toContain("e.key === 'Escape'");
+    expect(dropdown).toContain('aria-expanded');
+    expect(dropdown).toContain('aria-haspopup');
+    expect(sidebar).toContain('aria-label="Pin conversation"');
+    expect(sidebar).toContain('aria-label="Delete conversation"');
+    expect(contextPanel).toContain('inert={!open}');
+    expect(contextPanel).toContain('aria-hidden={!open}');
+    expect(mobileNav).toContain('aria-current');
+    expect(css).toContain('@media (hover:none)');
+    expect(css).toContain(':focus-visible');
+  });
+
+  it('respects reduced motion and does not fake unsupported layouts', () => {
+    expect(css).toContain('@media (prefers-reduced-motion:reduce)');
+    expect(contextPanel).toContain('Tool execution logs appear only when a real tool runs');
+    expect(mobileNav).not.toMatch(/fake|mock/i);
+  });
+});
