@@ -206,6 +206,12 @@ export default {
       }, 200, origin);
     }
 
+    if ((url.pathname === '/' || url.pathname === '/health') && request.method !== 'GET') {
+      const response = json({ error: 'Method not allowed. Use GET.' }, 405, origin);
+      response.headers.set('Allow', 'GET');
+      return response;
+    }
+
     if (url.pathname === '/' && request.method === 'GET') {
       return json({
         service: env.SERVICE_NAME || SERVICE,
