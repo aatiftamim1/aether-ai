@@ -77,6 +77,15 @@ describe('responsive layout + accessibility regression', () => {
     expect(css).toContain(':focus-visible');
   });
 
+  it('uses a compact mobile chat shell and keeps the composer clear of the bottom dock', () => {
+    expect(app).toContain('data-route={route}');
+    expect(css).toContain('.app[data-route="chat"] .mobile-nav { display:none');
+    expect(css).toContain('.app[data-route="chat"] .main { padding-bottom:0');
+    expect(css).toContain('.app[data-route="chat"] .topbar-title { display:none');
+    expect(css).toContain('.app[data-route="chat"] .prompt-card small { display:none');
+    expect(css).toContain('.app[data-route="chat"] .composer-wrap');
+  });
+
   it('respects reduced motion and does not fake unsupported layouts', () => {
     expect(css).toContain('@media (prefers-reduced-motion:reduce)');
     expect(contextPanel).toContain('Tool execution logs appear only when a real tool runs');
