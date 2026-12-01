@@ -20,10 +20,13 @@ const History = lazy(() => import('./pages/History.jsx'));
 const Skills = lazy(() => import('./pages/Skills.jsx'));
 const Settings = lazy(() => import('./pages/Settings.jsx'));
 const OwnerAdmin = lazy(() => import('./pages/OwnerAdmin.jsx'));
+const Themes = lazy(() => import('./pages/Themes.jsx'));
 import { PAGE_TITLES, MODELS } from './data/navigation.js';
 import { refreshCustomSkills } from './services/customSkillService.js';
 import { AuthGate } from './components/AuthPanel.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
+import { useEdgeSwipe } from './hooks/useEdgeSwipe.js';
+import { loadAppearance, applyAppearance } from './services/appearanceService.js';
 
 function useHashRoute() {
   const [hash, setHash] = useState(() => location.hash || '#/home');
@@ -51,6 +54,14 @@ function AppContent() {
   const [chatKey, setChatKey] = useState(0);
   const [inspectorOpen, setInspectorOpen] = useState(() => localStorage.getItem('aether.inspector') !== '0');
   const [sessionContext, setSessionContext] = useState(null);
+  const [appearance, setAppearance] = useState(loadAppearance);
+
+  useEffect(() => { setAppearance(applyAppearance(loadAppearance())); }, []);
+  useEffect(() => {
+    const onAppearance = (event) => setAppearance(applyAppearance(event.detail || loadAppearance()));
+    window.addEventListener('aether:appearance', onAppearance);
+    return () => window.removeEventListener('aether:appearance', onAppearance);
+  }, []);
 
   // Cursor-following spotlight for arcane cards (real pointer position).
   useEffect(() => {
@@ -91,6 +102,25 @@ function AppContent() {
   const toggleSidebar = useCallback(() => { if (isMobile()) setMobileOpen((o) => !o); else setCollapsed((c) => !c); }, []);
   const toggleSidebarCollapse = useCallback(() => setCollapsed((c) => !c), []);
   const toggleInspector = useCallback(() => setInspectorOpen((o) => !o), []);
+  const openInspector = useCallback(() => setInspectorOpen(true), []);
+  const closeInspector = useCallback(() => setInspectorOpen(false), []);
+  const isLeftOpen = useCallback(() => mobileOpen || !collapsed, []);
+  const isRightOpen = useCallback(() => inspectorOpen, []);
+
+  useEdgeSwipe({
+    leftEdgeSwipe: appearance.leftEdgeSwipe,
+    rightEdgeSwipe: appearance.rightEdgeSwipe,
+    edgeWidth: appearance.edgeWidth,
+    swipeSensitivity: appearance.swipeSensitivity,
+    hapticFeedback: appearance.hapticFeedback,
+    soundFeedback: appearance.soundFeedback,
+    onOpenLeft: () => { if (isMobile()) setMobileOpen(true); else setCollapsed(false); },
+    onCloseLeft: () => { if (isMobile()) setMobileOpen(false); else setCollapsed(true); },
+    onOpenRight: openInspector,
+    onCloseRight: closeInspector,
+    isLeftOpen,
+    isRightOpen,
+  });
   const selectAgent = useCallback((agentId) => {
     window.dispatchEvent(new CustomEvent('aether:agent-select', { detail: { agentId } }));
   }, []);
@@ -113,13 +143,14 @@ function AppContent() {
       case 'history': return <History />;
       case 'skills': return <Skills />;
       case 'owner-admin': return <OwnerAdmin />;
+      case 'themes': return <Themes />;
       case 'settings': return <Settings model={model} onModelChange={setModel} />;
       default: return <Home key={chatKey} model={model} onModelChange={setModel} />;
     }
   }
 
   return (
-    <div className={`app ${collapsed ? 'sidebar-collapsed' : ''} ${mobileOpen ? 'mobile-open' : ''} ${inspectorOpen ? 'inspector-open' : ''}`}>
+    <div className={`app ${collapsed ? 'sidebar-collapsed' : ''} ${mobileOpen ? 'mobile-open' : ''} ${inspectorOpen ? 'inspector-open' : ''} ${(appearance.pushVsOverlay === 'push' || appearance.pushMode) ? 'push-mode' : ''}`} data-launcher={appearance.launcherKind || 'classic'}>
       <Sidebar activeRoute={route} onNavigate={go} collapsed={collapsed} onToggleCollapse={toggleSidebarCollapse} onNewChat={newChat} />
       {mobileOpen ? <button className="scrim" aria-label="Close menu" onClick={() => setMobileOpen(false)} /> : null}
 

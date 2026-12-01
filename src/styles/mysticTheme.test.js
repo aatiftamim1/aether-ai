@@ -22,18 +22,18 @@ describe('fixed Aether Mystic appearance', () => {
     expect(themesCss.match(/\[data-theme=/g)).toHaveLength(1);
   });
 
-  it('removes the theme gallery, presets, custom themes and selector routes', () => {
-    expect(exists('../pages/Themes.jsx')).toBe(false);
-    expect(exists('../data/themes.js')).toBe(false);
-    expect(exists('../lib/themeUtils.js')).toBe(false);
-    expect(exists('../lib/createTheme.js')).toBe(false);
-    expect(nav).not.toContain('Themes');
-    expect(nav).not.toContain("route: 'themes'");
-    expect(app).not.toContain("case 'themes'");
-    expect(settings).not.toContain('#/themes');
-    expect(settings).not.toContain('onThemeChange');
-    expect(settings).not.toContain('row.theme');
-    expect(settings).not.toContain('aether.customThemes');
+  it('ships the 20-theme gallery, custom presets and real selector route (supersedes fixed-only)', () => {
+    expect(exists('../pages/Themes.jsx')).toBe(true);
+    expect(exists('../services/appearanceService.js')).toBe(true);
+    expect(nav).toContain('Themes & Launchers');
+    expect(nav).toContain("route: 'themes'");
+    expect(app).toContain("case 'themes'");
+    expect(settings).toContain('#/themes');
+    expect(main).toContain('applyAppearance(loadAppearance())');
+    // 20 real themes are implemented in appearanceService, not fake name-only buttons.
+    expect(read('../services/appearanceService.js')).toContain("id: 'dark-void'");
+    expect(read('../services/appearanceService.js')).toContain("id: 'moonlit-garden'");
+    expect(read('../pages/Themes.jsx')).toContain('Custom presets');
   });
 
   it('uses exact obsidian, midnight, gold, cyan and violet tokens', () => {

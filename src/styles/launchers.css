@@ -1,0 +1,117 @@
+/* 20 real workspace layouts. Core session state is outside CSS and preserved. */
+.app[data-launcher] { transition: transform .28s cubic-bezier(.2,.8,.2,1); }
+.app[data-launcher] .content { transition: padding .25s ease, max-width .25s ease, grid-template-columns .25s ease; }
+.app.push-mode.mobile-open .main { transform: translateX(260px); }
+.app[data-launcher="classic"] .sidebar { width:260px; }
+
+/* 1 Arcane Classic */
+.app[data-launcher="classic"] .content { max-width:1080px;margin:auto; }
+
+/* 2 JARVIS / EDITH Command HUD */
+.app[data-launcher="hud"] { background-image: radial-gradient(circle at 50% 50%, color-mix(in srgb,var(--secondary-accent) 8%,transparent),transparent 45%); }
+.app[data-launcher="hud"] .main { border:1px solid var(--border); margin:8px; border-radius:18px; }
+.app[data-launcher="hud"] .topbar, .app[data-launcher="hud"] .context-panel { border-color:var(--secondary-accent); }
+.app[data-launcher="hud"] .page { max-width:1200px; }
+
+/* 3 Bento Grid OS */
+.app[data-launcher="bento"] .page { max-width:1320px; }
+.app[data-launcher="bento"] .grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.app[data-launcher="bento"] .card { border-radius:20px; }
+
+/* 4 Zen Minimalist Sanctuary */
+.app[data-launcher="zen"] .sidebar, .app[data-launcher="zen"] .context-panel { background:var(--bg); border-color:transparent; }
+.app[data-launcher="zen"] .page { max-width:760px; padding:32px; }
+.app[data-launcher="zen"] .card { box-shadow:none; border-color:transparent; background:transparent; }
+
+/* 5 Dual-Screen Architect */
+.app[data-launcher="dual"] .page { max-width:1600px; }
+.app[data-launcher="dual"] .split { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.app[data-launcher="dual"] .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+
+/* 6 Grimoire Spellbook */
+.app[data-launcher="grimoire"] .page { max-width:1100px; }
+.app[data-launcher="grimoire"] .card { border-style:double; border-width:2px; border-color:var(--accent); }
+.app[data-launcher="grimoire"] h1,.app[data-launcher="grimoire"] h2,.app[data-launcher="grimoire"] h3 { font-family:'Cinzel',serif; }
+
+/* 7 Cyberpunk Terminal HUD */
+.app[data-launcher="terminal"] { font-family:'JetBrains Mono',monospace; }
+.app[data-launcher="terminal"] .main,.app[data-launcher="terminal"] .sidebar { border-radius:0; }
+.app[data-launcher="terminal"] .card { border-radius:4px; border-color:var(--secondary-accent); box-shadow:inset 0 0 18px color-mix(in srgb,var(--secondary-accent) 12%,transparent); }
+.app[data-launcher="terminal"] h1,.app[data-launcher="terminal"] h2,.app[data-launcher="terminal"] h3 { font-family:'JetBrains Mono',monospace; }
+
+/* 8 Floating Dock OS */
+.app[data-launcher="dock"] .sidebar { left:12px; top:12px; bottom:12px; height:calc(100dvh - 24px); border-radius:20px; }
+.app[data-launcher="dock"] .mobile-nav { bottom:12px; left:12px; right:12px; border-radius:24px; }
+.app[data-launcher="dock"] .composer { border-radius:28px; }
+
+/* 9 Radial Wheel Launcher */
+.app[data-launcher="radial"] .welcome-utilities { border-radius:999px; border:1px solid var(--border); padding:10px; }
+.app[data-launcher="radial"] .prompt-grid { display:grid; grid-template-columns:repeat(2,1fr); }
+.app[data-launcher="radial"] .sidebar .nav-item { border-radius:999px; }
+
+/* 10 Kanban & Project Board */
+.app[data-launcher="kanban"] .page { max-width:1500px; }
+.app[data-launcher="kanban"] .grid { grid-template-columns:repeat(3,minmax(0,1fr)); align-items:start; }
+.app[data-launcher="kanban"] .card { min-height:110px; }
+
+/* 11 Voice-First Companion */
+.app[data-launcher="voice"] .composer { max-width:760px; border-radius:999px; }
+.app[data-launcher="voice"] .page { max-width:860px; }
+.app[data-launcher="voice"] .composer-bar .orb { width:56px;height:56px; }
+.app[data-launcher="voice"] .welcome { text-align:center; }
+
+/* 12 Split-Studio Multitasker */
+.app[data-launcher="split"] .page { max-width:1600px; }
+.app[data-launcher="split"] .split { display:grid;grid-template-columns:1fr 1fr;gap:12px; }
+.app[data-launcher="split"] .grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+
+/* 13 Mobile Thumb-Arc Launcher */
+.app[data-launcher="thumb"] .mobile-nav { border-radius:28px; }
+.app[data-launcher="thumb"] .composer-wrap { padding-bottom:calc(88px + env(safe-area-inset-bottom)); }
+.app[data-launcher="thumb"] .composer-actions { gap:12px; }
+.app[data-launcher="thumb"] .icon-btn,.app[data-launcher="thumb"] .orb { min-width:48px;min-height:48px; }
+
+/* 14 Constellation Node Map */
+.app[data-launcher="constellation"] .sidebar .nav-item { position:relative; }
+.app[data-launcher="constellation"] .sidebar .nav-item::before { content:''; width:6px;height:6px;border-radius:50%;background:var(--secondary-accent);box-shadow:0 0 10px var(--secondary-accent); }
+.app[data-launcher="constellation"] .page { max-width:1200px; }
+
+/* 15 Executive CEO Dashboard */
+.app[data-launcher="executive"] .page { max-width:1440px; }
+.app[data-launcher="executive"] .grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.app[data-launcher="executive"] .stat { border-left:3px solid var(--accent); }
+
+/* 16 Creator & Gallery Canvas */
+.app[data-launcher="creator"] .page { max-width:1600px; }
+.app[data-launcher="creator"] .grid { grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); }
+.app[data-launcher="creator"] .card { border-radius:8px; }
+
+/* 17 Academy & Study Desk */
+.app[data-launcher="academy"] .page { max-width:1100px; }
+.app[data-launcher="academy"] .card { border-left:4px solid var(--secondary-accent); }
+.app[data-launcher="academy"] .msg-body { max-width:88%; }
+
+/* 18 Tactical Cyber War-Room */
+.app[data-launcher="warroom"] .sidebar,.app[data-launcher="warroom"] .context-panel { border-color:var(--secondary-accent); }
+.app[data-launcher="warroom"] .card { border-radius:6px; }
+.app[data-launcher="warroom"] .page { max-width:1500px; }
+
+/* 19 Gaming RPG Guild Interface */
+.app[data-launcher="guild"] .card { border-radius:12px; border-color:var(--accent); }
+.app[data-launcher="guild"] .sidebar { border-right:3px solid var(--accent); }
+.app[data-launcher="guild"] .badge { border-color:var(--accent); }
+
+/* 20 Compact Pocket Widget Mode */
+.app[data-launcher="pocket"] .page { padding:10px;max-width:560px; }
+.app[data-launcher="pocket"] .sidebar { width:72px; }
+.app[data-launcher="pocket"] .card { padding:10px; }
+.app[data-launcher="pocket"] .context-panel { display:none; }
+.app[data-launcher="pocket"] .topbar { min-height:48px;height:48px; }
+
+@media (max-width: 880px) {
+  .app.push-mode.mobile-open .main { transform:none; }
+  .app[data-launcher] .grid,.app[data-launcher] .split,.app[data-launcher] .prompt-grid { grid-template-columns:1fr; }
+  .app[data-launcher] .sidebar { left:0;right:auto;top:0;bottom:0;height:100dvh;border-radius:0; }
+}
+@media (max-width: 768px) { .app[data-launcher="pocket"] .context-panel { display:none; } }
+@media (max-width: 520px) { .mini-btn,.icon-btn { min-width:44px;min-height:44px; } }

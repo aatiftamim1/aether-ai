@@ -1,0 +1,69 @@
+/* AETHER appearance engine. Loaded after existing Mystic styles. */
+:root {
+  --arcane-glass: rgba(22, 18, 42, .65);
+  --glass-blur: 20px;
+  --glow-intensity: .55;
+  --animation-intensity: .45;
+  --secondary-accent: #38BDF8;
+}
+
+/* generated fallbacks for CSS systems that read theme-specific names */
+[data-theme] {
+  --celestial-gold: var(--accent);
+  --celestial-gold-light: var(--accent-strong);
+  --ethereal-cyan: var(--secondary-accent);
+  --lavender: var(--mystic-violet);
+  --glass: var(--arcane-glass);
+  --glass-strong: color-mix(in srgb, var(--surface) 88%, transparent);
+  --border: color-mix(in srgb, var(--accent) 22%, transparent);
+  --border-strong: color-mix(in srgb, var(--accent) 38%, transparent);
+  --hairline-color: color-mix(in srgb, var(--accent) 22%, transparent);
+  --glow: color-mix(in srgb, var(--accent) 30%, transparent);
+  --glow-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+  --glow-border: 0 0 calc(14px * var(--glow-intensity)) var(--glow-soft);
+  --glow-accent: 0 0 calc(24px * var(--glow-intensity)) var(--glow);
+  --shadow: 0 18px 50px rgba(0,0,0,.38);
+  background: var(--bg);
+}
+[data-theme-mode="light"] {
+  --arcane-glass: color-mix(in srgb, var(--surface) 78%, transparent);
+  --glass: var(--arcane-glass);
+  --glass-strong: color-mix(in srgb, var(--surface) 92%, transparent);
+  --shadow: 0 18px 45px rgba(15,23,42,.12);
+}
+body { background-color: var(--bg); }
+[data-background="aurora"] body { background-image: radial-gradient(1000px 500px at 10% -10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%), radial-gradient(900px 500px at 100% 0%, color-mix(in srgb, var(--secondary-accent) 14%, transparent), transparent 55%); }
+[data-background="starlight"] body { background-image: radial-gradient(1px 1px at 20% 20%, rgba(248,250,252,.45) 50%, transparent 51%), radial-gradient(1px 1px at 70% 40%, rgba(248,250,252,.35) 50%, transparent 51%), radial-gradient(1px 1px at 45% 80%, rgba(248,250,252,.25) 50%, transparent 51%); background-size: 220px 220px; }
+[data-background="none"] body { background-image: none; }
+.card, .glass, .composer, .topbar, .sidebar, .context-panel, .dropdown-menu, .modal { backdrop-filter: blur(var(--glass-blur)); -webkit-backdrop-filter: blur(var(--glass-blur)); }
+[data-frame="square"] .card, [data-frame="square"] .btn { border-radius: 4px; }
+[data-frame="soft"] .card { border-radius: 24px; }
+[data-frame="crystal"] .card { border-color: color-mix(in srgb, var(--secondary-accent) 30%, var(--accent)); }
+[data-density="compact"] .card, [data-density="compact"] .page { padding: 10px; }
+[data-font-pairing="cormorant-inter"] body { font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif; }
+[data-font-pairing="cormorant-inter"] h1, [data-font-pairing="cormorant-inter"] h2, [data-font-pairing="cormorant-inter"] h3, [data-font-pairing="cormorant-inter"] .welcome-title { font-family: 'Cormorant Garamond', serif; }
+[data-font-pairing="mono"] body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+[data-font-pairing="mono"] code, [data-font-pairing="mono"] .md-code { font-family: 'JetBrains Mono', monospace; }
+[data-reduced-motion="true"] *, [data-reduced-motion="true"] *::before, [data-reduced-motion="true"] *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; } }
+
+/* appearance page */
+.appearance-grid { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(220px,.8fr); gap: 14px; }
+.appearance-preview { border: 1px solid var(--border); border-radius: 18px; padding: 14px; background: linear-gradient(135deg, var(--bg), var(--surface)); min-height: 160px; }
+.preview-top { display:flex; justify-content:space-between; color:var(--accent); font-weight:700; margin-bottom:10px; }
+.preview-card { border:1px solid var(--border); border-radius:14px; padding:14px; background:var(--arcane-glass); backdrop-filter:blur(var(--glass-blur)); }
+.preview-info { border-left:3px solid var(--accent); padding-left:12px; }
+.form-grid-2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:12px 0; }
+.form-actions { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; }
+.switch-row { display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:44px; border-bottom:1px solid var(--border); padding:6px 0; }
+.switch-row .switch { min-width:44px; min-height:24px; }
+.theme-gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:10px; margin-top:10px; }
+.theme-card, .launcher-card { border:1px solid var(--border); border-radius:16px; padding:12px; background:var(--arcane-glass); display:flex; flex-direction:column; gap:8px; min-height:120px; color:var(--text); }
+.theme-card.active, .launcher-card.active { border-color:var(--accent); box-shadow:var(--glow-accent); }
+.theme-apply-main, .launcher-apply-main { background:none; border:none; color:inherit; text-align:left; padding:0; cursor:pointer; display:flex; flex-direction:column; gap:8px; width:100%; min-height:44px; }
+.theme-swatches { display:flex; gap:5px; }.theme-swatches i { width:22px;height:22px;border-radius:8px;border:1px solid var(--border); }
+.theme-actions, .launcher-actions { display:flex; gap:6px; align-items:center; }
+.launcher-gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:10px; margin-top:10px; }
+.launcher-layout { display:grid; grid-template-columns:1fr 1fr; gap:5px; min-height:50px; }.launcher-layout i { background:var(--accent-soft);border:1px solid var(--border);border-radius:6px; }
+.mini-btn { min-width:44px; min-height:44px; }
+@media (max-width: 768px) { .appearance-grid, .form-grid-2 { grid-template-columns:1fr; } .theme-gallery,.launcher-gallery { grid-template-columns:1fr 1fr; } }

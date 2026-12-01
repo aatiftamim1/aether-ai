@@ -37,6 +37,7 @@ export const NAVIGATION = [
   },
   {
     type: 'group', label: 'CONFIG', children: [
+      { id: 'themes', label: 'Themes & Launchers', icon: 'sparkles', route: 'themes' },
       { id: 'skills', label: 'Skills', icon: 'sparkles', route: 'skills' },
       { id: 'settings', label: 'Settings', icon: 'settings', route: 'settings' },
       { id: 'owner-admin', label: 'Owner Admin', icon: 'crown', route: 'owner-admin' },
@@ -58,6 +59,7 @@ export const PAGE_TITLES = {
   saved: 'Saved',
   history: 'History',
   skills: 'Skills',
+  themes: 'Themes & Launchers',
   settings: 'Settings',
   'owner-admin': 'Owner Admin',
 };

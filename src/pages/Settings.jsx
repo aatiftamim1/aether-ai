@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import NavigationGestures from '../components/NavigationGestures.jsx';
 import SupabaseStatus from '../components/SupabaseStatus.jsx';
 import OwnerBadge from '../components/OwnerBadge.jsx';
 import Icon from '../components/Icon.jsx';
@@ -294,12 +295,16 @@ export default function Settings({ model, onModelChange }) {
       </GlassCard>
 
       <GlassCard style={{ marginBottom: 14 }}>
-        <h3 style={{ marginBottom: 4 }}>Appearance</h3>
-        <Row label="AETHER style" desc="Fixed obsidian, gold and violet finish. Theme selection is not available in this build.">
-          <span className="badge">Always on</span>
+        <h3 style={{ marginBottom: 4 }}>Appearance &amp; Customization</h3>
+        <Row label="AETHER style" desc="20 dark + 20 light luxury themes, 20 launchers, live customizer.">
+          <button className="btn btn-primary btn-sm" onClick={() => { location.hash = '#/themes'; }}>Open customizer</button>
         </Row>
         <Row label="Reduce motion"><Switch on={!motion} onClick={() => setMotion((v) => !v)} /></Row>
         <Row label="Magical glow" desc="Subtle effects only."><Switch on={glow} onClick={() => setGlow((v) => !v)} /></Row>
+      </GlassCard>
+
+      <GlassCard style={{ marginBottom: 14 }}>
+        <NavigationGestures />
       </GlassCard>
 
       <GlassCard style={{ marginBottom: 14 }}>

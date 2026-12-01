@@ -11,7 +11,9 @@ import './styles/animations.css';
 import './styles/aether-unique.css'; // unique 'Aether Crystal' style layer
 import './styles/theme-worlds.css'; // fixed Aether atmosphere and responsive guardrails
 import './styles/mystic-gold.css'; // Aether Mystic signature: rune gold + obsidian glass
-import './styles/luxury-system.css'; // exact fantasy tokens, typography, orb and loading craft (loaded last)
+import './styles/luxury-system.css'; // exact fantasy tokens, typography, orb and loading craft
+import './styles/appearance.css'; // 20 real themes + live customizer
+import './styles/launchers.css'; // 20 real workspace layouts (loaded last)
 
 // highlight.js theme for syntax-highlighted code blocks
 import 'highlight.js/styles/github-dark-dimmed.css';
@@ -25,6 +27,9 @@ if ('serviceWorker' in navigator) {
 
 import App from './App.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
+
+import { loadAppearance, applyAppearance } from './services/appearanceService.js';
+applyAppearance(loadAppearance());
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
