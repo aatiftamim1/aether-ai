@@ -196,3 +196,50 @@ body { overflow-x:clip; overflow-y:hidden; }
   }
   .app[data-route="chat"] .composer-hint { margin-top:6px; }
 }
+
+/* Mobile home is a compact workspace, not a tall promotional landing panel. */
+@media (max-width:767px) {
+  .app[data-route="home"] .topbar {
+    height:56px;
+    min-height:56px;
+    flex-wrap:nowrap;
+    align-content:center;
+    padding:0 8px;
+    gap:4px;
+  }
+  .app[data-route="home"] .topbar-title {
+    order:0;
+    flex:1 1 auto;
+    margin:0;
+    font-size:.92rem;
+  }
+  .app[data-route="home"] .topbar-crumb,
+  .app[data-route="home"] .topbar-crumb-sep { display:none; }
+  .app[data-route="home"] .topbar .hide-mobile { display:none !important; }
+  .app[data-route="home"] .dashboard { gap:20px; padding-bottom:calc(112px + env(safe-area-inset-bottom)); }
+  .app[data-route="home"] .dashboard-hero {
+    padding:20px 14px 16px;
+    border-radius:22px;
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+  }
+  .app[data-route="home"] .dashboard-kicker { font-size:.6rem; letter-spacing:.12em; }
+  .app[data-route="home"] .dashboard-hero h1 {
+    max-width:20ch;
+    margin:10px 0 8px;
+    font-size:clamp(1.85rem,8.2vw,2.5rem);
+    line-height:1.08;
+  }
+  .app[data-route="home"] .dashboard-hero > p { margin-bottom:16px; font-size:.86rem; line-height:1.5; }
+  .app[data-route="home"] .dashboard-prompt { padding:9px; border-radius:18px; }
+  .app[data-route="home"] .dashboard-prompt textarea { min-height:52px; padding:6px; font-size:.9rem; }
+  .app[data-route="home"] .dashboard-prompt-actions { justify-content:flex-end; }
+  .app[data-route="home"] .dashboard-prompt .btn { min-height:40px; padding:8px 12px; }
+  .app[data-route="home"] .dashboard-section-head { margin-bottom:10px; }
+  .app[data-route="home"] .dashboard-actions { gap:8px; }
+  .app[data-route="home"] .dashboard-action { min-height:112px; padding:12px; border-radius:16px; gap:6px; }
+  .app[data-route="home"] .dashboard-action-icon { width:32px; height:32px; border-radius:10px; }
+  .app[data-route="home"] .dashboard-action strong { font-size:.82rem; }
+  .app[data-route="home"] .dashboard-action small { font-size:.7rem; line-height:1.35; }
+  .app[data-route="home"] .dashboard-list-panel { padding:14px; }
+}
