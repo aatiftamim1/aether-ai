@@ -12,6 +12,11 @@ img, svg, video, canvas, iframe, table { max-width:100%; }
 .topbar-model, .agent-select, .model-select { min-width:0; max-width:100%; }
 .topbar-title { min-width:0; max-width:100%; }
 .content { min-height:0; }
+.sidebar { overflow:hidden; }
+.side-scroll { min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+.app { isolation:isolate; }
+.main { position:relative; z-index:1; }
+.sidebar { z-index:45; }
 .page { width:100%; }
 
 /* Tablet: drawers, not squeezed desktop columns. */
