@@ -1,10 +1,10 @@
 
 /* Theme art is a decorative image layer; panels remain the readable foreground. */
-.theme-background { position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; background:radial-gradient(ellipse at 22% 12%, color-mix(in srgb,var(--art-a) 24%,transparent), transparent 44%),radial-gradient(ellipse at 82% 18%,color-mix(in srgb,var(--art-b) 20%,transparent),transparent 42%),var(--art-bg); }
-.theme-background img { position:absolute; inset:0; width:100%; height:100%; max-width:none; object-fit:cover; object-position:center 42%; opacity:.42; filter:saturate(.9); }
-.theme-background::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(4,3,12,.34) 0%,rgba(4,3,12,.58) 52%,rgba(4,3,12,.78) 100%),radial-gradient(ellipse at 50% 45%,transparent 15%,rgba(2,2,8,.22) 100%); }
-.theme-background.is-light img { opacity:.24; }
-.theme-background.is-light::after { background:linear-gradient(180deg,rgba(250,250,255,.42),rgba(250,250,255,.74) 62%,rgba(250,250,255,.86)); }
+.theme-background { position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; background:radial-gradient(ellipse at 18% 8%,color-mix(in srgb,var(--art-a) 30%,transparent),transparent 46%),radial-gradient(ellipse at 82% 16%,color-mix(in srgb,var(--art-b) 26%,transparent),transparent 44%),var(--art-bg); }
+.theme-background img { position:absolute; inset:0; width:100%; height:100%; max-width:none; object-fit:cover; object-position:center 42%; opacity:.58; filter:saturate(1.08) contrast(1.04); transform:scale(1.015); }
+.theme-background::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,color-mix(in srgb,var(--art-bg) 12%,transparent) 0%,color-mix(in srgb,var(--art-bg) 34%,transparent) 48%,color-mix(in srgb,var(--art-bg) 62%,transparent) 100%),radial-gradient(ellipse at 50% 45%,transparent 22%,color-mix(in srgb,var(--art-bg) 34%,transparent) 100%); }
+.theme-background.is-light img { opacity:.34; filter:saturate(.92); }
+.theme-background.is-light::after { background:linear-gradient(180deg,color-mix(in srgb,var(--art-bg) 16%,transparent),color-mix(in srgb,var(--art-bg) 42%,transparent) 58%,color-mix(in srgb,var(--art-bg) 68%,transparent)),radial-gradient(ellipse at 50% 45%,transparent 24%,color-mix(in srgb,var(--art-bg) 24%,transparent) 100%); }
 .theme-background.is-disabled img,.theme-background.is-disabled::after { display:none; }
 .theme-background.is-disabled { background:var(--art-bg); }
 .theme-background.has-aurora::before { content:""; position:absolute; inset:-20%; background:radial-gradient(ellipse at 25% 25%,color-mix(in srgb,var(--art-a) 18%,transparent),transparent 38%),radial-gradient(ellipse at 80% 30%,color-mix(in srgb,var(--art-b) 16%,transparent),transparent 40%); filter:blur(32px); }
