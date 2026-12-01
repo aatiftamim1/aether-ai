@@ -86,3 +86,23 @@ img, svg, video, canvas, iframe, table { max-width:100%; }
   .dashboard-lower { grid-template-columns:minmax(0,1fr); }
   .theme-background img { object-position:50% 35%; }
 }
+
+/* Single scroll owner per region: no nested page/body scrolling or mobile overlap. */
+html, body { height:100%; min-height:100%; overscroll-behavior:none; }
+body { overflow-x:clip; overflow-y:hidden; }
+#root { height:100%; }
+.app { height:100dvh; max-height:100dvh; overflow:hidden; }
+.main { height:100dvh; max-height:100dvh; overflow:hidden; overflow-y:hidden; }
+.content { overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+.chat { overflow:hidden; }
+.chat-scroll { overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; scrollbar-gutter:stable; overflow-anchor:auto; padding-bottom:16px; }
+.chat-inner { width:100%; max-width:min(var(--max-chat, 860px), 100%); margin-inline:auto; }
+.composer-wrap { position:relative; z-index:5; flex:0 0 auto; }
+.side-scroll, .context-scroll { overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+.mobile-nav { z-index:55; }
+@media (max-width:767px) {
+  .app { height:100dvh; max-height:100dvh; }
+  .main { height:100dvh; max-height:100dvh; padding-bottom:calc(58px + env(safe-area-inset-bottom)); }
+  .chat-scroll { padding-bottom:18px; }
+  .composer-wrap { padding-bottom:calc(var(--sp-3) + env(safe-area-inset-bottom)); }
+  .mobile-nav { padding-bottom:env(safe-area-inset-bottom); }
