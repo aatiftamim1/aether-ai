@@ -35,22 +35,18 @@ describe('mobile chat layout + accessible labels', () => {
     expect(css).toContain('@media (max-width: 480px)');
   });
 
-  it('gives home shortcuts + composer controls 44px tap targets and aria-labels', () => {
+  it('keeps composer controls accessible with mobile touch targets', () => {
     expect(css).toContain('@media (max-width: 520px)');
     expect(css).toContain('min-height: 44px');
-    expect(css).toContain('.welcome-utilities .mini-btn');
     expect(css).toContain('.composer-bar .icon-btn');
     expect(chatInput).toContain('aria-label="Attach file"');
     expect(chatInput).toContain('aria-label="Image generation"');
     expect(chatInput).toContain('aria-label="Web search"');
     expect(chatInput).toContain('aria-label="Voice input"');
     expect(chatInput).toContain('aria-label="Send"');
-    expect(home).toContain('aria-label="Focus composer"');
-    expect(home).toContain('aria-label="Image mode"');
-    expect(home).toContain('aria-label="Web search"');
-    expect(home).toContain('aria-label="Attach file"');
-    expect(home).toContain('aria-label="Voice input"');
-    expect(home).toContain('aria-label="AI agents"');
+    expect(home).toContain('ChatInput ref={composerRef}');
+    expect(home).not.toContain('welcome-utilities');
+    expect(home).not.toContain('prompt-grid');
   });
 });
 
