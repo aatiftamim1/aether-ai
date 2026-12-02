@@ -8,6 +8,7 @@ import { MODELS } from '../data/navigation.js';
 import { supabase, supabaseConfigured } from '../services/supabase.js';
 import { listMemories, createMemory, updateMemory, deleteMemory } from '../services/memoryService.js';
 import { notify } from '../services/notify.js';
+import { getPWAInstallState, promptPWAInstall, subscribePWAInstall } from '../services/pwaInstall.js';
 
 function Row({ label, desc, children }) {
   return (
@@ -45,6 +46,8 @@ export default function Settings({ model, onModelChange }) {
   const [profileMessage, setProfileMessage] = useState('');
   const [saveState, setSaveState] = useState('idle');
   const [notifyPermission, setNotifyPermission] = useState(() => (typeof Notification !== 'undefined' ? Notification.permission : 'unsupported'));
+  const [pwaInstall, setPwaInstall] = useState(() => getPWAInstallState());
+  const [installingPWA, setInstallingPWA] = useState(false);
   const [userId, setUserId] = useState(null);
   const [remoteReady, setRemoteReady] = useState(false);
   const [memoryItems, setMemoryItems] = useState([]);
@@ -125,6 +128,22 @@ export default function Settings({ model, onModelChange }) {
     }, 300);
     return () => clearTimeout(timer);
   }, [remoteReady, userId, memory, notif, motion, glow, model, enterToSend, temperature]);
+
+  React.useEffect(() => subscribePWAInstall(setPwaInstall), []);
+
+  async function installPWA() {
+    if (installingPWA) return;
+    setInstallingPWA(true);
+    try {
+      const result = await promptPWAInstall();
+      if (result.outcome === 'accepted') notify('AETHER AI installed', 'success');
+      if (result.outcome === 'dismissed') notify('Install dismissed', 'info');
+      if (result.outcome === 'unavailable') notify('Install prompt unavailable. Use your browser menu to install this app.', 'info');
+    } finally {
+      setInstallingPWA(false);
+      setPwaInstall(getPWAInstallState());
+    }
+  }
 
   async function addMemoryItem() {
     if (!memoryDraft.trim() || memorySaving) return;
@@ -298,6 +317,26 @@ export default function Settings({ model, onModelChange }) {
         </Row>
         <Row label="Reduce motion"><Switch on={!motion} onClick={() => setMotion((v) => !v)} label="Reduce motion" /></Row>
         <Row label="Magical glow" desc="Subtle effects only."><Switch on={glow} onClick={() => setGlow((v) => !v)} label="Magical glow" /></Row>
+      </GlassCard>
+
+      <GlassCard style={{ marginBottom: 14 }}>
+        <h3 style={{ marginBottom: 4 }}>App</h3>
+        <Row
+          label={pwaInstall.installed ? 'Installed app' : 'Install AETHER AI'}
+          desc={pwaInstall.installed
+            ? 'AETHER AI is running as an installed app.'
+            : pwaInstall.canInstall
+              ? 'Install this web app for a full-screen, app-like experience.'
+              : 'If install is available, your browser will show an install option in its menu.'}
+        >
+          {pwaInstall.installed ? (
+            <span className="badge">Installed</span>
+          ) : (
+            <button type="button" className="btn btn-primary btn-sm" onClick={installPWA} disabled={installingPWA}>
+              <Icon name="download" size={13} /> {installingPWA ? 'Installing…' : 'Install app'}
+            </button>
+          )}
+        </Row>
       </GlassCard>
 
       <GlassCard style={{ marginBottom: 14 }}>
