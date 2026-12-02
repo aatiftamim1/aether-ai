@@ -15,7 +15,7 @@ const html = read('../../index.html');
 
 describe('fixed Aether Mystic appearance', () => {
   it('keeps the AETHER product name and one fixed styling hook', () => {
-    expect(home).toContain('AETHER AI welcome');
+    expect(home).toContain('aria-label="AETHER AI chat"');
     expect(home).not.toContain('AURORA');
     expect(html).toContain('data-theme="mystic-purple"');
     expect(app).not.toContain('dataset.theme');
