@@ -147,7 +147,7 @@ describe('agent completion response parsing', () => {
     const completion = { choices: [{ message: { role: 'assistant', content: 'SSE wrapped JSON' } }] };
     mocks.fetch.mockResolvedValue(new Response('data: ' + JSON.stringify(completion) + '\n\n', {
       status: 200,
-      headers: { 'content-type': 'text/event-stream' },
+      headers: { 'content-type': 'application/json' }, // reproduce stale/mislabelled Edge response
     }));
 
     await expect(agentChat({ messages: [{ role: 'user', content: 'Hi' }] })).resolves.toEqual(completion);
