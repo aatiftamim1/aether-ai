@@ -4,9 +4,7 @@ import TopBar from './components/TopBar.jsx';
 import Notifications from './components/Notifications.jsx';
 import InstallApp from './components/InstallApp.jsx';
 import ContextPanel from './components/ContextPanel.jsx';
-import MobileNav from './components/MobileNav.jsx';
 import Home from './pages/Home.jsx';
-import Dashboard from './pages/Dashboard.jsx';
 import ThemeBackground from './components/ThemeBackground.jsx';
 const SearchChats = lazy(() => import('./pages/SearchChats.jsx'));
 const Explore = lazy(() => import('./pages/Explore.jsx'));
@@ -149,7 +147,7 @@ function AppContent() {
 
   function renderPage() {
     switch (route) {
-      case 'home': return <Dashboard onStartChat={startChatWithPrompt} />;
+      case 'home':
       case 'chat': return <Home key={chatKey} model={model} onModelChange={setModel} initialPrompt={initialPrompt} onPromptConsumed={consumeInitialPrompt} />;
       case 'search-chats': return <SearchChats />;
       case 'explore': return <Explore />;
@@ -186,7 +184,7 @@ function AppContent() {
           onToggleSidebar={toggleSidebar}
           model={model}
           onModelChange={setModel}
-          showModel={route === 'chat'}
+          showModel={route === 'chat' || route === 'home'}
           onNavigate={go}
           onNewChat={newChat}
           onToggleInspector={toggleInspector}
@@ -194,12 +192,11 @@ function AppContent() {
         />
         <ErrorBoundary>
           <Suspense fallback={<div className="content" style={{ display: 'grid', placeItems: 'center', minHeight: '40vh' }}>Loading…</div>}>
-            {route === 'home' ? renderPage() : <div className="content">{renderPage()}</div>}
+            {route === 'home' || route === 'chat' ? renderPage() : <div className="content">{renderPage()}</div>}
           </Suspense>
         </ErrorBoundary>
       </main>
       <ContextPanel open={inspectorOpen} onClose={toggleInspector} context={sessionContext} onAgentSelect={selectAgent} />
-      <MobileNav activeRoute={route} onNavigate={go} onNewChat={newChat} />
       <Notifications />
       <InstallApp />
     </div>
