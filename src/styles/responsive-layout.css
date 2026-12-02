@@ -380,3 +380,22 @@ body { overflow-x:clip; overflow-y:hidden; }
   .app[data-route="home"] .chat-scroll,
   .app[data-route="chat"] .chat-scroll { padding-inline:0; }
 }
+
+
+/* Phone navigation is a full-screen sheet: never leave a narrow chat strip
+   visible beside the menu or allow the obscured chat to receive touches. */
+@media (max-width:767px) {
+  .app.mobile-open .sidebar {
+    inset:0;
+    width:100vw;
+    max-width:100vw;
+    flex-basis:100vw;
+    height:100dvh;
+    max-height:100dvh;
+    border-right:0;
+    padding-top:calc(var(--sp-3) + env(safe-area-inset-top));
+    padding-bottom:calc(var(--sp-3) + env(safe-area-inset-bottom));
+  }
+  .app.mobile-open .main { pointer-events:none; }
+  .app.mobile-open .context-panel { display:none; }
+}
