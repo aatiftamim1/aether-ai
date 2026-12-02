@@ -45,8 +45,18 @@ async function streamFromEdge({ messages, model, webSearch = false, temperature,
   });
 
   if (!response.ok) {
-    const body = await response.json().catch(() => ({}));
-    const message = body?.error || `AI request failed (HTTP ${response.status})`;
+    const rawBody = (await response.text().catch(() => '')).replace(/^\uFEFF/, '');
+    let body = {};
+    if (rawBody) {
+      try { body = JSON.parse(rawBody); } catch {
+        if (looksLikeSSEBody(rawBody) || /^\s*data:/m.test(rawBody)) {
+          try { body = parseAgentSSE(rawBody) || {}; } catch (sseErr) {
+            body = { error: sseErr?.message || 'AI provider returned an invalid response.' };
+          }
+        }
+      }
+    }
+    const message = body?.error?.message || body?.error || `AI request failed (HTTP ${response.status})`;
     const details = [];
     if (Number.isFinite(Number(body?.providerStatus))) {
       const providerStatus = Number(body.providerStatus);
@@ -55,22 +65,59 @@ async function streamFromEdge({ messages, model, webSearch = false, temperature,
     }
     if (typeof body?.model === 'string' && body.model) details.push(`model ${body.model}`);
     if (details.length) throw new Error(`${message} (${details.join('; ')})`);
-    throw new Error(message);
+    throw new Error(String(message || 'AI request failed.'));
   }
   if (!response.body) throw new Error('AI provider returned no response stream.');
+
+  const contentType = response.headers.get('content-type') || '';
+  // Some gateways mislabel SSE as JSON/text or return a complete JSON completion.
+  // Handle those safely instead of silently returning an empty response.
+  if (contentType.includes('application/json') && !contentType.includes('text/event-stream')) {
+    const body = (await response.text()).replace(/^\uFEFF/, '');
+    if (looksLikeSSEBody(body)) {
+      const parsed = parseAgentSSE(body);
+      const content = parsed?.choices?.[0]?.message?.content;
+      if (typeof content === 'string' && content) {
+        onToken?.(content, content);
+        return content;
+      }
+    }
+    let parsed;
+    try { parsed = JSON.parse(body); } catch {
+      if (/^\s*data:/m.test(body)) {
+        const sse = parseAgentSSE(body);
+        const content = sse?.choices?.[0]?.message?.content;
+        if (typeof content === 'string' && content) {
+          onToken?.(content, content);
+          return content;
+        }
+      }
+      throw new Error('AI provider returned an invalid response. Please retry or check provider status.');
+    }
+    if (parsed?.error) throw new Error(parsed.error?.message || parsed.error || 'AI provider request failed.');
+    const content = parsed?.choices?.[0]?.message?.content ?? parsed?.choices?.[0]?.delta?.content;
+    if (typeof content === 'string' && content) {
+      onToken?.(content, content);
+      return content;
+    }
+    throw new Error('AI provider returned an unexpected response format. Please retry.');
+  }
 
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let buffer = '';
   let full = '';
+  let raw = '';
+  let sawDataLine = false;
   let done = false;
   const processLine = (line) => {
     if (!line.startsWith('data:')) return;
-    const raw = line.slice(5).trim();
-    if (!raw || raw === '[DONE]') return;
+    sawDataLine = true;
+    const payload = line.slice(5).trim();
+    if (!payload || payload === '[DONE]' || payload === '[DONE]\\n') return;
     let event;
-    try { event = JSON.parse(raw); } catch { return; }
-    if (event.error) throw new Error(event.error.message || 'AI provider stream failed.');
+    try { event = JSON.parse(payload); } catch { return; }
+    if (event.error) throw new Error(event.error.message || event.error || 'AI provider stream failed.');
     const tokenText = event.choices?.[0]?.delta?.content;
     if (typeof tokenText === 'string' && tokenText) {
       full += tokenText;
@@ -85,7 +132,9 @@ async function streamFromEdge({ messages, model, webSearch = false, temperature,
     }
     const part = await reader.read();
     done = part.done;
-    buffer += decoder.decode(part.value || new Uint8Array(), { stream: !done });
+    const chunk = decoder.decode(part.value || new Uint8Array(), { stream: !done });
+    raw += chunk;
+    buffer += chunk;
     const lines = buffer.split(/\r?\n/);
     buffer = lines.pop() || '';
     for (const line of lines) processLine(line);
@@ -93,7 +142,40 @@ async function streamFromEdge({ messages, model, webSearch = false, temperature,
   // Some providers close the stream without a final newline. Process the last
   // buffered SSE event instead of silently dropping its final token.
   if (buffer.trim()) processLine(buffer);
-  return full;
+
+  if (full) return full;
+  if (signal?.aborted) return full;
+
+  const normalized = raw.replace(/^\uFEFF/, '').trim();
+  if (!normalized) throw new Error('AI provider returned an empty response. Please retry.');
+
+  if (looksLikeSSEBody(normalized) || /^\s*data:/m.test(normalized)) {
+    const parsed = parseAgentSSE(normalized);
+    const content = parsed?.choices?.[0]?.message?.content ?? parsed?.choices?.[0]?.delta?.content;
+    if (typeof content === 'string') {
+      if (content) onToken?.(content, content);
+      return content;
+    }
+    if (content == null) return '';
+    throw new Error('AI provider returned an unexpected stream response. Please retry.');
+  }
+
+  try {
+    const parsed = JSON.parse(normalized);
+    if (parsed?.error) throw new Error(parsed.error?.message || parsed.error || 'AI provider request failed.');
+    const content = parsed?.choices?.[0]?.message?.content ?? parsed?.choices?.[0]?.delta?.content ?? parsed?.content;
+    if (typeof content === 'string' && content) {
+      onToken?.(content, content);
+      return content;
+    }
+  } catch (error) {
+    if (error?.message && !/Unexpected token|JSON/i.test(error.message)) throw error;
+  }
+
+  if (sawDataLine) {
+    throw new Error('AI provider returned a malformed stream response. Please retry or check provider status.');
+  }
+  throw new Error('AI provider returned an unexpected response format. Please retry.');
 }
 
 export async function streamChat({ messages, model, webSearch = false, temperature, provider = getProvider(), onToken, signal }) {
@@ -118,6 +200,11 @@ export async function streamChat({ messages, model, webSearch = false, temperatu
 // protected Supabase Edge Function. No provider key in the browser; no mock.
 // OpenAI-compatible agent responses are normally JSON, but some deployed gateways
 // return SSE frames. Normalize both formats into the completion shape runAgent uses.
+function looksLikeSSEBody(body) {
+  const normalized = String(body || '').replace(/^\uFEFF/, '');
+  return /^\s*(data:|event:|id:|retry:)/m.test(normalized) && (/"choices"|"delta"|"message"|"error"|"id"\s*:/.test(normalized) || /^\s*data:\s*\[DONE\]/m.test(normalized));
+}
+
 function parseAgentSSE(text) {
   const toolCalls = new Map();
   let directCompletion = null;
@@ -128,10 +215,10 @@ function parseAgentSSE(text) {
   let usage;
   const processData = (raw) => {
     const data = String(raw || '').trim();
-    if (!data || data === '[DONE]') return;
+    if (!data || data === '[DONE]' || data === '[DONE]\\n') return;
     let event;
     try { event = JSON.parse(data); }
-    catch { throw new Error('AI agent returned malformed SSE data.'); }
+    catch { throw new Error('AI agent returned malformed SSE data. Please retry.'); }
     if (event.error) {
       const message = typeof event.error === 'string' ? event.error : event.error.message;
       throw new Error(message || 'AI agent stream failed.');
@@ -157,7 +244,8 @@ function parseAgentSSE(text) {
     }
     if (choice?.finish_reason) finishReason = choice.finish_reason;
   };
-  const lines = String(text || '').split(/\r?\n/);
+  const normalized = String(text || '').replace(/^\uFEFF/, '');
+  const lines = normalized.split(/\r?\n/);
   let dataLines = [];
   const flush = () => {
     if (dataLines.length) processData(dataLines.join('\n'));
@@ -184,12 +272,17 @@ function parseAgentSSE(text) {
 
 async function readAgentCompletion(response) {
   const contentType = response.headers.get('content-type') || '';
-  const body = await response.text();
-  if (contentType.includes('text/event-stream') || /^\s*data:/m.test(body)) {
+  const body = (await response.text()).replace(/^\uFEFF/, '');
+  if (contentType.includes('text/event-stream') || looksLikeSSEBody(body)) {
     return parseAgentSSE(body);
   }
   try { return JSON.parse(body); }
-  catch { throw new Error('AI agent returned an invalid JSON response.'); }
+  catch {
+    // Some gateways mislabel SSE as JSON/text or return malformed mixed payloads.
+    // Never surface the raw JSON.parse "Unexpected token ... data:" to users.
+    if (/^\s*data:/m.test(body)) return parseAgentSSE(body);
+    throw new Error('AI agent returned an invalid response. Please retry or check provider status.');
+  }
 }
 
 export async function agentChat({ messages, model, tools = [], toolChoice = 'auto', webSearch = false, temperature, signal }) {
@@ -215,11 +308,21 @@ export async function agentChat({ messages, model, tools = [], toolChoice = 'aut
     signal,
   });
   if (!response.ok) {
-    const body = await response.json().catch(() => ({}));
-    const message = body?.error || `AI request failed (HTTP ${response.status})`;
+    const rawBody = (await response.text().catch(() => '')).replace(/^\uFEFF/, '');
+    let body = {};
+    if (rawBody) {
+      try { body = JSON.parse(rawBody); } catch {
+        if (looksLikeSSEBody(rawBody) || /^\s*data:/m.test(rawBody)) {
+          try { body = parseAgentSSE(rawBody) || {}; } catch (sseErr) {
+            body = { error: sseErr?.message || 'AI provider returned an invalid response.' };
+          }
+        }
+      }
+    }
+    const message = body?.error?.message || body?.error || `AI request failed (HTTP ${response.status})`;
     const providerStatus = Number.isFinite(Number(body?.providerStatus)) ? `provider HTTP ${Number(body.providerStatus)}` : null;
     const modelName = typeof body?.model === 'string' && body.model ? `model ${body.model}` : null;
-    throw new Error([message, providerStatus, modelName].filter(Boolean).join('; '));
+    throw new Error([String(message || 'AI request failed.'), providerStatus, modelName].filter(Boolean).join('; '));
   }
   return readAgentCompletion(response);
 }

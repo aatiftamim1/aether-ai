@@ -12,11 +12,12 @@ describe('mobile sidebar scroll and drawer styles', () => {
     expect(css).toContain('touch-action: pan-y;');
   });
 
-  it('places the open full-screen drawer above the scrim', () => {
+  it('places the open compact drawer above the scrim', () => {
     expect(css).toContain('.app.mobile-open .sidebar {');
     expect(css).toContain('z-index: 70');
     expect(css).toContain('.scrim { z-index: 60; }');
-    expect(css).toContain('width: 100vw;');
+    expect(css).toMatch(/width:\s*min\(86vw,\s*320px\);/);
     expect(css).toContain('transform: translateX(0);');
+    expect(css).not.toContain('width: 100vw;');
   });
 });
