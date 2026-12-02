@@ -114,8 +114,8 @@ function Sidebar({ activeRoute, onNavigate, collapsed, onToggleCollapse, onNewCh
   }, []);
 
   const openChat = useCallback((id) => {
-    onNavigate({ route: 'home' });
-    location.hash = `#/home?chat=${encodeURIComponent(id)}`;
+    onNavigate({ route: 'chat' });
+    location.hash = `#/chat?chat=${encodeURIComponent(id)}`;
     setActiveChatId(id);
   }, [onNavigate]);
 
@@ -146,10 +146,10 @@ function Sidebar({ activeRoute, onNavigate, collapsed, onToggleCollapse, onNewCh
         <span className="chat-title">{c.title || 'New Chat'}</span>
       </button>
       <div className="chat-row-actions">
-        <button type="button" className="mini-btn" title="Pin" onClick={(e) => { e.stopPropagation(); pinConversation(c.id, !c.pinned).then(() => { void refreshConversations(); }).catch(() => {}); }}>
+        <button type="button" className="mini-btn" title="Pin" aria-label="Pin conversation" onClick={(e) => { e.stopPropagation(); pinConversation(c.id, !c.pinned).then(() => { void refreshConversations(); }).catch(() => {}); }}>
           <Icon name="pin" size={12} />
         </button>
-        <button type="button" className="mini-btn" title="Delete" onClick={(e) => { e.stopPropagation(); if (window.confirm(`Delete “${c.title || 'New Chat'}”?`)) deleteConversation(c.id).then(() => { void refreshConversations(); }).catch(() => {}); }}>
+        <button type="button" className="mini-btn" title="Delete" aria-label="Delete conversation" onClick={(e) => { e.stopPropagation(); if (window.confirm(`Delete “${c.title || 'New Chat'}”?`)) deleteConversation(c.id).then(() => { void refreshConversations(); }).catch(() => {}); }}>
           <Icon name="trash" size={12} />
         </button>
       </div>
@@ -177,6 +177,11 @@ function Sidebar({ activeRoute, onNavigate, collapsed, onToggleCollapse, onNewCh
         <div className="side-search side-block" title="Filter conversations">
           <Icon name="search" size={15} />
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filter chats…" aria-label="Filter conversations" className="nav-label" />
+        </div>
+
+        <div className="sidebar-primary-nav" aria-label="AETHER modules">
+          {topItems.filter((i) => i.id !== 'search-chats').map((i) => <NavItem key={i.id} item={i} activeRoute={activeRoute} onNavigate={onNavigate} />)}
+          {groups.map((g) => <NavGroup key={g.label} group={g} activeRoute={activeRoute} onNavigate={onNavigate} />)}
         </div>
 
         {/* Pinned conversations */}
@@ -261,11 +266,6 @@ function Sidebar({ activeRoute, onNavigate, collapsed, onToggleCollapse, onNewCh
           </section>
         ) : null}
 
-        {/* Any extra top-level items */}
-        {topItems.filter((i) => i.id !== 'search-chats').map((i) => <NavItem key={i.id} item={i} activeRoute={activeRoute} onNavigate={onNavigate} />)}
-
-        {/* Expandable module navigation */}
-        {groups.map((g) => <NavGroup key={g.label} group={g} activeRoute={activeRoute} onNavigate={onNavigate} />)}
       </div>
 
       <div className="side-footer">

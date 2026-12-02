@@ -7,6 +7,7 @@
 export const NAVIGATION = [
   { id: 'new-chat', label: 'New Chat', icon: 'plus', route: 'home', action: 'new-chat' },
   { id: 'search-chats', label: 'Search Chats', icon: 'search', route: 'search-chats' },
+  { id: 'chat', label: 'Chat', icon: 'message', route: 'chat' },
   { type: 'separator' },
   {
     type: 'group', label: 'CORE', children: [
@@ -19,12 +20,16 @@ export const NAVIGATION = [
   {
     type: 'group', label: 'STUDIOS', children: [
       { id: 'software-studio', label: 'Software Studio', icon: 'code', route: 'software-studio' },
+      { id: 'website-builder', label: 'Website Builder', icon: 'globe', route: 'website-builder' },
+      { id: 'app-builder', label: 'App Builder', icon: 'layout', route: 'app-builder' },
+      { id: 'backend-builder', label: 'Backend Builder', icon: 'database', route: 'backend-builder' },
       { id: 'image-studio', label: 'Image & Media', icon: 'image', route: 'image-studio' },
       { id: 'cyber-lab', label: 'Cyber Lab', icon: 'shield', route: 'cyber-lab' },
     ],
   },
   {
     type: 'group', label: 'COMMERCE', children: [
+      { id: 'marketplace', label: 'Marketplace', icon: 'store', route: 'marketplace' },
       { id: 'business', label: 'Business & Earnings', icon: 'chart', route: 'business' },
       { id: 'library', label: 'Library', icon: 'library', route: 'library' },
       { id: 'saved', label: 'Saved', icon: 'bookmark', route: 'saved' },
@@ -47,6 +52,11 @@ export const NAVIGATION = [
 
 export const PAGE_TITLES = {
   home: 'Home',
+  chat: 'Chat',
+  'website-builder': 'Website Builder',
+  'app-builder': 'App Builder',
+  'backend-builder': 'Backend Builder',
+  marketplace: 'Marketplace',
   'search-chats': 'Search Chats',
   explore: 'Explore Tools',
   agents: 'AI Agents',

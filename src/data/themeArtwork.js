@@ -1,0 +1,22 @@
+export const THEME_ARTWORK = Object.freeze({
+  'dark-void': '/theme-artwork/dark-void.svg',
+  'mystic-purple': '/theme-artwork/mystic-purple.svg',
+  'shadow-realm': '/theme-artwork/shadow-realm.svg',
+  'cosmic-galaxy': '/theme-artwork/cosmic-galaxy.svg',
+  'dark-sakura': '/theme-artwork/dark-sakura.svg',
+  'inferno': '/theme-artwork/inferno.svg',
+  'moonlight': '/theme-artwork/moonlight.svg',
+  'dragon-realm': '/theme-artwork/dragon-realm.svg',
+  'crystal-abyss': '/theme-artwork/crystal-abyss.svg',
+  'eclipse': '/theme-artwork/eclipse.svg',
+  'celestial-dawn': '/theme-artwork/celestial-dawn.svg',
+  'crystal-bloom': '/theme-artwork/crystal-bloom.svg',
+  'sakura-dream': '/theme-artwork/sakura-dream.svg',
+  'angelic-sky': '/theme-artwork/angelic-sky.svg',
+  'frozen-kingdom': '/theme-artwork/frozen-kingdom.svg',
+  'golden-fantasy': '/theme-artwork/golden-fantasy.svg',
+  'enchanted-forest': '/theme-artwork/enchanted-forest.svg',
+  'aurora-light': '/theme-artwork/aurora-light.svg',
+  'fairy-garden': '/theme-artwork/fairy-garden.svg',
+  'moonlit-garden': '/theme-artwork/moonlit-garden.svg'
+});

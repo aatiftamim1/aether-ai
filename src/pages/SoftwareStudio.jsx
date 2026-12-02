@@ -6,7 +6,18 @@ import { notify } from '../services/notify.js';
 import { supabaseConfigured } from '../services/supabase.js';
 import { streamChat } from '../services/llm.js';
 
-const STORAGE_KEY = 'aether.softwareStudio';
+const storageKey = (mode) => `aether.softwareStudio.${mode}`;
+const WEBSITE_STARTER = [
+  { name: 'index.html', language: 'html', content: '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>New Website</title></head><body><main><p>YOUR NEXT IDEA</p><h1>Build something remarkable.</h1><p>Replace this copy with your website content.</p><a href="#contact">Get started</a></main></body></html>' },
+  { name: 'styles.css', language: 'css', content: 'body { margin:0; font:16px system-ui; background:#080716; color:#f8fafc; } main { min-height:100vh; display:grid; align-content:center; gap:1rem; padding:clamp(2rem,8vw,8rem); } h1 { max-width:12ch; font-size:clamp(3rem,9vw,7rem); line-height:.95; } a { color:#f0c76b; }' },
+  { name: 'app.js', language: 'js', content: 'document.querySelector("a")?.addEventListener("click", (event) => { if (event.currentTarget.getAttribute("href") === "#contact") { event.preventDefault(); alert("Replace this with your real contact flow."); } });' },
+];
+const APP_STARTER = [
+  { name: 'index.html', language: 'html', content: '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AETHER App</title></head><body><div id="app"><header><strong>AETHER APP</strong><button id="toggle">Toggle panel</button></header><section><h1>Your app workspace</h1><p>Start building your product interface here.</p><div class="panel" id="panel">Interactive panel</div></section></div></body></html>' },
+  { name: 'styles.css', language: 'css', content: 'body { margin:0; font:16px system-ui; background:#090716; color:#f8fafc; } header { display:flex; justify-content:space-between; padding:1rem 2rem; border-bottom:1px solid #ffffff20; } section { padding:clamp(1rem,5vw,4rem); } .panel { padding:2rem; border:1px solid #ffffff30; border-radius:1.5rem; background:#ffffff0a; } button { min-height:44px; border-radius:999px; padding:0 1rem; }' },
+  { name: 'app.js', language: 'js', content: 'const panel = document.querySelector("#panel"); document.querySelector("#toggle")?.addEventListener("click", () => { panel.hidden = !panel.hidden; });' },
+];
+
 
 function uid() { return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`; }
 
@@ -29,13 +40,15 @@ function buildPreview(files) {
   return html;
 }
 
-export default function SoftwareStudio() {
+export default function SoftwareStudio({ mode = 'software' }) {
+  const config = mode === 'website' ? { title: 'Website Builder', subtitle: 'Build and preview a responsive website with the existing real editor.', starter: WEBSITE_STARTER } : mode === 'app' ? { title: 'App Builder', subtitle: 'Create and preview an interactive app interface in the browser.', starter: APP_STARTER } : { title: 'Software Studio', subtitle: 'A real in-browser editor with live HTML/CSS/JS preview.', starter: STARTER_FILES };
+  const STORAGE_KEY = storageKey(mode);
   const [files, setFiles] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
       if (saved?.files?.length) return saved.files;
     } catch { /* ignore */ }
-    return STARTER_FILES.map((file) => ({ id: uid(), ...file }));
+    return config.starter.map((file) => ({ id: uid(), ...file }));
   });
   const [activeId, setActiveId] = useState(() => files[0]?.id || null);
   const [preview, setPreview] = useState('');
@@ -130,10 +143,13 @@ ${active.content}`;
       const html = buildPreview(files);
       const blob = new Blob([html], { type: 'text/html' });
       const file = new File([blob], 'aether-preview.html', { type: 'text/html' });
-      if (supabaseConfigured()) await uploadLibraryFile(file, { folder: 'Software Studio', kind: 'file' });
-      else notify('Supabase is not configured; saved locally only.', 'info');
-      if (typeof window !== 'undefined') window.dispatchEvent(new Event('aether:library-changed'));
-      notify('Preview exported to Library', 'success');
+      if (supabaseConfigured()) {
+        await uploadLibraryFile(file, { folder: 'Software Studio', kind: 'file' });
+        if (typeof window !== 'undefined') window.dispatchEvent(new Event('aether:library-changed'));
+        notify('Preview exported to Library', 'success');
+      } else {
+        notify('Your code is saved in Software Studio on this device. Connect Supabase to sync it to Library.', 'info');
+      }
     } catch (error) {
       notify(error?.message || 'Could not save to Library', 'error');
     } finally {
@@ -155,7 +171,7 @@ ${active.content}`;
 
   return (
     <div className="page page-transition">
-      <PageHeader icon="code" title="Software Studio" subtitle="A real in-browser editor with live HTML/CSS/JS preview."
+      <PageHeader icon="code" title={config.title} subtitle={config.subtitle}
         note="Runs entirely in the browser · export or save to Library"
         action={
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>

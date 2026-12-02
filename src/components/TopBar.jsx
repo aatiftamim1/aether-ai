@@ -3,18 +3,19 @@ import Icon from './Icon.jsx';
 import Dropdown, { DropdownItem, DropdownSep } from './Dropdown.jsx';
 import { MODELS } from '../data/navigation.js';
 import { memo } from 'react';
+import { notify } from '../services/notify.js';
 
 function activeChatId() {
   const match = (typeof location !== 'undefined' ? location.hash : '').match(/chat=([^&]+)/);
   return match ? decodeURIComponent(match[1]) : null;
 }
 
-function TopBar({ title, onToggleSidebar, model, onModelChange, showModel = true, onNewChat, onToggleInspector, inspectorOpen = false }) {
+function TopBar({ title, onToggleSidebar, model, onModelChange, showModel = true, onNewChat, onToggleInspector, inspectorOpen = false, onNavigate }) {
   const [shareMsg, setShareMsg] = useState('');
   const handleShare = useCallback(async () => {
     const id = activeChatId();
     if (!id) { setShareMsg('Open a conversation first.'); setTimeout(() => setShareMsg(''), 1800); return; }
-    const url = `${location.origin}${location.pathname}#/home?chat=${encodeURIComponent(id)}`;
+    const url = `${location.origin}${location.pathname}#/chat?chat=${encodeURIComponent(id)}`;
     try {
       if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(url);
       else {
@@ -32,7 +33,12 @@ function TopBar({ title, onToggleSidebar, model, onModelChange, showModel = true
       <button className="icon-btn" onClick={onToggleSidebar} aria-label="Toggle sidebar" title="Toggle sidebar">
         <Icon name="menu" size={19} />
       </button>
-      <span className="topbar-title">{title}</span>
+      <span className="topbar-title"><span className="topbar-crumb">AETHER</span><span className="topbar-crumb-sep">/</span>{title}</span>
+
+      <button className="icon-btn hide-mobile" type="button" title="Global search" aria-label="Global search" onClick={() => onNavigate?.({ route: 'search-chats' })}><Icon name="search" size={17} /></button>
+      <button className="icon-btn hide-mobile" type="button" title="Theme selector" aria-label="Theme selector" onClick={() => onNavigate?.({ route: 'themes' })}><Icon name="sparkles" size={17} /></button>
+      <button className="icon-btn hide-mobile" type="button" title="Notifications" aria-label="Notifications" onClick={() => notify('A persistent notification inbox is not connected yet. Live alerts remain enabled.', 'info')}><Icon name="bell" size={17} /></button>
+      <button className="icon-btn" type="button" title="Profile and settings" aria-label="Profile and settings" onClick={() => onNavigate?.({ route: 'settings' })}><Icon name="user" size={17} /></button>
 
       {showModel ? (
         <Dropdown

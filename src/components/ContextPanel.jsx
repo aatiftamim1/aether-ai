@@ -39,7 +39,7 @@ function ContextPanel({ open, onClose, context, onAgentSelect }) {
   };
 
   return (
-    <aside className={`context-panel ${open ? 'open' : ''}`} aria-label="Context inspector" aria-hidden={!open}>
+    <aside className={`context-panel ${open ? 'open' : ''}`} aria-label="Context inspector" aria-hidden={!open} inert={!open}>
       <div className="context-head">
         <span className="section-label" style={{ padding: 0 }}>Inspector</span>
         <button className="mini-btn" type="button" onClick={onClose} aria-label="Close inspector" title="Close inspector">

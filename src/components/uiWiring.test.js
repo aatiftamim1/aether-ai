@@ -10,14 +10,13 @@ const sidebar = read('./Sidebar.jsx');
 const css = read('../styles/aether-unique.css');
 
 describe('chat-first UI wiring', () => {
-  it('drives welcome actions through the composer ref, not DOM selector hacks', () => {
+  it('keeps Home chat-only and removes dashboard quick-action controls', () => {
     expect(home).toContain('composerRef = useRef(null)');
-    expect(home).toContain('composerRef.current?.focusComposer()');
-    expect(home).toContain('composerRef.current?.setImageModeEnabled(true)');
-    expect(home).toContain('composerRef.current?.setWebSearchEnabled(true)');
-    expect(home).toContain('composerRef.current?.openAttachments()');
-    expect(home).toContain('composerRef.current?.startVoice()');
-    expect(home).toContain('composerRef.current?.openAgentSelector()');
+    expect(home).toContain('ChatInput ref={composerRef}');
+    expect(home).toContain('How can I help you today?');
+    expect(home).not.toContain('quickPrompts');
+    expect(home).not.toContain('prompt-grid');
+    expect(home).not.toContain('welcome-utilities');
     expect(home).not.toContain("document.querySelector('[data-tip");
     expect(home).not.toContain("document.querySelector('[aria-label=");
   });
