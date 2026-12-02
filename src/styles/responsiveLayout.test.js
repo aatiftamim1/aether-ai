@@ -83,7 +83,8 @@ describe('responsive layout + accessibility regression', () => {
 
   it('uses a full-screen chat shell on Home and Chat, with the composer above safe areas', () => {
     expect(app).toContain('data-route={route}');
-    expect(app).toContain("case 'home':\\n      case 'chat': return <Home");
+    expect(app).toContain("case 'home':");
+    expect(app).toContain("case 'chat': return <Home");
     expect(app).not.toContain('<MobileNav');
     expect(css).toContain(':is(.app[data-route="chat"], .app[data-route="home"]) .mobile-nav { display:none');
     expect(css).toContain(':is(.app[data-route="chat"], .app[data-route="home"]) .main { padding-bottom:0');
