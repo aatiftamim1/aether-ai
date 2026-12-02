@@ -42,7 +42,11 @@ async function executeTool(name, args, ctx) {
   if (name === 'memory') return { context: await getActiveMemoryContext() };
   if (name === 'read_file') {
     const atts = ctx.attachments || [];
-    const a = atts.find((x) => (args.id && (x.id === args.id || x.storage_path === args.id)) || (args.name && x.name === args.name)) || atts[0];
+    const a = args.id
+      ? atts.find((x) => x.id === args.id || x.storage_path === args.id)
+      : args.name
+        ? atts.find((x) => x.name === args.name)
+        : atts[0];
     if (!a) return { error: 'No matching attachment.' };
     const content = await readAttachmentContent(a);
     return { name: a.name, text: content?.text || null, hasImage: Boolean(content?.dataUrl), contentTruncated: Boolean(content?.text && content.text.length > 15000), excerpt: content?.text ? content.text.slice(0, 15000) : null };
@@ -94,7 +98,12 @@ export async function runAgent({ goal, history = [], model, agent = null, temper
   const modelToUse = agent?.model || model;
   const ctx = { model: modelToUse, signal, attachments };
 
-  for (let step = 0; step < maxSteps; step++) {
+  const requestedMaxSteps = Number(maxSteps);
+  const stepLimit = Number.isFinite(requestedMaxSteps)
+    ? Math.max(1, Math.min(8, Math.floor(requestedMaxSteps)))
+    : 8;
+
+  for (let step = 0; step < stepLimit; step++) {
     const res = await agentChat({ messages, model: modelToUse, tools, toolChoice: 'auto', temperature, signal, webSearch });
     const msg = res?.choices?.[0]?.message || {};
     const toolCalls = Array.isArray(msg.tool_calls) ? msg.tool_calls : [];
@@ -118,5 +127,5 @@ export async function runAgent({ goal, history = [], model, agent = null, temper
   // Bound tools; make one final no-tools synthesis request, not fake success.
   const final = await agentChat({ messages: [...messages, { role: 'user', content: 'Tool budget reached. Summarize actual results, errors, and anything incomplete. Do not claim success without evidence.' }], model: modelToUse, tools: [], toolChoice: 'none', temperature, signal });
   const content = final?.choices?.[0]?.message?.content || '';
-  return { content, messages, steps: maxSteps + 1, toolResults: messages.filter((m) => m.role === 'tool'), budgetReached: true };
+  return { content, messages, steps: stepLimit + 1, toolResults: messages.filter((m) => m.role === 'tool'), budgetReached: true };
 }
