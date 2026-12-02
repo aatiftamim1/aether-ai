@@ -43,7 +43,7 @@ function activeChatFromHash() {
   return match ? decodeURIComponent(match[1]) : null;
 }
 
-function Sidebar({ activeRoute, onNavigate, collapsed, onToggleCollapse, onNewChat }) {
+function Sidebar({ activeRoute, onNavigate, onNewChat }) {
   const [query, setQuery] = useState('');
   const [folderFilter, setFolderFilter] = useState(null);
   const [convs, setConvs] = useState([]);
@@ -279,13 +279,6 @@ function Sidebar({ activeRoute, onNavigate, collapsed, onToggleCollapse, onNewCh
         </button>
       </div>
 
-      <button
-        type="button" className="icon-btn" onClick={onToggleCollapse}
-        aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={collapsed ? 'Expand' : 'Collapse'}
-        style={{ alignSelf: 'flex-end' }}
-      >
-        <Icon name={collapsed ? 'chevron-right' : 'chevron-left'} size={16} />
-      </button>
     </aside>
   );
 }

@@ -13,7 +13,6 @@ describe('mobile shell layout', () => {
   it('turns the sidebar into an overlay drawer below 880px', () => {
     expect(layout).toMatch(/@media \(max-width: 880px\) \{[\s\S]*?\.sidebar \{[\s\S]*?position: fixed;[\s\S]*?flex-basis: auto;/);
     expect(layout).toContain('.app.mobile-open .sidebar { transform: translateX(0); }');
-    expect(layout).toContain('.app.sidebar-collapsed .sidebar { width: min(82vw, 300px); flex-basis: auto; }');
     expect(mystic).toMatch(/@media \(max-width: 880px\) \{\s*\[data-theme\] \.sidebar \{ position: fixed; \}\s*\}/);
     expect(mystic).not.toMatch(/\[data-theme\] \.sidebar \{\s*position: relative;/);
     expect(layout).toMatch(/\.sidebar \{\s*position: relative;/);
