@@ -65,10 +65,12 @@ describe('luxury three-pane shell', () => {
     expect(css).toContain('.particles-canvas');
   });
 
-  it('wires quick prompts into the composer and exposes the thinking orb', () => {
-    expect(home).toContain('setDraft(prompt.prompt');
-    expect(composer).toContain('setDraft:');
+  it('keeps the clean chat composer and its real controls', () => {
+    expect(home).toContain('ChatInput ref={composerRef}');
+    expect(home).not.toContain('quickPrompts');
+    expect(home).not.toContain('prompt-grid');
     expect(home).toContain('thinking={streaming}');
+    expect(composer).toContain('setDraft:');
     expect(composer).toContain('orb-core');
     expect(composer).toContain('orb-runes');
     expect(css).toContain('@keyframes aetherShimmer');
