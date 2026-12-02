@@ -14,7 +14,7 @@ vi.mock('./supabase.js', () => ({
 
 vi.stubGlobal('fetch', mocks.fetch);
 
-const { getProvider, localDemoProvider, streamChat } = await import('./llm.js');
+const { getProvider, localDemoProvider, streamChat, agentChat } = await import('./llm.js');
 
 describe('llm secure chat transport', () => {
   beforeEach(() => {
@@ -92,5 +92,64 @@ describe('SSE stream termination', () => {
 
     const full = await streamChat({ messages: [{ role: 'user', content: 'hello' }] });
     expect(full).toBe('final token');
+  });
+});
+
+describe('agent completion response parsing', () => {
+  beforeEach(() => {
+    mocks.getSession.mockReset();
+    mocks.fetch.mockReset();
+    mocks.getSession.mockResolvedValue({ data: { session: { access_token: 'token' } }, error: null });
+  });
+
+  it('accepts a normal JSON agent completion', async () => {
+    const completion = { choices: [{ message: { role: 'assistant', content: 'Hello from the model' } }] };
+    mocks.fetch.mockResolvedValue(new Response(JSON.stringify(completion), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    }));
+
+    await expect(agentChat({ messages: [{ role: 'user', content: 'Hi' }], model: 'Aether Pro' }))
+      .resolves.toEqual(completion);
+  });
+
+  it('reassembles SSE tool-call deltas instead of JSON-parsing the data prefix', async () => {
+    const first = {
+      id: 'chatcmpl-test',
+      choices: [{ index: 0, delta: { tool_calls: [{
+        index: 0, id: 'call_1', type: 'function',
+        function: { name: 'calculator', arguments: '{"expression":"' },
+      }] }, finish_reason: null }],
+    };
+    const second = {
+      id: 'chatcmpl-test',
+      choices: [{ index: 0, delta: { tool_calls: [{
+        index: 0, function: { arguments: '1+1"}' },
+      }] }, finish_reason: 'tool_calls' }],
+    };
+    const body = 'data: ' + JSON.stringify(first) + '\n\n'
+      + 'data: ' + JSON.stringify(second) + '\n\n'
+      + 'data: [DONE]\n\n';
+    mocks.fetch.mockResolvedValue(new Response(body, {
+      status: 200,
+      headers: { 'content-type': 'text/event-stream; charset=utf-8' },
+    }));
+
+    const result = await agentChat({ messages: [{ role: 'user', content: 'calculate' }], model: 'Aether Pro' });
+    expect(result.choices[0].message.tool_calls[0]).toEqual({
+      id: 'call_1',
+      type: 'function',
+      function: { name: 'calculator', arguments: '{"expression":"1+1"}' },
+    });
+  });
+
+  it('accepts a complete JSON completion inside a single SSE data frame', async () => {
+    const completion = { choices: [{ message: { role: 'assistant', content: 'SSE wrapped JSON' } }] };
+    mocks.fetch.mockResolvedValue(new Response('data: ' + JSON.stringify(completion) + '\n\n', {
+      status: 200,
+      headers: { 'content-type': 'application/json' }, // reproduce stale/mislabelled Edge response
+    }));
+
+    await expect(agentChat({ messages: [{ role: 'user', content: 'Hi' }] })).resolves.toEqual(completion);
   });
 });

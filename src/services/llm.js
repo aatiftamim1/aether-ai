@@ -116,6 +116,82 @@ export async function streamChat({ messages, model, webSearch = false, temperatu
 
 // Real OpenAI-compatible tool-calling through the same authenticated, quota-
 // protected Supabase Edge Function. No provider key in the browser; no mock.
+// OpenAI-compatible agent responses are normally JSON, but some deployed gateways
+// return SSE frames. Normalize both formats into the completion shape runAgent uses.
+function parseAgentSSE(text) {
+  const toolCalls = new Map();
+  let directCompletion = null;
+  let content = '';
+  let finishReason = null;
+  let responseId;
+  let responseModel;
+  let usage;
+  const processData = (raw) => {
+    const data = String(raw || '').trim();
+    if (!data || data === '[DONE]') return;
+    let event;
+    try { event = JSON.parse(data); }
+    catch { throw new Error('AI agent returned malformed SSE data.'); }
+    if (event.error) {
+      const message = typeof event.error === 'string' ? event.error : event.error.message;
+      throw new Error(message || 'AI agent stream failed.');
+    }
+    responseId = responseId || event.id;
+    responseModel = responseModel || event.model;
+    if (event.usage) usage = event.usage;
+    const choice = event.choices?.[0];
+    if (choice?.message) {
+      directCompletion = event;
+      return;
+    }
+    const delta = choice?.delta;
+    if (typeof delta?.content === 'string') content += delta.content;
+    for (const [position, item] of (delta?.tool_calls || []).entries()) {
+      const index = Number.isInteger(item.index) ? item.index : position;
+      const current = toolCalls.get(index) || { id: null, type: 'function', function: { name: '', arguments: '' } };
+      if (item.id) current.id = item.id;
+      if (item.type) current.type = item.type;
+      if (item.function?.name) current.function.name += item.function.name;
+      if (typeof item.function?.arguments === 'string') current.function.arguments += item.function.arguments;
+      toolCalls.set(index, current);
+    }
+    if (choice?.finish_reason) finishReason = choice.finish_reason;
+  };
+  const lines = String(text || '').split(/\r?\n/);
+  let dataLines = [];
+  const flush = () => {
+    if (dataLines.length) processData(dataLines.join('\n'));
+    dataLines = [];
+  };
+  for (const line of lines) {
+    if (!line) { flush(); continue; }
+    if (line.startsWith('data:')) dataLines.push(line.slice(5).trimStart());
+  }
+  flush();
+  if (directCompletion) return directCompletion;
+  const message = {
+    role: 'assistant',
+    content: content || null,
+    ...(toolCalls.size ? { tool_calls: [...toolCalls.entries()].sort((a, b) => a[0] - b[0]).map((entry) => entry[1]) } : {}),
+  };
+  return {
+    ...(responseId ? { id: responseId } : {}),
+    ...(responseModel ? { model: responseModel } : {}),
+    choices: [{ index: 0, message, finish_reason: finishReason }],
+    ...(usage ? { usage } : {}),
+  };
+}
+
+async function readAgentCompletion(response) {
+  const contentType = response.headers.get('content-type') || '';
+  const body = await response.text();
+  if (contentType.includes('text/event-stream') || /^\s*data:/m.test(body)) {
+    return parseAgentSSE(body);
+  }
+  try { return JSON.parse(body); }
+  catch { throw new Error('AI agent returned an invalid JSON response.'); }
+}
+
 export async function agentChat({ messages, model, tools = [], toolChoice = 'auto', webSearch = false, temperature, signal }) {
   if (!supabaseConfigured()) throw new Error('Supabase is not configured. Real AI is unavailable.');
   if (!supabase) throw new Error('Supabase is not configured. Real AI is unavailable.');
@@ -145,5 +221,5 @@ export async function agentChat({ messages, model, tools = [], toolChoice = 'aut
     const modelName = typeof body?.model === 'string' && body.model ? `model ${body.model}` : null;
     throw new Error([message, providerStatus, modelName].filter(Boolean).join('; '));
   }
-  return response.json();
+  return readAgentCompletion(response);
 }
