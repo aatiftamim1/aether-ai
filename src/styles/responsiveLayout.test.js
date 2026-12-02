@@ -81,13 +81,15 @@ describe('responsive layout + accessibility regression', () => {
     expect(css).toContain(':focus-visible');
   });
 
-  it('uses a compact mobile chat shell and keeps the composer clear of the bottom dock', () => {
+  it('uses a full-screen chat shell on Home and Chat, with the composer above safe areas', () => {
     expect(app).toContain('data-route={route}');
-    expect(css).toContain('.app[data-route="chat"] .mobile-nav { display:none');
-    expect(css).toContain('.app[data-route="chat"] .main { padding-bottom:0');
-    expect(css).toContain('.app[data-route="chat"] .topbar-title { display:none');
-    expect(css).toContain('.app[data-route="chat"] .prompt-card small { display:none');
-    expect(css).toContain('.app[data-route="chat"] .composer-wrap');
+    expect(app).toContain("case 'home':\\n      case 'chat': return <Home");
+    expect(app).not.toContain('<MobileNav');
+    expect(css).toContain(':is(.app[data-route="chat"], .app[data-route="home"]) .mobile-nav { display:none');
+    expect(css).toContain(':is(.app[data-route="chat"], .app[data-route="home"]) .main { padding-bottom:0');
+    expect(css).toContain(':is(.app[data-route="chat"], .app[data-route="home"]) .topbar-title { display:none');
+    expect(css).toContain('.app[data-route="home"] .welcome-shell');
+    expect(css).toContain('env(safe-area-inset-bottom)');
   });
 
   it('renders artwork-led theme previews and keeps the active wallpaper visible', () => {
@@ -95,14 +97,19 @@ describe('responsive layout + accessibility regression', () => {
     expect(themesPage).toContain('theme-mode-filters');
     expect(appearanceCss).toContain('.theme-art-preview');
     expect(appearanceCss).toContain('grid-template-columns:repeat(2,minmax(0,1fr))');
-    expect(themeBackgroundCss).toContain('opacity:.58');
+    expect(themeBackgroundCss).toContain('opacity:.30');
     expect(themeBackgroundCss).toContain('object-fit:cover');
   });
 
-  it('keeps the mobile dashboard compact and scrollable above the dock', () => {
-    expect(css).toContain('.app[data-route="home"] .dashboard-hero');
-    expect(css).toContain('.app[data-route="home"] .dashboard');
-    expect(css).toContain('calc(112px + env(safe-area-inset-bottom))');
+  it('keeps Home chat-only and places every workspace option in the sidebar', () => {
+    const home = read('../pages/Home.jsx');
+    expect(app).not.toContain("import Dashboard from './pages/Dashboard.jsx'");
+    expect(home).toContain('How can I help you today?');
+    expect(home).not.toContain('quickPrompts');
+    expect(home).not.toContain('prompt-grid');
+    expect(navigation).toContain("label: 'Home'");
+    expect(navigation).toContain("label: 'Explore Tools'");
+    expect(sidebar).toContain('sidebar-primary-nav');
   });
 
   it('respects reduced motion and does not fake unsupported layouts', () => {
