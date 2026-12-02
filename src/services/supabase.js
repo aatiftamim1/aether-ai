@@ -26,7 +26,7 @@ export async function supabasePing() {
   try {
     const { error } = await supabase.auth.getSession();
     if (error) return { ok: false, reason: error.message };
-    return { ok: true, reason: 'reachable' };
+    return { ok: true, reason: 'Supabase client configured; local session check passed' };
   } catch (e) {
     return { ok: false, reason: String(e?.message || e) };
   }

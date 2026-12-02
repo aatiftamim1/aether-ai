@@ -267,9 +267,14 @@ function uploadWithProgress(url, file, { onProgress, signal }) {
   });
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 /** Link an owned attachment to an owned message. RLS + server verify ownership; not trusting ids. NOT claiming. */
 export async function linkAttachmentToMessage(attachmentId, messageId) {
   if (!attachmentId || !messageId) throw new Error('attachmentId and messageId are required');
+  // Temporary/local-only chats keep messages in memory, not DB. Skip DB linking
+  // instead of failing after a successful private upload.
+  if (!UUID_RE.test(String(messageId)) || !UUID_RE.test(String(attachmentId))) return;
   const user = await requireUser();
   const { data: msg, error: msgErr } = await supabase.from('messages').select('id,user_id,conversation_id').eq('id', messageId).maybeSingle();
   const { data: att, error: attErr } = await supabase.from('attachments').select('id,user_id,conversation_id').eq('id', attachmentId).maybeSingle();

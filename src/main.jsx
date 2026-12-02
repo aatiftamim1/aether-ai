@@ -18,6 +18,8 @@ import './styles/responsive-layout.css'; // responsive alignment hardening
 import './styles/theme-background.css';
 import './styles/dashboard.css';
 import './styles/backend-builder.css';
+import './styles/mobile-preview.css'; // ChatGPT-style mobile preview; preserves AETHER tokens
+
 
 // highlight.js theme for syntax-highlighted code blocks
 import 'highlight.js/styles/github-dark-dimmed.css';

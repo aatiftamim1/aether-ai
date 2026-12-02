@@ -18,6 +18,7 @@ export default function Library() {
   const [customFolders, setCustomFolders] = useState(() => {
     try { return JSON.parse(localStorage.getItem('aether.libraryFolders') || '[]'); } catch { return []; }
   });
+  const [busyItemId, setBusyItemId] = useState('');
 
   async function refresh() {
     setLoading(true);
@@ -70,8 +71,10 @@ export default function Library() {
 
   async function onUpload(e) {
     const files = Array.from(e.target.files || []);
+    if (!files.length) return;
     const targetFolder = folder === 'All' ? 'General' : folder;
     let uploaded = 0;
+    setBusyItemId('upload');
     try {
       for (const file of files) {
         if (supabaseConfigured()) {
@@ -91,11 +94,13 @@ export default function Library() {
       await refresh();
       notify(error?.message || 'Upload failed', 'error');
     } finally {
+      setBusyItemId('');
       e.target.value = '';
     }
   }
 
   async function download(item) {
+    setBusyItemId(`download:${item.id}`);
     try {
       const url = await getLibraryFileUrl(item);
       if (!url) throw new Error('File URL is unavailable.');
@@ -106,10 +111,14 @@ export default function Library() {
       a.click();
     } catch (error) {
       notify(error?.message || 'Download failed', 'error');
+    } finally {
+      setBusyItemId('');
     }
   }
 
   async function remove(item) {
+    if (!window.confirm(`Delete "${item.name}" from Library? This cannot be undone.`)) return;
+    setBusyItemId(`delete:${item.id}`);
     try {
       if (supabaseConfigured()) await deleteLibraryFile(item.id);
       else removeLibraryItem(item.id);
@@ -117,6 +126,8 @@ export default function Library() {
       notify('Library item deleted', 'success');
     } catch (error) {
       notify(error?.message || 'Delete failed', 'error');
+    } finally {
+      setBusyItemId('');
     }
   }
 
@@ -124,33 +135,34 @@ export default function Library() {
     <div className="page page-transition">
       <PageHeader icon="library" title="Library" subtitle="Files, images, prompts, exports, assets."
         note={supabaseConfigured() ? 'Private account storage · Supabase' : 'Local-only demo storage'}
-        action={<label className="btn btn-primary btn-sm" style={{ cursor: 'pointer' }}><Icon name="upload" size={15} /> Upload<input type="file" multiple hidden onChange={onUpload} /></label>} />
+        action={<label className={`btn btn-primary btn-sm${busyItemId === 'upload' ? ' disabled' : ''}`} style={{ cursor: busyItemId === 'upload' ? 'wait' : 'pointer', opacity: busyItemId === 'upload' ? 0.7 : 1 }} aria-busy={busyItemId === 'upload'}><Icon name="upload" size={15} /> {busyItemId === 'upload' ? 'Uploading…' : 'Upload'}<input type="file" multiple hidden disabled={busyItemId === 'upload'} onChange={onUpload} /></label>} />
 
       <div style={{ display: 'flex', gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>
-        <input className="input" style={{ maxWidth: 260 }} placeholder="Search files…" value={q} onChange={(e) => setQ(e.target.value)} />
-        <select className="input" style={{ maxWidth: 180 }} value={folder} onChange={(e) => setFolder(e.target.value)}>
+        <input className="input" style={{ maxWidth: 260 }} placeholder="Search files…" aria-label="Search files" value={q} onChange={(e) => setQ(e.target.value)} />
+        <select className="input" style={{ maxWidth: 180 }} aria-label="Filter by folder" value={folder} onChange={(e) => setFolder(e.target.value)}>
           <option value="All">All folders</option>{folders.map((f) => <option key={f}>{f}</option>)}
         </select>
-        <input className="input" style={{ maxWidth: 160 }} placeholder="New folder name" value={newFolder} onChange={(e) => setNewFolder(e.target.value)} />
-        <button className="btn btn-outline btn-sm" onClick={addFolder} disabled={!newFolder.trim()}>Create folder</button>
+        <input className="input" style={{ maxWidth: 160 }} placeholder="New folder name" aria-label="New folder name" value={newFolder} onChange={(e) => setNewFolder(e.target.value)} />
+        <button type="button" className="btn btn-outline btn-sm" onClick={addFolder} disabled={!newFolder.trim()}>Create folder</button>
         {folder !== 'All' && customFolders.includes(folder) ? (
-          <button className="btn btn-outline btn-sm" style={{ color: 'var(--danger)' }} onClick={() => removeFolder(folder)}>Delete folder</button>
+          <button type="button" className="btn btn-outline btn-sm" style={{ color: 'var(--danger)' }} onClick={() => removeFolder(folder)}>Delete folder</button>
         ) : null}
       </div>
 
-      {loadError ? <GlassCard><p className="muted">{loadError}</p><button className="btn btn-outline btn-sm" onClick={refresh}>Retry</button></GlassCard>
-        : loading ? <GlassCard><p className="muted">Loading Library…</p></GlassCard>
-          : shown.length === 0 ? <GlassCard><p className="muted">Koi file nahi. Upload karein. (No fake data.)</p></GlassCard> : (
+      <div aria-live="polite" className="sr-only">{loading ? 'Loading Library' : loadError ? loadError : ''}</div>
+      {loadError ? <GlassCard><p className="muted" role="status">{loadError}</p><button type="button" className="btn btn-outline btn-sm" onClick={refresh}>Retry</button></GlassCard>
+        : loading ? <GlassCard><p className="muted" role="status">Loading Library…</p></GlassCard>
+          : shown.length === 0 ? <GlassCard><p className="muted">No files yet. Upload to get started.</p></GlassCard> : (
             <div className="grid">
               {shown.map((item) => (
                 <GlassCard key={item.id}>
                   {item.kind === 'image' ? <img src={item.dataUrl || item.previewUrl} alt={item.name} style={{ width: '100%', height: 110, objectFit: 'cover', borderRadius: 10, marginBottom: 8 }} />
                     : <div style={{ height: 110, display: 'grid', placeItems: 'center', border: '1px solid var(--border)', borderRadius: 10, marginBottom: 8 }}><Icon name="library" size={26} /></div>}
                   <h3 style={{ fontSize: '.9rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.name}</h3>
-                  <p className="muted" style={{ fontSize: '.74rem' }}>{(item.size / 1024).toFixed(1)} KB · {item.folder}</p>
+                  <p className="muted" style={{ fontSize: '.74rem' }}>{(Number(item.size || 0) / 1024).toFixed(1)} KB · {item.folder}</p>
                   <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
-                    <button className="btn btn-outline btn-sm" onClick={() => download(item)}><Icon name="download" size={13} /> Download</button>
-                    <button className="btn btn-outline btn-sm" style={{ color: 'var(--danger)' }} onClick={() => remove(item)}>Delete</button>
+                    <button type="button" className="btn btn-outline btn-sm" aria-label={`Download ${item.name}`} disabled={!!busyItemId} onClick={() => download(item)}><Icon name="download" size={13} /> {busyItemId === `download:${item.id}` ? 'Downloading…' : 'Download'}</button>
+                    <button type="button" className="btn btn-outline btn-sm" aria-label={`Delete ${item.name}`} style={{ color: 'var(--danger)' }} disabled={!!busyItemId} onClick={() => remove(item)}>{busyItemId === `delete:${item.id}` ? 'Deleting…' : 'Delete'}</button>
                   </div>
                 </GlassCard>
               ))}

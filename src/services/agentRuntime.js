@@ -39,7 +39,10 @@ function parseArgs(call) {
 async function executeTool(name, args, ctx) {
   if (!AGENT_TOOL_NAMES.includes(name)) throw new Error(`Unsupported tool: ${name}`);
   if (name === 'calculator') return { result: safeCalculate(args.expression) };
-  if (name === 'memory') return { context: await getActiveMemoryContext() };
+  if (name === 'memory') {
+    if (ctx?.agent?.memoryEnabled === false) return { error: 'Memory tool is disabled for this agent.' };
+    return { context: await getActiveMemoryContext() };
+  }
   if (name === 'read_file') {
     const atts = ctx.attachments || [];
     const a = args.id
@@ -81,7 +84,8 @@ export async function runAgent({ goal, history = [], model, agent = null, temper
   const selected = agent ? (Array.isArray(agent.tools) ? agent.tools : []) : null; // null = default agent: all real tools
   const requested = selected === null ? AGENT_TOOL_NAMES : selected;
   const aliases = { image_gen: 'image_gen', web_search: 'web_search', code: 'create_project', create_project: 'create_project', read_file: 'read_file', memory: 'memory', calculator: 'calculator' };
-  const enabled = AGENT_TOOL_NAMES.filter((n) => requested.some((r) => (aliases[r] || r) === n));
+  const memoryAllowed = agent?.memoryEnabled !== false;
+  const enabled = AGENT_TOOL_NAMES.filter((n) => requested.some((r) => (aliases[r] || r) === n) && (memoryAllowed || n !== 'memory'));
   const tools = AGENT_TOOL_SCHEMAS.filter((t) => enabled.includes(t.function.name));
   const sys = [
     `[Active agent: ${agent?.name || 'Aether Agent'}]`,
@@ -96,7 +100,7 @@ export async function runAgent({ goal, history = [], model, agent = null, temper
   // A saved custom agent's model actually controls provider routing. Fall back
   // to the composer model only when no agent-specific model is set.
   const modelToUse = agent?.model || model;
-  const ctx = { model: modelToUse, signal, attachments };
+  const ctx = { model: modelToUse, signal, attachments, agent };
 
   const requestedMaxSteps = Number(maxSteps);
   const stepLimit = Number.isFinite(requestedMaxSteps)

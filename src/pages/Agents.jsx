@@ -32,7 +32,8 @@ function AgentForm({ agent, onSave, onCancel }) {
         <div className="field"><label>Model</label>
           <select className="input" value={f.model} onChange={(e) => set('model')(e.target.value)}>{AGENT_MODELS.map((m) => <option key={m}>{m}</option>)}</select></div>
         <div className="field"><label>Voice</label>
-          <select className="input" value={f.voice} onChange={(e) => set('voice')(e.target.value)}>{VOICES.map((v) => <option key={v}>{v}</option>)}</select></div>
+          <select className="input" value={f.voice} onChange={(e) => set('voice')(e.target.value)}>{VOICES.map((v) => <option key={v}>{v}</option>)}</select>
+          <p className="muted" style={{ fontSize: '.72rem', marginTop: 4 }}>Saved for agent profile. Voice playback/runtime is not active in this build.</p></div>
       </div>
 
       <div className="field">
@@ -62,6 +63,7 @@ export default function Agents() {
   const [agents, setAgents] = useState([]);
   const [editing, setEditing] = useState(null); // null | 'new' | agent
   const [loadError, setLoadError] = useState('');
+  const [busyAction, setBusyAction] = useState('');
   const refresh = async () => { const rows = await listAgents(); setAgents(rows); return rows; };
   useEffect(() => { refresh().catch((e) => setLoadError(e?.message || 'Unable to load agents.')); }, []);
 
@@ -72,13 +74,21 @@ export default function Agents() {
     } catch (e) { setLoadError(e?.message || 'Unable to save agent.'); }
   }
 
+  async function runAction(key, fn) {
+    setBusyAction(key);
+    setLoadError('');
+    try { await fn(); }
+    catch (e) { setLoadError(e?.message || 'Agent action failed.'); }
+    finally { setBusyAction(''); }
+  }
+
   return (
     <div className="page page-transition">
       <PageHeader icon="bot" title="AI Agents" subtitle="Create and manage custom magical agents."
         note="Supabase persistence when signed in · local demo fallback"
         action={<button className="btn btn-primary btn-sm" onClick={() => setEditing('new')}><Icon name="plus" size={15} /> New Agent</button>} />
 
-      {loadError ? <p className="muted">{loadError}</p> : null}
+      {loadError ? <p className="muted" role="status" aria-live="polite">{loadError}</p> : null}
       {editing ? <AgentForm agent={editing === 'new' ? null : editing} onSave={onSave} onCancel={() => setEditing(null)} /> : null}
 
       {agents.length === 0 ? (
@@ -100,10 +110,10 @@ export default function Agents() {
                 {(a.tools || []).map((t) => <span key={t} className="badge">{t}</span>)}
               </div>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                <button className="btn btn-ghost btn-sm" onClick={() => setEditing(a)}>Edit</button>
-                <button className="btn btn-outline btn-sm" onClick={async () => { try { await duplicateAgent(a.id); await refresh(); } catch (e) { setLoadError(e?.message || 'Unable to duplicate agent.'); } }}>Duplicate</button>
-                <button className="btn btn-outline btn-sm" onClick={async () => { try { await setDefaultAgent(a.id); await refresh(); } catch (e) { setLoadError(e?.message || 'Unable to set default agent.'); } }}>Set default</button>
-                <button className="btn btn-outline btn-sm" style={{ color: 'var(--danger)' }} onClick={async () => { try { await deleteAgent(a.id); await refresh(); } catch (e) { setLoadError(e?.message || 'Unable to delete agent.'); } }}>Delete</button>
+                <button className="btn btn-ghost btn-sm" onClick={() => setEditing(a)} disabled={!!busyAction}>Edit</button>
+                <button className="btn btn-outline btn-sm" disabled={!!busyAction} onClick={() => runAction(`dup:${a.id}`, async () => { await duplicateAgent(a.id); await refresh(); })}>{busyAction === `dup:${a.id}` ? 'Duplicating…' : 'Duplicate'}</button>
+                <button className="btn btn-outline btn-sm" disabled={!!busyAction || a.isDefault} onClick={() => runAction(`default:${a.id}`, async () => { await setDefaultAgent(a.id); await refresh(); })}>{busyAction === `default:${a.id}` ? 'Setting…' : a.isDefault ? 'Default' : 'Set default'}</button>
+                <button className="btn btn-outline btn-sm" style={{ color: 'var(--danger)' }} disabled={!!busyAction} onClick={() => { if (!window.confirm(`Delete "${a.name}"? This cannot be undone.`)) return; runAction(`del:${a.id}`, async () => { await deleteAgent(a.id); await refresh(); }); }}>{busyAction === `del:${a.id}` ? 'Deleting…' : 'Delete'}</button>
               </div>
             </GlassCard>
           ))}

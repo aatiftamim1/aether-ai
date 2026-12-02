@@ -143,13 +143,11 @@ ${active.content}`;
       const html = buildPreview(files);
       const blob = new Blob([html], { type: 'text/html' });
       const file = new File([blob], 'aether-preview.html', { type: 'text/html' });
-      if (supabaseConfigured()) {
-        await uploadLibraryFile(file, { folder: 'Software Studio', kind: 'file' });
-        if (typeof window !== 'undefined') window.dispatchEvent(new Event('aether:library-changed'));
-        notify('Preview exported to Library', 'success');
-      } else {
-        notify('Your code is saved in Software Studio on this device. Connect Supabase to sync it to Library.', 'info');
-      }
+      const canSyncToLibrary = supabaseConfigured();
+      if (canSyncToLibrary) await uploadLibraryFile(file, { folder: 'Software Studio', kind: 'file' });
+      if (canSyncToLibrary && typeof window !== 'undefined') window.dispatchEvent(new Event('aether:library-changed'));
+      if (canSyncToLibrary) notify('Preview exported to Library', 'success');
+      else notify('Preview saved in Software Studio; not synced to Library because Supabase is not configured.', 'info');
     } catch (error) {
       notify(error?.message || 'Could not save to Library', 'error');
     } finally {
@@ -186,15 +184,10 @@ ${active.content}`;
         <GlassCard style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
             {files.map((file) => (
-              <button
-                key={file.id} type="button"
-                className={`chip ${file.id === activeId ? 'on' : ''}`}
-                onClick={() => setActiveId(file.id)}
-                title={file.name}
-              >
-                {file.name}
-                <button type="button" className="mini-btn" style={{ marginLeft: 4, padding: 0 }} onClick={(e) => { e.stopPropagation(); removeFile(file.id); }} aria-label={`Delete ${file.name}`}>×</button>
-              </button>
+              <span key={file.id} className={`chip ${file.id === activeId ? 'on' : ''}`}>
+                <button type="button" style={{ background: 'transparent', border: 0, color: 'inherit', font: 'inherit', padding: 0 }} onClick={() => setActiveId(file.id)} title={file.name} aria-label={`Select ${file.name}`}>{file.name}</button>
+                <button type="button" className="mini-btn" style={{ marginLeft: 4, padding: 0 }} onClick={() => removeFile(file.id)} aria-label={`Delete ${file.name}`}>×</button>
+              </span>
             ))}
           </div>
           <div style={{ display: 'flex', gap: 6 }}>

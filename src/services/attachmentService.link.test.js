@@ -12,6 +12,9 @@ vi.mock('./supabase.js', () => ({
 
 const { linkAttachmentToMessage } = await import('./attachmentService.js');
 
+const ATTACHMENT_ID = '11111111-1111-4111-8111-111111111111';
+const MESSAGE_ID = '22222222-2222-4222-8222-222222222222';
+
 function makeChain(result) {
   const chain = { select: vi.fn(), eq: vi.fn(), maybeSingle: vi.fn(), update: vi.fn() };
   chain.select.mockReturnValue(chain);
@@ -22,51 +25,56 @@ function makeChain(result) {
 }
 
 describe('linkAttachmentToMessage', () => {
-  beforeEach(() => mocks.getUser.mockReset());
+  beforeEach(() => {
+    mocks.getUser.mockReset();
+    mocks.from.mockReset();
+  });
 
   it('requires authenticated user', async () => {
     mocks.getUser.mockResolvedValue({ data: { user: null } });
-    await expect(linkAttachmentToMessage('a', 'm')).rejects.toThrow();
+    await expect(linkAttachmentToMessage(ATTACHMENT_ID, MESSAGE_ID)).rejects.toThrow();
+  });
+
+  it('skips DB linking for temporary/local non-UUID ids', async () => {
+    await expect(linkAttachmentToMessage('local-attachment', 'msg-local-1')).resolves.toBeUndefined();
+    expect(mocks.getUser).not.toHaveBeenCalled();
+    expect(mocks.from).not.toHaveBeenCalled();
   });
 
   it('rejects when message missing', async () => {
     mocks.getUser.mockResolvedValue({ data: { user: { id: 'u1' } } });
     const msgChain = makeChain({ data: null });
-    const attChain = makeChain({ data: { id: 'a', user_id: 'u1', conversation_id: 'c1' } });
+    const attChain = makeChain({ data: { id: ATTACHMENT_ID, user_id: 'u1', conversation_id: 'c1' } });
     mocks.from.mockImplementation((t) => (t === 'messages' ? msgChain : attChain));
-    await expect(linkAttachmentToMessage('a', 'm')).rejects.toThrow();
+    await expect(linkAttachmentToMessage(ATTACHMENT_ID, MESSAGE_ID)).rejects.toThrow();
   });
 
   it('rejects when attachment missing', async () => {
     mocks.getUser.mockResolvedValue({ data: { user: { id: 'u1' } } });
-    const msgChain = makeChain({ data: { id: 'm', user_id: 'u1', conversation_id: 'c1' } });
+    const msgChain = makeChain({ data: { id: MESSAGE_ID, user_id: 'u1', conversation_id: 'c1' } });
     const attChain = makeChain({ data: null });
     mocks.from.mockImplementation((t) => (t === 'messages' ? msgChain : attChain));
-    await expect(linkAttachmentToMessage('a', 'm')).rejects.toThrow();
+    await expect(linkAttachmentToMessage(ATTACHMENT_ID, MESSAGE_ID)).rejects.toThrow();
   });
 
   it('rejects missing attachmentId', async () => {
     mocks.getUser.mockResolvedValue({ data: { user: { id: 'u1' } } });
-    await expect(linkAttachmentToMessage(null, 'm')).rejects.toThrow();
+    await expect(linkAttachmentToMessage(null, MESSAGE_ID)).rejects.toThrow();
   });
 
   it('rejects missing messageId', async () => {
     mocks.getUser.mockResolvedValue({ data: { user: { id: 'u1' } } });
-    await expect(linkAttachmentToMessage('a', null)).rejects.toThrow();
+    await expect(linkAttachmentToMessage(ATTACHMENT_ID, null)).rejects.toThrow();
   });
 
   it('links owned attachment to owned message', async () => {
     mocks.getUser.mockResolvedValue({ data: { user: { id: 'u1' } } });
-    const msgChain = makeChain({ data: { id: 'm', user_id: 'u1', conversation_id: 'c1' } });
-    const attChain = makeChain({ data: { id: 'a', user_id: 'u1', conversation_id: 'c1' } });
-    attChain.update.mockReturnValue(attChain);
-    attChain.eq.mockReturnValue(attChain);
-    attChain.maybeSingle.mockResolvedValueOnce({ data: { id: 'm', user_id: 'u1', conversation_id: 'c1' } }).mockResolvedValueOnce({ data: { id: 'a', user_id: 'u1' } });
-    mocks.from.mockImplementation((t) => (t === 'messages' ? msgChain : attChain));
-    // stub update chain (id + owner filter)
+    const msgChain = makeChain({ data: { id: MESSAGE_ID, user_id: 'u1', conversation_id: 'c1' } });
+    const attChain = makeChain({ data: { id: ATTACHMENT_ID, user_id: 'u1', conversation_id: 'c1' } });
     const updateSecond = { eq: vi.fn().mockResolvedValue({ error: null }) };
     const updateFirst = { eq: vi.fn().mockReturnValue(updateSecond) };
     attChain.update.mockReturnValue(updateFirst);
-    await expect(linkAttachmentToMessage('a', 'm')).resolves.toBeUndefined();
+    mocks.from.mockImplementation((t) => (t === 'messages' ? msgChain : attChain));
+    await expect(linkAttachmentToMessage(ATTACHMENT_ID, MESSAGE_ID)).resolves.toBeUndefined();
   });
 });

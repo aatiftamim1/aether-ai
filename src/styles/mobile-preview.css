@@ -1,0 +1,177 @@
+/* ChatGPT-style mobile preview, preserving AETHER luxury tokens.
+   Additive mobile-only layer; desktop, Section 17, chat data and controls stay intact. */
+@media (max-width: 767px) {
+  html { -webkit-text-size-adjust: 100%; }
+  body { overscroll-behavior-y: contain; }
+
+  .app {
+    height: 100dvh;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  /* Compact, safe-area-aware header; no overlapping controls. */
+  .topbar {
+    height: calc(56px + env(safe-area-inset-top));
+    min-height: calc(56px + env(safe-area-inset-top));
+    padding-top: env(safe-area-inset-top);
+    padding-inline-start: max(10px, env(safe-area-inset-left));
+    padding-inline-end: max(10px, env(safe-area-inset-right));
+    gap: 6px;
+  }
+  .topbar-title {
+    min-width: 0;
+    font-size: 0.98rem;
+    letter-spacing: 0.01em;
+  }
+  .topbar .icon-btn { width: 44px; height: 44px; }
+
+  /* Full-height chat workspace. */
+  .main { min-width: 0; }
+  .chat {
+    min-height: 0;
+    min-width: 0;
+    width: 100%;
+  }
+  .chat-scroll {
+    min-height: 0;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scroll-padding-block-end: 16px;
+  }
+  .chat-inner {
+    width: 100%;
+    max-width: 100%;
+    margin-inline: 0;
+    padding: 12px 12px 18px;
+    gap: 14px;
+  }
+
+  /* ChatGPT-like message rhythm, retaining AETHER glass styling. */
+  .msg { gap: 8px; align-items: flex-start; }
+  .msg .msg-avatar { width: 28px; height: 28px; flex: 0 0 28px; }
+  .msg.user .msg-avatar { display: none; }
+  .msg-body { max-width: calc(100% - 36px); min-width: 0; }
+  .msg.user .msg-body { max-width: 86%; }
+  .msg.ai .msg-body { max-width: calc(100% - 36px); }
+  .msg.user .msg-body { text-align: left; }
+  .bubble {
+    max-width: 100%;
+    padding: 10px 12px;
+    font-size: 0.96rem;
+    line-height: 1.58;
+    overflow-wrap: anywhere;
+  }
+  .msg-actions { opacity: 1; flex-wrap: wrap; }
+  .msg-actions .mini-btn { width: 44px; height: 44px; }
+
+  /* Compact bottom composer; 16px input prevents iOS focus zoom. */
+  .composer-wrap {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-inline: 0;
+    padding: 8px max(10px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--bg) 72%, transparent) 35%);
+  }
+  .composer {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-inline: 0;
+    padding: 7px;
+    border-radius: 24px;
+  }
+  .composer-input {
+    min-width: 0;
+    padding: 9px 10px;
+    font-size: 16px;
+    line-height: 1.45;
+    max-height: 132px;
+  }
+  .composer-bar {
+    min-width: 0;
+    flex-wrap: nowrap;
+    gap: 4px;
+    overflow: visible;
+  }
+  .composer-bar .spacer { min-width: 2px; }
+  .composer-bar .icon-btn,
+  .composer-bar .orb,
+  .composer-bar .chip {
+    min-width: 44px;
+    min-height: 44px;
+    width: auto;
+    height: auto;
+  }
+  .composer-bar .icon-btn,
+  .composer-bar .orb { width: 44px; height: 44px; }
+  .composer-bar .chip { padding: 9px; justify-content: center; }
+  .composer-actions { gap: 4px; margin-left: 2px; }
+  .composer-actions .orb { width: 44px; height: 44px; }
+  .composer-hint { font-size: 0.68rem; line-height: 1.4; padding-inline: 8px; }
+
+  /* Mobile drawer, matching ChatGPT-style navigation while keeping all routes. */
+  .sidebar {
+    width: min(88vw, 320px);
+    max-width: calc(100vw - 44px);
+    padding-top: calc(12px + env(safe-area-inset-top));
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    padding-inline-start: max(10px, env(safe-area-inset-left));
+  }
+  .app.mobile-open .sidebar {
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .side-scroll { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  .side-scroll .nav-item,
+  .side-scroll .chat-row,
+  .side-scroll .folder-row { min-height: 44px; }
+  .side-footer { padding-bottom: env(safe-area-inset-bottom); }
+
+  /* Real page controls remain reachable on 320px phones. */
+  .page {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 14px 12px calc(24px + env(safe-area-inset-bottom));
+  }
+  .page-head { margin-bottom: 14px; }
+  .page-head h1 { font-size: clamp(1.25rem, 5vw, 1.65rem); }
+  .grid { grid-template-columns: 1fr; }
+  .split { grid-template-columns: 1fr; }
+  .dropdown-menu { max-width: calc(100vw - 24px); }
+
+  /* Bottom dock remains clear of content and safe-area inset. */
+  .mobile-nav {
+    height: calc(56px + env(safe-area-inset-bottom));
+    padding-inline: max(4px, env(safe-area-inset-left)) max(4px, env(safe-area-inset-right));
+  }
+  .mobile-nav-tab { min-height: 48px; }
+  .mobile-nav-new { min-width: 48px; min-height: 48px; }
+
+  /* Focused welcome, closer to a mobile ChatGPT empty state. */
+  .welcome-shell { width: 100%; padding: 18px 12px 8px; }
+  .welcome-title { font-size: clamp(1.45rem, 6.5vw, 1.9rem); }
+  .welcome-subtitle { font-size: 0.92rem; }
+  .capability-grid { grid-template-columns: 1fr; }
+  .prompt-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 359px) {
+  .topbar { padding-inline: 6px; gap: 4px; }
+  .topbar .hide-mobile { display: none; }
+  .composer-bar { gap: 2px; flex-wrap: wrap; }
+  .composer-bar .spacer { display: none; }
+  .composer-actions { margin-left: auto; }
+  .composer-bar .chip { padding: 8px; }
+  .composer-wrap { padding-inline: 6px; }
+  .chat-inner { padding-inline: 8px; }
+  .msg-body, .msg.ai .msg-body { max-width: calc(100% - 32px); }
+  .msg.user .msg-body { max-width: 92%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app, .sidebar, .chat-scroll, .composer { scroll-behavior: auto; }
+}

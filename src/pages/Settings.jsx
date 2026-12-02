@@ -12,13 +12,13 @@ import { notify } from '../services/notify.js';
 function Row({ label, desc, children }) {
   return (
     <div className="pref-row">
-      <div className="pref-copy"><div style={{ fontWeight: 500, fontSize: '.9rem' }}>{label}</div>{desc ? <div className="muted" style={{ fontSize: '.78rem' }}>{desc}</div> : null}</div>
+      <div className="pref-copy"><div style={{ fontWeight: 500, fontSize: '.9rem' }}>{label}</div>{desc ? <div className="muted" style={{ fontSize: '.78rem' }} aria-live="polite">{desc}</div> : null}</div>
       {children}
     </div>
   );
 }
 
-function Switch({ on, onClick }) { return <button className={`switch ${on ? 'on' : ''}`} onClick={onClick} aria-pressed={on} />; }
+function Switch({ on, onClick, label = 'Setting' }) { return <button type="button" className={`switch ${on ? 'on' : ''}`} onClick={onClick} aria-pressed={on} aria-label={label} />; }
 
 const SKEY = 'aether.settings';
 function clearLocalAetherData() {
@@ -142,6 +142,7 @@ export default function Settings({ model, onModelChange }) {
   }
 
   async function removeMemoryItem(id) {
+    if (!window.confirm('Delete this saved memory?')) return;
     try {
       await deleteMemory(id);
       setMemoryItems((current) => current.filter((item) => item.id !== id));
@@ -186,19 +187,15 @@ export default function Settings({ model, onModelChange }) {
     }
   }
 
-  async function toggleNotifications() {
+  function toggleNotifications() {
     const next = !notif;
     setNotif(next);
-    if (typeof Notification === 'undefined') { setNotifyPermission('unsupported'); return; }
-    if (!next) { setNotifyPermission(Notification.permission); return; }
     try {
-      const permission = await Notification.requestPermission();
-      setNotifyPermission(permission);
-      if (permission === 'granted') notify('Browser notifications enabled', 'success');
-      else notify('Notification permission was not granted', 'error');
-    } catch {
-      setNotifyPermission(Notification.permission);
-    }
+      const saved = JSON.parse(localStorage.getItem(SKEY) || '{}');
+      localStorage.setItem(SKEY, JSON.stringify({ ...saved, notif: next }));
+    } catch {}
+    // Browser push delivery is not wired; this toggle controls in-app toasts only.
+    if (typeof Notification !== 'undefined') setNotifyPermission(Notification.permission);
   }
 
   return (
@@ -208,14 +205,14 @@ export default function Settings({ model, onModelChange }) {
       <GlassCard style={{ marginBottom: 14 }}>
         <h3 style={{ marginBottom: 4 }}>Account</h3>
         <Row label={accountEmail || 'Signed-in account'} desc="Supabase Auth session">
-          {supabaseConfigured() ? <button className="btn btn-outline btn-sm" onClick={() => supabase?.auth.signOut()}>Sign out</button> : <span className="badge">Local demo</span>}
+          {supabaseConfigured() ? <button type="button" className="btn btn-outline btn-sm" onClick={() => supabase?.auth.signOut()}>Sign out</button> : <span className="badge">Local demo</span>}
         </Row>
         {supabaseConfigured() ? (
           <div className="field" style={{ marginTop: 10 }}>
             <label>Display name</label>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               <input className="input" style={{ maxWidth: 280 }} value={profileName} onChange={(e) => setProfileName(e.target.value)} maxLength={80} placeholder="Your name" />
-              <button className="btn btn-primary btn-sm" onClick={saveProfile} disabled={profileSaving || !profileName.trim()}>
+              <button type="button" className="btn btn-primary btn-sm" onClick={saveProfile} disabled={profileSaving || !profileName.trim()}>
                 {profileSaving ? 'Saving…' : 'Save profile'}
               </button>
             </div>
@@ -232,15 +229,15 @@ export default function Settings({ model, onModelChange }) {
             {MODELS.map((m) => <option key={m}>{m}</option>)}
           </select>
         </Row>
-        <Row label="Memory" desc="Use saved memories as context in chats."><Switch on={memory} onClick={() => setMemory((v) => !v)} /></Row>
-        <Row label="Notifications" desc={notifyPermission === 'granted' ? 'Browser notifications allowed' : notifyPermission === 'denied' ? 'Blocked in browser settings' : 'Ask for browser notification permission'}>
-          <Switch on={notif} onClick={toggleNotifications} />
+        <Row label="Memory" desc="Use saved memories as context in chats."><Switch on={memory} onClick={() => setMemory((v) => !v)} label="Use saved memories" /></Row>
+        <Row label="Notifications" desc={`In-app toasts ${notif ? 'enabled' : 'disabled'}. Browser push delivery is not wired; browser permission is separate and not required for in-app toasts.${notifyPermission === 'granted' ? ' Browser permission: granted.' : notifyPermission === 'denied' ? ' Browser permission: blocked.' : notifyPermission === 'unsupported' ? ' Browser notifications unsupported.' : notifyPermission === 'default' ? ' Browser permission: not requested.' : ''}`}>
+          <Switch on={notif} onClick={toggleNotifications} label="In-app toast notifications" />
         </Row>
-        <Row label="Enter to send" desc="Press Enter to send, Shift+Enter for a new line."><Switch on={enterToSend} onClick={() => setEnterToSend((v) => !v)} /></Row>
+        <Row label="Enter to send" desc="Press Enter to send, Shift+Enter for a new line."><Switch on={enterToSend} onClick={() => setEnterToSend((v) => !v)} label="Enter to send" /></Row>
         <Row label="Temperature" desc={`Creativity: ${temperature.toFixed(1)} (0 = focused, 2 = creative)`}>
           <input type="range" min="0" max="2" step="0.1" value={temperature} onChange={(e) => setTemperature(Number(e.target.value))} style={{ width: 160 }} />
         </Row>
-        <p className="muted" style={{ fontSize: '.72rem', marginTop: 6 }}>
+        <p className="muted" style={{ fontSize: '.72rem', marginTop: 6 }} aria-live="polite">
           {saveState === 'saving' ? 'Saving account settings…' : saveState === 'saved' ? 'Account settings saved.' : saveState === 'error' ? 'Could not save account settings.' : ''}
         </p>
       </GlassCard>
@@ -256,7 +253,7 @@ export default function Settings({ model, onModelChange }) {
             <option value="workflow">Workflow</option>
             <option value="other">Other</option>
           </select>
-          <button className="btn btn-primary btn-sm" disabled={!memoryDraft.trim() || memorySaving} onClick={addMemoryItem}>
+          <button type="button" className="btn btn-primary btn-sm" disabled={!memoryDraft.trim() || memorySaving} onClick={addMemoryItem}>
             <Icon name="plus" size={13} /> {memorySaving ? 'Saving…' : 'Save memory'}
           </button>
         </div>
@@ -273,8 +270,8 @@ export default function Settings({ model, onModelChange }) {
                         <option value="preference">Preference</option><option value="project">Project</option><option value="workflow">Workflow</option><option value="other">Other</option>
                       </select>
                       <div style={{ display: 'flex', gap: 6 }}>
-                        <button className="btn btn-primary btn-sm" disabled={!editingMemoryDraft.trim()} onClick={() => saveMemoryEdit(item.id)}>Save changes</button>
-                        <button className="btn btn-outline btn-sm" onClick={() => setEditingMemoryId(null)}>Cancel</button>
+                        <button type="button" className="btn btn-primary btn-sm" disabled={!editingMemoryDraft.trim()} onClick={() => saveMemoryEdit(item.id)}>Save changes</button>
+                        <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingMemoryId(null)}>Cancel</button>
                       </div>
                     </>
                   ) : (
@@ -284,8 +281,8 @@ export default function Settings({ model, onModelChange }) {
                         <p style={{ fontSize: '.84rem', margin: '4px 0 0', whiteSpace: 'pre-wrap' }}>{item.content}</p>
                       </div>
                       <div style={{ display: 'flex', gap: 4 }}>
-                        <button className="mini-btn" title="Edit memory" onClick={() => beginMemoryEdit(item)}><Icon name="edit" size={14} /></button>
-                        <button className="mini-btn" title="Delete memory" onClick={() => removeMemoryItem(item.id)}><Icon name="trash" size={14} /></button>
+                        <button type="button" className="mini-btn" title="Edit memory" aria-label="Edit memory" onClick={() => beginMemoryEdit(item)}><Icon name="edit" size={14} /></button>
+                        <button type="button" className="mini-btn" title="Delete memory" aria-label="Delete memory" onClick={() => removeMemoryItem(item.id)}><Icon name="trash" size={14} /></button>
                       </div>
                     </div>
                   )}
@@ -296,11 +293,11 @@ export default function Settings({ model, onModelChange }) {
 
       <GlassCard style={{ marginBottom: 14 }}>
         <h3 style={{ marginBottom: 4 }}>Appearance &amp; Customization</h3>
-        <Row label="AETHER style" desc="20 dark + 20 light luxury themes, 20 launchers, live customizer.">
-          <button className="btn btn-primary btn-sm" onClick={() => { location.hash = '#/themes'; }}>Open customizer</button>
+        <Row label="AETHER style" desc="20 luxury themes (10 dark + 10 light), 20 launchers, live customizer.">
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => { location.hash = '#/themes'; }}>Open customizer</button>
         </Row>
-        <Row label="Reduce motion"><Switch on={!motion} onClick={() => setMotion((v) => !v)} /></Row>
-        <Row label="Magical glow" desc="Subtle effects only."><Switch on={glow} onClick={() => setGlow((v) => !v)} /></Row>
+        <Row label="Reduce motion"><Switch on={!motion} onClick={() => setMotion((v) => !v)} label="Reduce motion" /></Row>
+        <Row label="Magical glow" desc="Subtle effects only."><Switch on={glow} onClick={() => setGlow((v) => !v)} label="Magical glow" /></Row>
       </GlassCard>
 
       <GlassCard style={{ marginBottom: 14 }}>
@@ -310,7 +307,7 @@ export default function Settings({ model, onModelChange }) {
       <GlassCard style={{ marginBottom: 14 }}>
         <h3 style={{ marginBottom: 4 }}>Privacy & Data</h3>
         <Row label="Your data" desc="Chat history is stored in your signed-in Supabase account when configured."><span className="badge">chat backend</span></Row>
-        <Row label="Clear local data" desc="Removes local settings and cached UI state. Cloud data is not deleted."><button className="btn btn-outline btn-sm" onClick={clearLocalAetherData}>Clear</button></Row>
+        <Row label="Clear local data" desc="Removes local settings and cached UI state. Cloud data is not deleted."><button type="button" className="btn btn-outline btn-sm" onClick={clearLocalAetherData}>Clear</button></Row>
       </GlassCard>
 
       <GlassCard style={{ marginTop: 14 }}>
