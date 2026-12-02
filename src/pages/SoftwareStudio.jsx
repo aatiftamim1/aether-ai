@@ -143,10 +143,13 @@ ${active.content}`;
       const html = buildPreview(files);
       const blob = new Blob([html], { type: 'text/html' });
       const file = new File([blob], 'aether-preview.html', { type: 'text/html' });
-      if (supabaseConfigured()) await uploadLibraryFile(file, { folder: 'Software Studio', kind: 'file' });
-      else notify('Supabase is not configured; saved locally only.', 'info');
-      if (typeof window !== 'undefined') window.dispatchEvent(new Event('aether:library-changed'));
-      notify('Preview exported to Library', 'success');
+      if (supabaseConfigured()) {
+        await uploadLibraryFile(file, { folder: 'Software Studio', kind: 'file' });
+        if (typeof window !== 'undefined') window.dispatchEvent(new Event('aether:library-changed'));
+        notify('Preview exported to Library', 'success');
+      } else {
+        notify('Your code is saved in Software Studio on this device. Connect Supabase to sync it to Library.', 'info');
+      }
     } catch (error) {
       notify(error?.message || 'Could not save to Library', 'error');
     } finally {
