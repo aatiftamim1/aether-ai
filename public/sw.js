@@ -2,7 +2,7 @@
 // - No sensitive data cached (auth tokens, chat, API keys, private messages).
 // - Static assets only; API requests bypass.
 // - Cache-first for static assets; network-first for navigations.
-const VERSION = 'aether-sw-v4';
+const VERSION = 'aether-sw-v5';
 const STATIC_CACHE = `${VERSION}-static`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 const STATIC_ASSETS = ['/favicon.svg', '/manifest.webmanifest', '/offline.html', '/icon-192.png', '/icon-512.png'];
