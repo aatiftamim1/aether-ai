@@ -107,7 +107,7 @@ body { overflow-x:clip; overflow-y:hidden; }
 .mobile-nav { z-index:55; }
 @media (max-width:767px) {
   .app { height:100dvh; max-height:100dvh; }
-  .main { height:100dvh; max-height:100dvh; padding-bottom:calc(58px + env(safe-area-inset-bottom)); }
+  .main { height:100dvh; max-height:100dvh; padding-bottom:0; }
   .chat-scroll { padding-bottom:18px; }
   .composer-wrap { padding-bottom:calc(var(--sp-3) + env(safe-area-inset-bottom)); }
   .mobile-nav { padding-bottom:env(safe-area-inset-bottom); }
@@ -115,9 +115,9 @@ body { overflow-x:clip; overflow-y:hidden; }
 
 /* ChatGPT-style mobile chat shell: no persistent dock under the composer. */
 @media (max-width:767px) {
-  .app[data-route="chat"] .mobile-nav { display:none !important; }
-  .app[data-route="chat"] .main { padding-bottom:0 !important; }
-  .app[data-route="chat"] .topbar {
+  :is(.app[data-route="chat"], .app[data-route="home"]) .mobile-nav { display:none !important; }
+  :is(.app[data-route="chat"], .app[data-route="home"]) .main { padding-bottom:0 !important; }
+  :is(.app[data-route="chat"], .app[data-route="home"]) .topbar {
     height:56px;
     min-height:56px;
     flex-wrap:nowrap;
@@ -125,81 +125,81 @@ body { overflow-x:clip; overflow-y:hidden; }
     padding:0 8px;
     gap:4px;
   }
-  .app[data-route="chat"] .topbar-title { display:none; }
-  .app[data-route="chat"] .topbar-model {
+  :is(.app[data-route="chat"], .app[data-route="home"]) .topbar-title { display:none; }
+  :is(.app[data-route="chat"], .app[data-route="home"]) .topbar-model {
     flex:1 1 auto;
     min-width:0;
     max-width:148px;
     margin-inline:0;
     overflow:hidden;
   }
-  .app[data-route="chat"] .topbar button[aria-label="Profile and settings"],
-  .app[data-route="chat"] .topbar button[aria-label="Share"],
-  .app[data-route="chat"] .topbar button[aria-label="Toggle temporary chat"] {
+  :is(.app[data-route="chat"], .app[data-route="home"]) .topbar button[aria-label="Profile and settings"],
+  :is(.app[data-route="chat"], .app[data-route="home"]) .topbar button[aria-label="Share"],
+  :is(.app[data-route="chat"], .app[data-route="home"]) .topbar button[aria-label="Toggle temporary chat"] {
     display:none !important;
   }
-  .app[data-route="chat"] .chat-scroll { padding-bottom:0; }
-  .app[data-route="chat"] .chat-inner { padding:12px 12px 16px; gap:12px; }
-  .app[data-route="chat"] .welcome-shell { padding:14px 10px 8px; }
-  .app[data-route="chat"] .welcome { gap:10px; }
-  .app[data-route="chat"] .welcome-mark {
+  :is(.app[data-route="chat"], .app[data-route="home"]) .chat-scroll { padding-bottom:0; }
+  :is(.app[data-route="chat"], .app[data-route="home"]) .chat-inner { padding:12px 12px 16px; gap:12px; }
+  :is(.app[data-route="chat"], .app[data-route="home"]) .welcome-shell { padding:14px 10px 8px; }
+  :is(.app[data-route="chat"], .app[data-route="home"]) .welcome { gap:10px; }
+  :is(.app[data-route="chat"], .app[data-route="home"]) .welcome-mark {
     width:60px;
     height:60px;
     flex:0 0 60px;
     margin-bottom:2px;
   }
-  .app[data-route="chat"] .welcome-kicker {
+  :is(.app[data-route="chat"], .app[data-route="home"]) .welcome-kicker {
     font-size:.58rem;
     letter-spacing:.14em;
   }
-  .app[data-route="chat"] .welcome-title {
+  :is(.app[data-route="chat"], .app[data-route="home"]) .welcome-title {
     max-width:18ch;
     font-size:clamp(1.65rem,7.2vw,2.15rem);
     line-height:1.12;
     letter-spacing:-.02em;
   }
-  .app[data-route="chat"] .welcome-subtitle {
+  :is(.app[data-route="chat"], .app[data-route="home"]) .welcome-subtitle {
     max-width:34ch;
     font-size:.88rem;
     line-height:1.55;
   }
-  .app[data-route="chat"] .welcome-primary { margin-top:0; }
-  .app[data-route="chat"] .welcome-primary .btn-primary { display:none; }
-  .app[data-route="chat"] .welcome-mode { min-height:36px; padding:7px 12px; }
-  .app[data-route="chat"] .capability-head { margin-top:6px; }
-  .app[data-route="chat"] .prompt-grid {
+  :is(.app[data-route="chat"], .app[data-route="home"]) .welcome-primary { margin-top:0; }
+  :is(.app[data-route="chat"], .app[data-route="home"]) .welcome-primary .btn-primary { display:none; }
+  :is(.app[data-route="chat"], .app[data-route="home"]) .welcome-mode { min-height:36px; padding:7px 12px; }
+  :is(.app[data-route="chat"], .app[data-route="home"]) .capability-head { margin-top:6px; }
+  :is(.app[data-route="chat"], .app[data-route="home"]) .prompt-grid {
     grid-template-columns:repeat(2,minmax(0,1fr));
     gap:8px;
     width:100%;
   }
-  .app[data-route="chat"] .prompt-card {
+  :is(.app[data-route="chat"], .app[data-route="home"]) .prompt-card {
     min-height:58px;
     padding:9px;
     gap:8px;
     border-radius:16px;
   }
-  .app[data-route="chat"] .prompt-card .prompt-icon {
+  :is(.app[data-route="chat"], .app[data-route="home"]) .prompt-card .prompt-icon {
     width:28px;
     height:28px;
     flex-basis:28px;
     border-radius:9px;
   }
-  .app[data-route="chat"] .prompt-card strong { font-size:.78rem; }
-  .app[data-route="chat"] .prompt-card small { display:none; }
-  .app[data-route="chat"] .welcome-utilities,
-  .app[data-route="chat"] .welcome-link { display:none; }
-  .app[data-route="chat"] .composer-wrap {
+  :is(.app[data-route="chat"], .app[data-route="home"]) .prompt-card strong { font-size:.78rem; }
+  :is(.app[data-route="chat"], .app[data-route="home"]) .prompt-card small { display:none; }
+  :is(.app[data-route="chat"], .app[data-route="home"]) .welcome-utilities,
+  :is(.app[data-route="chat"], .app[data-route="home"]) .welcome-link { display:none; }
+  :is(.app[data-route="chat"], .app[data-route="home"]) .composer-wrap {
     position:relative;
     z-index:10;
     flex:0 0 auto;
     padding:8px 8px calc(8px + env(safe-area-inset-bottom));
     background:linear-gradient(to bottom, transparent, color-mix(in srgb,var(--bg) 94%,transparent) 28%);
   }
-  .app[data-route="chat"] .composer {
+  :is(.app[data-route="chat"], .app[data-route="home"]) .composer {
     width:100%;
     border-radius:24px;
   }
-  .app[data-route="chat"] .composer-hint { margin-top:6px; }
+  :is(.app[data-route="chat"], .app[data-route="home"]) .composer-hint { margin-top:6px; }
 }
 
 /* Mobile home is a compact workspace, not a tall promotional landing panel. */
@@ -247,4 +247,136 @@ body { overflow-x:clip; overflow-y:hidden; }
   .app[data-route="home"] .dashboard-action strong { font-size:.82rem; }
   .app[data-route="home"] .dashboard-action small { font-size:.7rem; line-height:1.35; }
   .app[data-route="home"] .dashboard-list-panel { padding:14px; }
+}
+
+/* Chat-first Home: full viewport, no dashboard panels or bottom tab dock. */
+.app[data-route="home"] .chat,
+.app[data-route="chat"] .chat {
+  flex:1 1 auto;
+  min-height:0;
+  height:100%;
+}
+.app[data-route="home"] .chat-scroll,
+.app[data-route="chat"] .chat-scroll {
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  padding-bottom:0;
+}
+.app[data-route="home"] .welcome-shell,
+.app[data-route="chat"] .welcome-shell {
+  flex:1 1 auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:0;
+  width:100%;
+  padding:clamp(16px,4vh,42px) 18px;
+}
+.app[data-route="home"] .welcome,
+.app[data-route="chat"] .welcome {
+  width:min(100%,720px);
+  gap:12px;
+}
+.app[data-route="home"] .welcome-kicker,
+.app[data-route="chat"] .welcome-kicker,
+.app[data-route="home"] .welcome-primary,
+.app[data-route="chat"] .welcome-primary,
+.app[data-route="home"] .capability-head,
+.app[data-route="chat"] .capability-head,
+.app[data-route="home"] .prompt-grid,
+.app[data-route="chat"] .prompt-grid,
+.app[data-route="home"] .welcome-utilities,
+.app[data-route="chat"] .welcome-utilities,
+.app[data-route="home"] .welcome-link,
+.app[data-route="chat"] .welcome-link {
+  display:none !important;
+}
+.app[data-route="home"] .welcome-mark,
+.app[data-route="chat"] .welcome-mark {
+  width:52px;
+  height:52px;
+  flex:0 0 52px;
+  margin:0 0 4px;
+}
+.app[data-route="home"] .welcome-title,
+.app[data-route="chat"] .welcome-title {
+  max-width:100%;
+  font-size:clamp(1.8rem,4.8vw,3.2rem);
+  line-height:1.12;
+}
+.app[data-route="home"] .welcome-subtitle,
+.app[data-route="chat"] .welcome-subtitle {
+  max-width:42ch;
+  font-size:clamp(.88rem,1.6vw,1rem);
+}
+@media (max-width:767px) {
+  .app[data-route="home"] .mobile-nav,
+  .app[data-route="chat"] .mobile-nav { display:none !important; }
+  .app[data-route="home"] .main,
+  .app[data-route="chat"] .main { padding-bottom:0 !important; }
+  .app[data-route="home"] .topbar,
+  .app[data-route="chat"] .topbar {
+    height:56px;
+    min-height:56px;
+    flex:0 0 56px;
+    flex-wrap:nowrap;
+    align-content:center;
+    padding:0 8px;
+    gap:4px;
+  }
+  .app[data-route="home"] .topbar-title,
+  .app[data-route="chat"] .topbar-title { display:none !important; }
+  .app[data-route="home"] .topbar .hide-mobile,
+  .app[data-route="chat"] .topbar .hide-mobile { display:none !important; }
+  .app[data-route="home"] .topbar button[aria-label="Profile and settings"],
+  .app[data-route="chat"] .topbar button[aria-label="Profile and settings"],
+  .app[data-route="home"] .topbar button[aria-label="Share"],
+  .app[data-route="chat"] .topbar button[aria-label="Share"],
+  .app[data-route="home"] .topbar button[aria-label="Toggle temporary chat"],
+  .app[data-route="chat"] .topbar button[aria-label="Toggle temporary chat"] { display:none !important; }
+  .app[data-route="home"] .topbar-model,
+  .app[data-route="chat"] .topbar-model {
+    flex:1 1 auto;
+    min-width:0;
+    max-width:148px;
+    margin-inline:0;
+    overflow:hidden;
+  }
+  .app[data-route="home"] .chat-inner,
+  .app[data-route="chat"] .chat-inner { padding:12px 12px 16px; gap:12px; }
+  .app[data-route="home"] .welcome-shell,
+  .app[data-route="chat"] .welcome-shell { padding:12px 12px 8px; }
+  .app[data-route="home"] .welcome,
+  .app[data-route="chat"] .welcome { gap:10px; }
+  .app[data-route="home"] .welcome-mark,
+  .app[data-route="chat"] .welcome-mark {
+    width:46px;
+    height:46px;
+    flex-basis:46px;
+  }
+  .app[data-route="home"] .welcome-title,
+  .app[data-route="chat"] .welcome-title {
+    max-width:20ch;
+    font-size:clamp(1.65rem,7.4vw,2.2rem);
+    line-height:1.14;
+    letter-spacing:-.02em;
+  }
+  .app[data-route="home"] .welcome-subtitle,
+  .app[data-route="chat"] .welcome-subtitle { max-width:32ch; font-size:.88rem; line-height:1.5; }
+  .app[data-route="home"] .composer-wrap,
+  .app[data-route="chat"] .composer-wrap {
+    position:relative;
+    z-index:10;
+    flex:0 0 auto;
+    width:100%;
+    padding:8px max(8px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right));
+    background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 94%,transparent) 28%);
+  }
+  .app[data-route="home"] .composer,
+  .app[data-route="chat"] .composer { width:100%; max-width:100%; border-radius:22px; }
+  .app[data-route="home"] .composer-hint,
+  .app[data-route="chat"] .composer-hint { margin-top:5px; font-size:.66rem; }
+  .app[data-route="home"] .chat-scroll,
+  .app[data-route="chat"] .chat-scroll { padding-inline:0; }
 }
