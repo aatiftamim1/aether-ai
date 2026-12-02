@@ -2,9 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Icon from '../components/Icon.jsx';
 import ChatInput from '../components/ChatInput.jsx';
 import Message from '../components/Message.jsx';
-import Particles from '../components/Particles.jsx';
 import MagicReveal from '../components/MagicReveal.jsx';
-import { GREETINGS } from '../data/mockData.js';
 import {
   createConversation, updateConversation, addMessage, updateMessage,
   deleteMessage, deleteConversation, getConversation, renameConversation,
@@ -112,7 +110,6 @@ export default function Home({ model, onModelChange, initialPrompt = '', onPromp
   }, [pushError]);
 
   const empty = messages.length === 0;
-  const greeting = GREETINGS[0];
 
   const previousMessageCountRef = useRef(messages.length);
   useEffect(() => {
@@ -476,33 +473,8 @@ export default function Home({ model, onModelChange, initialPrompt = '', onPromp
 
   const toggleTemporary = useCallback(() => { setTemporary((t) => !t); }, []);
 
-  // Quick prompts prefill the real composer; the user still sends them.
-  const quickPrompts = [
-    {
-      icon: 'wand', label: 'Build a website', desc: 'Plan and scaffold a responsive app',
-      prompt: 'Build a complete responsive website end-to-end. Understand my goal; infer reasonable purpose, audience, and pages if not specified. Generate real source files, then use create_project to create a real project and save the source to private project-files. Do not claim success unless tools succeed.',
-      options: { workflow: 'build-website' },
-    },
-    {
-      icon: 'shield', label: 'Audit security', desc: 'Review code in authorized scope',
-      prompt: 'Run a real security audit on the code/files provided in this conversation. Only assess systems I own or am explicitly authorized to test. Inspect available code, use read_file when attachments exist, identify concrete issues, severity, evidence, fixes, and residual risk. Never claim external scanning or success not performed.',
-      options: { workflow: 'security-audit' },
-    },
-    {
-      icon: 'image', label: 'Generate art', desc: 'Create art from a prompt',
-      prompt: 'Generate a real image with the configured image provider: a luminous celestial library with obsidian shelves, golden runes and floating cyan dust, cinematic luxury concept art. Do not use a mock or demo.',
-      options: { imageMode: true, workflow: 'generate-art' },
-    },
-    {
-      icon: 'chart', label: 'Business strategy', desc: 'Research a go-to-market plan',
-      prompt: 'Research current market signals with real web search and produce a practical, sourced go-to-market strategy for a small AI software product. Do not invent market data; clearly mark uncertainty.',
-      options: { webSearch: true, workflow: 'business-strategy' },
-    },
-  ];
-
-  return (
+    return (
     <div className="chat">
-      <Particles count={12} />
       <div className="chat-scroll">
         {opening ? (
           <div className="chat-inner" style={{ display: 'grid', placeItems: 'center', minHeight: '40vh', gap: 12 }}>
@@ -513,55 +485,10 @@ export default function Home({ model, onModelChange, initialPrompt = '', onPromp
           </div>
         ) : empty ? (
           <MagicReveal className="welcome-shell">
-            <section className="welcome" aria-label="AETHER AI welcome">
-              <span className="welcome-mark spirit-avatar magic-glow crystal-float"><Icon name="sparkles" size={30} /></span>
-              <p className="welcome-kicker">AETHER INTELLIGENCE · ARCANE INTERFACE</p>
-              <h1 className="welcome-title glow-text">{greeting}</h1>
-              <p className="welcome-subtitle">Ask anything, create images, search the web, or bring an agent into the conversation.</p>
-
-              <div className="welcome-primary">
-                <button type="button" className="btn btn-primary" onClick={() => composerRef.current?.focusComposer()}>
-                  <Icon name="sparkles" size={15} /> Begin a conversation
-                </button>
-                <button type="button" className={`welcome-mode ${temporary ? 'on' : ''}`} onClick={toggleTemporary} aria-pressed={temporary}>
-                  <Icon name={temporary ? 'check' : 'message'} size={14} />
-                  {temporary ? 'Temporary chat on' : 'Temporary chat'}
-                </button>
-              </div>
-
-              <div className="capability-head">
-                <span>Quick spells</span>
-                <span className="capability-line" />
-              </div>
-              <div className="prompt-grid">
-                {quickPrompts.map((prompt) => (
-                  <button
-                    key={prompt.label}
-                    type="button"
-                    className="prompt-card"
-                    onClick={() => composerRef.current?.setDraft(prompt.prompt, prompt.options || {})}
-                  >
-                    <span className="prompt-icon"><Icon name={prompt.icon} size={17} /></span>
-                    <span className="capability-copy">
-                      <strong>{prompt.label}</strong>
-                      <small>{prompt.desc}</small>
-                    </span>
-                  </button>
-                ))}
-              </div>
-
-              <div className="welcome-utilities" aria-label="Composer utilities">
-                <button className="mini-btn" title="Focus composer" aria-label="Focus composer" type="button" onClick={() => composerRef.current?.focusComposer()}><Icon name="message" size={15} /></button>
-                <button className="mini-btn" title="Image mode" aria-label="Image mode" type="button" onClick={() => { composerRef.current?.setImageModeEnabled(true); composerRef.current?.focusComposer(); }}><Icon name="image" size={15} /></button>
-                <button className="mini-btn" title="Web search" aria-label="Web search" type="button" onClick={() => { composerRef.current?.setWebSearchEnabled(true); composerRef.current?.focusComposer(); }}><Icon name="globe" size={15} /></button>
-                <button className="mini-btn" title="Attach file" aria-label="Attach file" type="button" onClick={() => composerRef.current?.openAttachments()}><Icon name="paperclip" size={15} /></button>
-                <button className="mini-btn" title="Voice input" aria-label="Voice input" type="button" onClick={() => composerRef.current?.startVoice()}><Icon name="mic" size={15} /></button>
-                <button className="mini-btn" title="AI agents" aria-label="AI agents" type="button" onClick={() => composerRef.current?.openAgentSelector()}><Icon name="bot" size={15} /></button>
-              </div>
-
-              <button type="button" className="welcome-link" onClick={() => { location.hash = '#/settings'; }}>
-                <Icon name="bookmark" size={14} /> Manage memory & preferences
-              </button>
+            <section className="welcome" aria-label="AETHER AI chat">
+              <span className="welcome-mark spirit-avatar magic-glow"><Icon name="sparkles" size={26} /></span>
+              <h1 className="welcome-title">How can I help you today?</h1>
+              <p className="welcome-subtitle">Ask anything. Your conversation starts here.</p>
             </section>
           </MagicReveal>
         ) : (
