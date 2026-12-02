@@ -1,8 +1,8 @@
 
 /* Theme art is a decorative image layer; panels remain the readable foreground. */
 .theme-background { position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; background:radial-gradient(ellipse at 18% 8%,color-mix(in srgb,var(--art-a) 30%,transparent),transparent 46%),radial-gradient(ellipse at 82% 16%,color-mix(in srgb,var(--art-b) 26%,transparent),transparent 44%),var(--art-bg); }
-.theme-background img { position:absolute; inset:0; width:100%; height:100%; max-width:none; object-fit:cover; object-position:center 42%; opacity:.58; filter:saturate(1.08) contrast(1.04); transform:scale(1.015); }
-.theme-background::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,color-mix(in srgb,var(--art-bg) 12%,transparent) 0%,color-mix(in srgb,var(--art-bg) 34%,transparent) 48%,color-mix(in srgb,var(--art-bg) 62%,transparent) 100%),radial-gradient(ellipse at 50% 45%,transparent 22%,color-mix(in srgb,var(--art-bg) 34%,transparent) 100%); }
+.theme-background img { position:absolute; inset:0; width:100%; height:100%; max-width:none; object-fit:cover; object-position:center 42%; opacity:.30; filter:saturate(1.02) contrast(1.02); transform:scale(1.015); }
+.theme-background::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,color-mix(in srgb,var(--art-bg) 38%,transparent) 0%,color-mix(in srgb,var(--art-bg) 58%,transparent) 48%,color-mix(in srgb,var(--art-bg) 78%,transparent) 100%),radial-gradient(ellipse at 50% 45%,transparent 18%,color-mix(in srgb,var(--art-bg) 58%,transparent) 100%); }
 .theme-background.is-light img { opacity:.34; filter:saturate(.92); }
 .theme-background.is-light::after { background:linear-gradient(180deg,color-mix(in srgb,var(--art-bg) 16%,transparent),color-mix(in srgb,var(--art-bg) 42%,transparent) 58%,color-mix(in srgb,var(--art-bg) 68%,transparent)),radial-gradient(ellipse at 50% 45%,transparent 24%,color-mix(in srgb,var(--art-bg) 24%,transparent) 100%); }
 .theme-background.is-disabled img,.theme-background.is-disabled::after { display:none; }
