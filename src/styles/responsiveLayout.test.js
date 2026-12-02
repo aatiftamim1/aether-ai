@@ -42,8 +42,6 @@ describe('responsive layout + accessibility regression', () => {
   });
 
   it('keeps sidebars, context panel, topbar, composer and controls aligned', () => {
-    expect(css).toContain('width:260px');
-    expect(css).toContain('width:72px');
     expect(css).toContain('width:320px');
     expect(css).toContain('.composer-wrap');
     expect(css).toContain('.composer-bar');

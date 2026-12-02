@@ -48,7 +48,6 @@ const isMobile = () => typeof matchMedia === 'function' && matchMedia('(max-widt
 function AppContent() {
   const route = useHashRoute();
 
-  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('aether.sidebar') === 'collapsed');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [model, setModel] = useState(() => {
     try {
@@ -96,7 +95,6 @@ function AppContent() {
   useEffect(() => { try { localStorage.setItem('aether.inspector', inspectorOpen ? '1' : '0'); } catch {} }, [inspectorOpen]);
 
   useEffect(() => { try { localStorage.setItem('aether.model', model); } catch {} }, [model]);
-  useEffect(() => { localStorage.setItem('aether.sidebar', collapsed ? 'collapsed' : 'expanded'); }, [collapsed]);
 
   useEffect(() => {
     const onEscape = (event) => {
@@ -117,12 +115,10 @@ function AppContent() {
   const newChat = useCallback(() => { setInitialPrompt(''); setChatKey((k) => k + 1); setMobileOpen(false); location.hash = '#/chat'; }, []);
   const startChatWithPrompt = useCallback((prompt) => { setInitialPrompt(String(prompt || '')); setChatKey((k) => k + 1); setMobileOpen(false); location.hash = '#/chat'; }, []);
   const consumeInitialPrompt = useCallback(() => setInitialPrompt(''), []);
-  const toggleSidebar = useCallback(() => { if (isMobile()) setMobileOpen((o) => !o); else setCollapsed((c) => !c); }, []);
-  const toggleSidebarCollapse = useCallback(() => setCollapsed((c) => !c), []);
+  const toggleSidebar = useCallback(() => { if (isMobile()) setMobileOpen((o) => !o); }, []);
   const toggleInspector = useCallback(() => setInspectorOpen((o) => !o), []);
   const openInspector = useCallback(() => setInspectorOpen(true), []);
   const closeInspector = useCallback(() => setInspectorOpen(false), []);
-  const isLeftOpen = useCallback(() => mobileOpen || !collapsed, []);
   const isRightOpen = useCallback(() => inspectorOpen, []);
 
   useEdgeSwipe({
@@ -132,11 +128,10 @@ function AppContent() {
     swipeSensitivity: appearance.swipeSensitivity,
     hapticFeedback: appearance.hapticFeedback,
     soundFeedback: appearance.soundFeedback,
-    onOpenLeft: () => { if (isMobile()) setMobileOpen(true); else setCollapsed(false); },
-    onCloseLeft: () => { if (isMobile()) setMobileOpen(false); else setCollapsed(true); },
+    onOpenLeft: () => { if (isMobile()) setMobileOpen(true); },
+    onCloseLeft: () => { if (isMobile()) setMobileOpen(false); },
     onOpenRight: openInspector,
     onCloseRight: closeInspector,
-    isLeftOpen,
     isRightOpen,
   });
   const selectAgent = useCallback((agentId) => {
@@ -174,9 +169,9 @@ function AppContent() {
   }
 
   return (
-    <div className={`app ${collapsed ? 'sidebar-collapsed' : ''} ${mobileOpen ? 'mobile-open' : ''} ${inspectorOpen ? 'inspector-open' : ''} ${appearance.pushVsOverlay === 'push' ? 'push-mode' : ''}`} data-launcher={appearance.launcherKind || 'classic'} data-route={route}>
+    <div className={`app ${mobileOpen ? 'mobile-open' : ''} ${inspectorOpen ? 'inspector-open' : ''} ${appearance.pushVsOverlay === 'push' ? 'push-mode' : ''}`} data-launcher={appearance.launcherKind || 'classic'} data-route={route}>
       <ThemeBackground appearance={appearance} />
-      <Sidebar activeRoute={route} onNavigate={go} collapsed={collapsed} onToggleCollapse={toggleSidebarCollapse} onNewChat={newChat} />
+      <Sidebar activeRoute={route} onNavigate={go} onNewChat={newChat} />
       {mobileOpen ? <button className="scrim" aria-label="Close menu" onClick={() => setMobileOpen(false)} /> : null}
 
       <main className="main">
