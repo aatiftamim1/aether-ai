@@ -25,9 +25,10 @@ export default function Business() {
           listMemories().catch(() => []),
         ]);
         if (active) {
+          const hasMessageCounts = conversations.some((item) => Array.isArray(item.messages));
           setStats({
             conversations: conversations.length,
-            messages: conversations.reduce((sum, item) => sum + (item.messages?.length || 0), 0),
+            messages: hasMessageCounts ? conversations.reduce((sum, item) => sum + (item.messages?.length || 0), 0) : null,
             library: library.length,
             projects: projects.length,
             memories: memories.length,
@@ -54,7 +55,7 @@ export default function Business() {
             : (
               <div className="grid" style={{ marginTop: 8 }}>
                 <GlassCard className="stat"><span className="stat-label">Conversations</span><span className="stat-value">{stats.conversations}</span></GlassCard>
-                <GlassCard className="stat"><span className="stat-label">Messages</span><span className="stat-value">{stats.messages}</span></GlassCard>
+                <GlassCard className="stat"><span className="stat-label">Messages</span><span className="stat-value">{stats.messages === null ? '—' : stats.messages}</span><span className="muted" style={{ fontSize: '.72rem' }}>{stats.messages === null ? 'Cloud message counts unavailable' : ''}</span></GlassCard>
                 <GlassCard className="stat"><span className="stat-label">Library items</span><span className="stat-value">{stats.library}</span></GlassCard>
                 <GlassCard className="stat"><span className="stat-label">Projects</span><span className="stat-value">{stats.projects}</span></GlassCard>
                 <GlassCard className="stat"><span className="stat-label">Memories</span><span className="stat-value">{stats.memories}</span></GlassCard>

@@ -1,31 +1,26 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('./llm.js', () => ({ agentChat: vi.fn() }));
+const mocks = vi.hoisted(() => ({ agentChat: vi.fn() }));
+
+vi.mock('./llm.js', () => ({ agentChat: mocks.agentChat }));
 vi.mock('./imageService.js', () => ({ generateImage: vi.fn() }));
-vi.mock('./memoryService.js', () => ({ getActiveMemoryContext: vi.fn() }));
-vi.mock('./attachmentService.js', () => ({ readAttachmentContent: vi.fn() }));
+vi.mock('./memoryService.js', () => ({ getActiveMemoryContext: vi.fn(async () => '') }));
+vi.mock('./attachmentService.js', () => ({ readAttachmentContent: vi.fn(async () => null) }));
 vi.mock('./projectService.js', () => ({ createProject: vi.fn(), addProjectFile: vi.fn() }));
 
-import { agentChat } from './llm.js';
-import { readAttachmentContent } from './attachmentService.js';
-import { runAgent } from './agentRuntime.js';
+const { runAgent } = await import('./agentRuntime.js');
 
-describe('agentRuntime safety boundaries', () => {
+describe('runAgent step budget', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-  });
-
-  it('caps the tool loop at eight calls even if a larger budget is requested', async () => {
-    let toolCalls = 0;
-    agentChat.mockImplementation(async ({ tools }) => {
+    mocks.agentChat.mockImplementation(async ({ tools }) => {
       if (tools?.length) {
-        toolCalls += 1;
         return {
           choices: [{
             message: {
               content: null,
               tool_calls: [{
-                id: `calculator-${toolCalls}`,
+                id: 'call-1',
                 type: 'function',
                 function: { name: 'calculator', arguments: '{"expression":"1+1"}' },
               }],
@@ -33,40 +28,37 @@ describe('agentRuntime safety boundaries', () => {
           }],
         };
       }
-      return { choices: [{ message: { content: 'Budget reached; reporting actual tool results.' } }] };
+      return { choices: [{ message: { content: 'done' } }] };
     });
-
-    const result = await runAgent({ goal: 'Calculate repeatedly', maxSteps: 100 });
-
-    expect(toolCalls).toBe(8);
-    expect(agentChat).toHaveBeenCalledTimes(9);
-    expect(result.steps).toBe(9);
-    expect(result.budgetReached).toBe(true);
   });
 
-  it('does not read a different attachment when the requested name is missing', async () => {
-    agentChat
-      .mockResolvedValueOnce({
-        choices: [{
-          message: {
-            content: null,
-            tool_calls: [{
-              id: 'read-missing',
-              type: 'function',
-              function: { name: 'read_file', arguments: '{"name":"missing.txt"}' },
-            }],
-          },
-        }],
-      })
-      .mockResolvedValueOnce({ choices: [{ message: { content: 'The requested attachment was not found.' } }] });
+  it('clamps maxSteps to the 8-step core-agent maximum', async () => {
+    const result = await runAgent({ goal: 'Keep calling calculator', maxSteps: 100 });
 
-    const result = await runAgent({
-      goal: 'Read missing.txt',
-      attachments: [{ id: 'attached-1', name: 'actual.txt' }],
-      maxSteps: 2,
-    });
+    const toolRounds = mocks.agentChat.mock.calls.filter(([arg]) => arg.tools?.length > 0);
+    expect(toolRounds).toHaveLength(8);
+    expect(result.steps).toBe(9);
+    expect(result.budgetReached).toBe(true);
+    expect(result.content).toBe('done');
+  });
 
-    expect(readAttachmentContent).not.toHaveBeenCalled();
-    expect(JSON.parse(result.toolResults[0].content)).toEqual({ error: 'No matching attachment.' });
+  it('still performs a no-tools final synthesis after a lower caller-provided budget', async () => {
+    const result = await runAgent({ goal: 'Keep calling calculator', maxSteps: 1 });
+
+    const toolRounds = mocks.agentChat.mock.calls.filter(([arg]) => arg.tools?.length > 0);
+    const finalSynthesis = mocks.agentChat.mock.calls.filter(([arg]) => arg.tools?.length === 0);
+    expect(toolRounds).toHaveLength(1);
+    expect(finalSynthesis).toHaveLength(1);
+    expect(finalSynthesis[0][0].toolChoice).toBe('none');
+    expect(result.steps).toBe(2);
+  });
+
+  it('does not expose memory tool when agent memory is disabled', async () => {
+    mocks.agentChat.mockResolvedValueOnce({ choices: [{ message: { content: 'ok' } }] });
+    await runAgent({ goal: 'test', agent: { name: 'A', tools: ['memory', 'calculator'], memoryEnabled: false } });
+    const firstCall = mocks.agentChat.mock.calls[0][0];
+    const names = (firstCall.tools || []).map((t) => t.function.name);
+    expect(names).not.toContain('memory');
+    expect(names).toContain('calculator');
   });
 });

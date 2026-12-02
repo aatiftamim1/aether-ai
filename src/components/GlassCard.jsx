@@ -18,7 +18,7 @@ export function GlassCard({ children, className = '', clickable = false, onClick
 export function PageHeader({ title, subtitle, icon, action, note }) {
   return (
     <header className="page-head">
-      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, justifyContent: 'space-between' }}>
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, justifyContent: 'space-between', flexWrap: 'wrap' }}>
         <div>
           <h1 style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             {icon ? <Icon name={icon} size={22} /> : null}

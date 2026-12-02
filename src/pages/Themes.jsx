@@ -35,9 +35,8 @@ export default function Themes() {
   const launcher = LAUNCHERS.find((l) => l.id === a.launcher) || LAUNCHERS[0];
   const filteredThemes = useMemo(() => THEMES.filter((t) => `${t.name} ${t.mode}`.toLowerCase().includes(query.toLowerCase()) && (modeFilter === 'all' || t.mode === modeFilter)), [query, modeFilter]);
 
-  function toggleFavorite(kind, id) {
-    const key = kind === 'theme' ? 'mystic-purple' : 'arcane-classic';
-    const current = Array.isArray(a.favorites) ? a.favorites : [key];
+  function toggleFavorite(id) {
+    const current = Array.isArray(a.favorites) ? a.favorites : [];
     update({ favorites: current.includes(id) ? current.filter((x) => x !== id) : [...current, id] });
   }
 
@@ -57,7 +56,7 @@ export default function Themes() {
 
   return (
     <div className="page page-transition appearance-page">
-      <PageHeader icon="sparkles" title="Themes & Launchers" subtitle="Luxury fantasy, real CSS variables, real workspace layouts." note="20 dark + 20 light themes • 20 launchers • live customizer" action={<button className="btn btn-outline btn-sm" onClick={() => persistAppearance(DEFAULT_APPEARANCE)}>Reset</button>} />
+      <PageHeader icon="sparkles" title="Themes & Launchers" subtitle="Luxury fantasy, real CSS variables, real workspace layouts." note="20 themes (10 dark + 10 light) • 20 launchers • live customizer" action={<button className="btn btn-outline btn-sm" onClick={() => persistAppearance(DEFAULT_APPEARANCE)}>Reset</button>} />
 
       <GlassCard className="appearance-grid" style={{ marginBottom: 14 }}>
         <div className="appearance-preview" data-preview-theme={a.theme} data-preview-launcher={launcher.kind}>
@@ -123,7 +122,20 @@ export default function Themes() {
         <label className="field">Swipe sensitivity <input type="range" min="10" max="100" value={a.swipeSensitivity} onChange={(e) => update({ swipeSensitivity: Number(e.target.value) })} /><span className="muted">{a.swipeSensitivity}%</span></label>
       </GlassCard>
 
-      
+      <section>
+        <h3>20 visual themes</h3>
+        <div className="theme-gallery">
+          {filteredThemes.map((t) => (
+            <article key={t.id} className={`theme-card ${a.theme === t.id ? 'active' : ''}`} style={{ '--theme-bg': t.bg, '--theme-surface': t.surface, '--theme-accent': t.accent, '--theme-secondary': t.secondary }}>
+              <button type="button" className="theme-apply-main" onClick={() => update({ theme: t.id, accent: '' })} aria-pressed={a.theme === t.id}>
+                <span className="theme-swatches"><i style={{ background: t.bg }} /><i style={{ background: t.surface }} /><i style={{ background: t.accent }} /><i style={{ background: t.secondary }} /></span>
+                <strong>{t.name}</strong><small>{t.mode}</small>
+              </button>
+              <span className="theme-actions"><button type="button" className={`mini-btn ${(a.favorites || []).includes(t.id) ? 'active' : ''}`} aria-label={`${(a.favorites || []).includes(t.id) ? 'Unfavorite' : 'Favorite'} ${t.name}`} aria-pressed={(a.favorites || []).includes(t.id)} onClick={() => toggleFavorite(t.id)}><Icon name="star" size={13} /></button><button type="button" className="btn btn-ghost btn-sm" onClick={() => update({ theme: t.id, accent: '' })}>Apply</button></span>
+            </article>
+          ))}
+        </div>
+      </section>
 
       <section style={{ marginTop: 18 }}>
         <h3>20 workspace launchers</h3>
@@ -134,7 +146,7 @@ export default function Themes() {
                 <strong>{l.name}</strong><small><code>{l.kind}</code></small>
                 <span className="launcher-layout" aria-hidden="true"><i /><i /><i /></span>
               </button>
-              <span className="launcher-actions"><button type="button" className="mini-btn" aria-label={`Favorite ${l.name}`} onClick={() => toggleFavorite('launcher', l.id)}><Icon name="star" size={13} /></button><button type="button" className="btn btn-ghost btn-sm" onClick={() => update({ launcher: l.id })}>Apply</button></span>
+              <span className="launcher-actions"><button type="button" className={`mini-btn ${(a.favorites || []).includes(l.id) ? 'active' : ''}`} aria-label={`${(a.favorites || []).includes(l.id) ? 'Unfavorite' : 'Favorite'} ${l.name}`} aria-pressed={(a.favorites || []).includes(l.id)} onClick={() => toggleFavorite(l.id)}><Icon name="star" size={13} /></button><button type="button" className="btn btn-ghost btn-sm" onClick={() => update({ launcher: l.id })}>Apply</button></span>
             </article>
           ))}
         </div>

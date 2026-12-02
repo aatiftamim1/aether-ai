@@ -16,6 +16,7 @@ import { getProject } from '../services/projectService.js';
 import { saveMessage } from '../services/savedService.js';
 import { getActiveMemoryContext } from '../services/memoryService.js';
 import { selectSkills, formatSkillContextMessage } from '../services/skillService.js';
+import { notify } from '../services/notify.js';
 
 // Main dashboard: conversation-first, ChatGPT-clean + luxury fantasy.
 // PROJECT 2: real chat service + streaming + actions + persistence.
@@ -191,7 +192,7 @@ export default function Home({ model, onModelChange, initialPrompt = '', onPromp
   const ensureConv = useCallback(async (title = 'New Chat') => {
     if (conv) return conv;
     const c = await createConversation({ title, temporary, agentId: agent?.id || null, projectId: project?.id || null });
-    if (!temporary) setConv(c);
+    setConv(c);
     return c;
   }, [conv, temporary, agent, project]);
 
@@ -337,7 +338,30 @@ export default function Home({ model, onModelChange, initialPrompt = '', onPromp
 
   const stop = useCallback(() => { abortRef.current?.abort(); setStreaming(false); }, []);
 
-  const onCopy = useCallback((id) => { const m = messagesRef.current.find((x) => x.id === id); if (m) navigator.clipboard?.writeText(m.content); }, []);
+  const onCopy = useCallback(async (id) => {
+    const m = messagesRef.current.find((x) => x.id === id);
+    if (!m) return;
+    const text = String(m.content || '');
+    try {
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
+      else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (!ok) throw new Error('Copy command was rejected.');
+      }
+      notify('Copied to clipboard', 'success');
+    } catch (e) {
+      notify(e?.message || 'Copy failed', 'error');
+      throw e;
+    }
+  }, []);
 
   const onRegenerate = useCallback(async (id) => {
     if (!convRef.current || streamingRef.current) return;
@@ -346,18 +370,30 @@ export default function Home({ model, onModelChange, initialPrompt = '', onPromp
     const before = messagesRef.current.slice(0, idx).filter((m) => m.role === 'user');
     const lastUser = before[before.length - 1];
     if (!lastUser) return;
-    // drop this AI message + regenerate from history up to it
-    await deleteMessage(convRef.current.id, id);
-    const trimmed = messagesRef.current.slice(0, idx);
-    setMessages(trimmed);
-    await runAssistant(convRef.current, trimmed);
-  }, [deleteMessage, runAssistant]);
+    try {
+      // drop this AI message + regenerate from history up to it
+      await deleteMessage(convRef.current.id, id);
+      const trimmed = messagesRef.current.slice(0, idx);
+      setMessages(trimmed);
+      if (lastUser.imageGen) {
+        await runImageGeneration(convRef.current, lastUser.content || '');
+        return;
+      }
+      await runAssistant(convRef.current, trimmed, {
+        webSearch: !!lastUser.webSearch,
+        workflow: lastUser.workflow || null,
+      });
+    } catch (error) {
+      pushError(`[Regenerate error] ${error?.message || 'Unable to regenerate this response.'}`);
+    }
+  }, [deleteMessage, runAssistant, runImageGeneration, pushError]);
 
   const onSave = useCallback(async (id) => {
     const m = messagesRef.current.find((x) => x.id === id); const c = convRef.current; if (!m || !c) return;
     try {
       await saveMessage({ conversationId: c.id, messageId: id, content: m.content, title: c.title });
       setSavedFlash(true); setTimeout(() => setSavedFlash(false), 1200);
+      notify('Saved to Library', 'success');
     } catch (e) {
       setMessages((cur) => [...cur, { id: 'save-error-' + Date.now(), role: 'ai', content: '[Save error] ' + (e?.message || 'Unable to save message.'), error: true }]);
     }
@@ -371,6 +407,7 @@ export default function Home({ model, onModelChange, initialPrompt = '', onPromp
       const u = await deleteMessage(c.id, id);
       setMessages(u?.messages || messagesRef.current.filter((m) => m.id !== id));
       notifyConversationsChanged();
+      notify('Message deleted', 'success');
     } catch (error) {
       pushError(`[Delete error] ${error?.message || 'Unable to delete this message.'}`);
     }
@@ -449,8 +486,9 @@ export default function Home({ model, onModelChange, initialPrompt = '', onPromp
 
   const onDeleteAttachment = useCallback(async (attachmentId) => {
     if (!attachmentId) return;
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(attachmentId));
     try {
-      await deleteAttachment(attachmentId);
+      if (isUuid) await deleteAttachment(attachmentId);
       setMessages((cur) => cur.map((m) => ({ ...m, attachments: (m.attachments || []).filter((a) => a?.id !== attachmentId) })));
     } catch (e) {
       setMessages((cur) => [...cur, { id: `attach-delete-err-${Date.now()}`, role: 'ai', content: `[Attachment delete failed] ${e?.message || 'unknown'}`, error: true }]);
@@ -462,14 +500,36 @@ export default function Home({ model, onModelChange, initialPrompt = '', onPromp
   const submitEdit = useCallback(async (id, newText) => {
     const c = convRef.current; if (!c) return;
     const idx = messagesRef.current.findIndex((m) => m.id === id);
+    if (idx < 0) return;
+    const original = messagesRef.current[idx] || {};
     const trimmed = messagesRef.current.slice(0, idx); // drop edited + everything after
-    // persist: rebuild conversation messages
-    await updateConversation(c.id, { messages: trimmed });
-    const withEdit = await addMessage(c.id, { role: 'user', content: newText });
-    setMessages(withEdit?.messages || [...trimmed, { id, role: 'user', content: newText }]);
-    setEditingId(null);
-    await runAssistant(c, withEdit?.messages || [...trimmed, { role: 'user', content: newText }]);
-  }, [updateConversation, addMessage, runAssistant]);
+    try {
+      // persist: rebuild conversation messages
+      await updateConversation(c.id, { messages: trimmed });
+      const nextUserMsg = {
+        role: 'user',
+        content: newText,
+        webSearch: !!original.webSearch,
+        imageGen: !!original.imageGen,
+        workflow: original.workflow || null,
+        attachments: Array.isArray(original.attachments) ? original.attachments : [],
+      };
+      const withEdit = await addMessage(c.id, nextUserMsg);
+      const nextMessages = withEdit?.messages || [...trimmed, { ...nextUserMsg, id }];
+      setMessages(nextMessages);
+      setEditingId(null);
+      if (nextUserMsg.imageGen) {
+        await runImageGeneration(c, newText);
+        return;
+      }
+      await runAssistant(c, nextMessages, {
+        webSearch: !!nextUserMsg.webSearch,
+        workflow: nextUserMsg.workflow || null,
+      });
+    } catch (error) {
+      pushError(`[Edit error] ${error?.message || 'Unable to edit this message.'}`);
+    }
+  }, [updateConversation, addMessage, runAssistant, runImageGeneration, pushError]);
 
   const toggleTemporary = useCallback(() => { setTemporary((t) => !t); }, []);
 
@@ -507,8 +567,8 @@ export default function Home({ model, onModelChange, initialPrompt = '', onPromp
               )}
               {conv ? (
                 <>
-                  <button className="mini-btn" title={conv.pinned ? 'Unpin' : 'Pin'} onClick={() => void onTogglePin()} aria-pressed={conv.pinned}><Icon name="pin" size={14} /></button>
-                  <button className="mini-btn" title="Archive" onClick={() => void onArchive()}><Icon name="library" size={14} /></button>
+                  <button type="button" className="mini-btn" title={conv.pinned ? 'Unpin' : 'Pin'} aria-label={conv.pinned ? 'Unpin conversation' : 'Pin conversation'} onClick={() => void onTogglePin()} aria-pressed={conv.pinned}><Icon name="pin" size={14} /></button>
+                  <button type="button" className="mini-btn" title="Archive" aria-label="Archive conversation" onClick={() => void onArchive()}><Icon name="library" size={14} /></button>
                 </>
               ) : null}
               {temporary ? <span className="badge">temporary</span> : null}
@@ -529,7 +589,7 @@ export default function Home({ model, onModelChange, initialPrompt = '', onPromp
               editingId === m.id && m.role === 'user' ? (
                 <EditBox key={m.id} initial={m.content} onSubmit={(t) => submitEdit(m.id, t)} onCancel={() => setEditingId(null)} />
               ) : (
-                <Message key={m.id} id={m.id} role={m.role} content={m.content} attachments={m.attachments}
+                <Message key={m.id} id={m.id} role={m.role} content={m.content} attachments={m.attachments} error={!!m.error}
                   onCopy={onCopy} onRegenerate={onRegenerate} onSave={onSave} onEdit={onEdit} onDelete={onDelete} onDeleteAttachment={onDeleteAttachment} />
               )
             ))}
@@ -545,7 +605,7 @@ export default function Home({ model, onModelChange, initialPrompt = '', onPromp
       </div>
 
       <div style={{ display: 'flex', justifyContent: 'center', gap: 8, padding: '0 16px' }}>
-        {streaming ? <button className="btn btn-outline btn-sm" onClick={stop}><Icon name="x" size={13} /> Stop generation</button> : null}
+        {streaming ? <button type="button" className="btn btn-outline btn-sm" onClick={stop}><Icon name="x" size={13} /> Stop generation</button> : null}
       </div>
       <ChatInput ref={composerRef} onSend={send} model={model} onModelChange={onModelChange} disabled={streaming} thinking={streaming} conversationId={conv?.id || null} agents={agents} agent={agent} onAgentChange={setAgent} />
     </div>
@@ -557,10 +617,10 @@ function EditBox({ initial, onSubmit, onCancel }) {
   return (
     <div className="msg user"><span className="msg-avatar">You</span>
       <div className="msg-body" style={{ maxWidth: '78%', textAlign: 'left' }}>
-        <textarea className="textarea" value={t} onChange={(e) => setT(e.target.value)} autoFocus />
+        <textarea className="textarea" aria-label="Edit message" value={t} onChange={(e) => setT(e.target.value)} autoFocus />
         <div style={{ display: 'flex', gap: 6, marginTop: 6, justifyContent: 'flex-end' }}>
-          <button className="btn btn-ghost btn-sm" onClick={() => onSubmit(t)}>Save & submit</button>
-          <button className="btn btn-outline btn-sm" onClick={onCancel}>Cancel</button>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => onSubmit(t)}>Save & submit</button>
+          <button type="button" className="btn btn-outline btn-sm" onClick={onCancel}>Cancel</button>
         </div>
       </div></div>
   );
