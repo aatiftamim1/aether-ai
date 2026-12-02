@@ -147,8 +147,6 @@ function AppContent() {
 
   function renderPage() {
     switch (route) {
-      case 'home':
-      case 'chat': return <Home key={chatKey} model={model} onModelChange={setModel} initialPrompt={initialPrompt} onPromptConsumed={consumeInitialPrompt} />;
       case 'search-chats': return <SearchChats />;
       case 'explore': return <Explore />;
       case 'agents': return <Agents />;
@@ -168,7 +166,10 @@ function AppContent() {
       case 'owner-admin': return <OwnerAdmin />;
       case 'themes': return <Themes />;
       case 'settings': return <Settings model={model} onModelChange={setModel} />;
-      default: return <Dashboard onStartChat={startChatWithPrompt} />;
+      case 'dashboard':
+      case 'home':
+      case 'chat': return <Home key={chatKey} model={model} onModelChange={setModel} initialPrompt={initialPrompt} onPromptConsumed={consumeInitialPrompt} />;
+      default: return <Home key={chatKey} model={model} onModelChange={setModel} initialPrompt={initialPrompt} onPromptConsumed={consumeInitialPrompt} />;
     }
   }
 

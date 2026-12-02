@@ -71,6 +71,22 @@ describe('llm secure chat transport', () => {
     expect(requestBody.webSearch).toBe(true);
   });
 
+  it('handles JSON completion mislabeled as a non-SSE stream without raw parse errors', async () => {
+    mocks.getSession.mockResolvedValue({ data: { session: { access_token: 'token' } }, error: null });
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(encoder.encode('{"choices":[{"message":{"content":"Hello from JSON"}}]}'));
+        controller.close();
+      },
+    });
+    mocks.fetch.mockResolvedValue(new Response(stream, { status: 200, headers: { 'content-type': 'text/plain' } }));
+    const onToken = vi.fn();
+    const full = await streamChat({ messages: [{ role: 'user', content: 'hello' }], onToken });
+    expect(full).toBe('Hello from JSON');
+    expect(onToken).toHaveBeenCalledWith('Hello from JSON', 'Hello from JSON');
+  });
+
   it('keeps the local demo provider explicitly labeled and non-real', async () => {
     const full = await streamChat({ messages: [{ role: 'user', content: 'hello' }], provider: localDemoProvider });
     expect(full).toContain('Local demo');
@@ -151,5 +167,52 @@ describe('agent completion response parsing', () => {
     }));
 
     await expect(agentChat({ messages: [{ role: 'user', content: 'Hi' }] })).resolves.toEqual(completion);
+  });
+
+  it('parses BOM-prefixed SSE body mislabeled as JSON without leaking JSON.parse token errors', async () => {
+    const sse = '\uFEFFdata: {"id":"chatcmpl-bom","choices":[{"index":0,"delta":{"content":"ok"},"finish_reason":"stop"}]}\n\ndata: [DONE]\n';
+    mocks.fetch.mockResolvedValue(new Response(sse, { status: 200, headers: { 'content-type': 'application/json' } }));
+
+    const completion = await agentChat({ messages: [{ role: 'user', content: 'hello' }], tools: [], agentMode: true });
+    expect(completion.choices[0].message.content).toBe('ok');
+  });
+});
+
+describe('streamChat SSE/JSON hardening', () => {
+  beforeEach(() => {
+    mocks.getSession.mockReset();
+    mocks.fetch.mockReset();
+    mocks.getSession.mockResolvedValue({ data: { session: { access_token: 'token' } }, error: null });
+  });
+
+  it('parses a complete JSON chat completion when gateway mislabels it as json', async () => {
+    const completion = { choices: [{ index: 0, message: { content: 'hello from json' }, finish_reason: 'stop' }] };
+    mocks.fetch.mockResolvedValue(new Response(JSON.stringify(completion), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    }));
+    const onToken = vi.fn();
+    const full = await streamChat({ messages: [{ role: 'user', content: 'hi' }], onToken });
+    expect(full).toBe('hello from json');
+    expect(onToken).toHaveBeenCalledWith('hello from json', 'hello from json');
+  });
+
+  it('parses SSE body mislabeled as application/json on the normal chat path', async () => {
+    const sse = 'data: {"choices":[{"delta":{"content":"Hello "}}]}\n\ndata: {"choices":[{"delta":{"content":"world"}}]}\n\ndata: [DONE]\n\n';
+    mocks.fetch.mockResolvedValue(new Response(sse, {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    }));
+    const full = await streamChat({ messages: [{ role: 'user', content: 'hi' }] });
+    expect(full).toBe('Hello world');
+  });
+
+  it('surfaces readable error for malformed mislabeled JSON response', async () => {
+    mocks.fetch.mockResolvedValue(new Response('data: {not-json}\n\n', {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    }));
+    await expect(streamChat({ messages: [{ role: 'user', content: 'hi' }] }))
+      .rejects.toThrow(/invalid response|malformed SSE/i);
   });
 });

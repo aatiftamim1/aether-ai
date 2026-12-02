@@ -25,7 +25,7 @@ describe('secure Image Studio client', () => {
 
   it('sends prompt and aspect ratio to the authenticated Edge Function without provider secrets', async () => {
     const data = { imageDataUrl: 'data:image/png;base64,aGVsbG8=', model: 'google/gemini-3.1-flash-image', cost: 0.01 };
-    mocks.fetch.mockResolvedValue({ ok: true, json: async () => data });
+    mocks.fetch.mockResolvedValue({ ok: true, status: 200, text: async () => JSON.stringify(data), json: async () => data });
 
     await expect(generateImage({ prompt: '  A crystal castle  ', aspectRatio: '16:9' })).resolves.toEqual(data);
     expect(mocks.fetch).toHaveBeenCalledWith('https://project.supabase.co/functions/v1/image', expect.objectContaining({
@@ -46,10 +46,10 @@ describe('secure Image Studio client', () => {
   });
 
   it('surfaces a safe server error and rejects invalid image data', async () => {
-    mocks.fetch.mockResolvedValueOnce({ ok: false, status: 429, json: async () => ({ error: 'Daily limit reached' }) });
+    mocks.fetch.mockResolvedValueOnce({ ok: false, status: 429, text: async () => JSON.stringify({ error: 'Daily limit reached' }), json: async () => ({ error: 'Daily limit reached' }) });
     await expect(generateImage({ prompt: 'A castle' })).rejects.toThrow('Daily limit reached');
 
-    mocks.fetch.mockResolvedValueOnce({ ok: true, json: async () => ({ imageDataUrl: 'https://not-an-image.example' }) });
+    mocks.fetch.mockResolvedValueOnce({ ok: true, status: 200, text: async () => JSON.stringify({ imageDataUrl: 'https://not-an-image.example' }), json: async () => ({ imageDataUrl: 'https://not-an-image.example' }) });
     await expect(generateImage({ prompt: 'A castle' })).rejects.toThrow('invalid image');
   });
 });
