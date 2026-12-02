@@ -54,6 +54,12 @@ describe('responsive layout + accessibility regression', () => {
     expect(css).toContain('min-width:44px');
   });
 
+  it('opens the phone sidebar as a full-screen sheet without exposed chat', () => {
+    expect(css).toMatch(/\.app\.mobile-open \.sidebar \{[\s\S]*?inset:0;[\s\S]*?width:100vw;[\s\S]*?max-width:100vw;[\s\S]*?flex-basis:100vw;/);
+    expect(css).toContain('.app.mobile-open .main { pointer-events:none; }');
+    expect(css).toContain('.app.mobile-open .context-panel { display:none; }');
+  });
+
   it('preserves touch, mouse and keyboard behavior', () => {
     expect(app).toContain("event.key !== 'Escape'");
     expect(app).toContain("setMobileOpen(false);\n      setInspectorOpen(false);");
