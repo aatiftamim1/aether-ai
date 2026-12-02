@@ -37,8 +37,9 @@ describe('luxury three-pane shell', () => {
     expect(app).toContain('aether:agent-select');
   });
 
-  it('provides a real mobile thumb dock and desktop/tablet inspector layouts', () => {
-    expect(app).toContain('<MobileNav');
+  it('keeps mobile navigation in the sidebar and uses a full-screen chat shell', () => {
+    expect(app).not.toContain('<MobileNav');
+    expect(app).toContain('<Sidebar');
     expect(mobileNav).toContain("route: 'home'");
     expect(mobileNav).toContain("route: 'explore'");
     expect(mobileNav).toContain("route: 'saved'");
@@ -46,9 +47,8 @@ describe('luxury three-pane shell', () => {
     expect(mobileNav).toContain("action: 'new-chat'");
     expect(css).toContain('@media (min-width: 1280px)');
     expect(css).toContain('@media (min-width: 768px) and (max-width: 1279px)');
-    expect(css).toContain('height: calc(64px + env(safe-area-inset-bottom))');
-    expect(css).toContain('min-height: 48px');
-    expect(css).toContain('.topbar { height: 54px; }');
+    expect(app).toContain("case 'home':");
+    expect(app).toContain("case 'chat': return <Home");
   });
 
   it('uses exact luxury tokens, real fonts and a canvas dust layer', () => {
