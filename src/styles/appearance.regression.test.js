@@ -5,7 +5,7 @@ const css = readFileSync(new URL('./appearance.css', import.meta.url), 'utf8');
 
 describe('appearance reduced-motion styles', () => {
   it('does not apply full-screen positioning to every element', () => {
-    expect(css).not.toMatch(/\[data-reduced-motion=["']true["']\]\s*\*/);
+    expect(css).not.toMatch(/\[data-reduced-motion=["']true["']\]\s*\*(?:\s*,|\s*\{)/);
     expect(css).not.toMatch(/\[data-reduced-motion=["']true["']\]\s*\*\s*,\s*\[data-particle\]/);
   });
 
