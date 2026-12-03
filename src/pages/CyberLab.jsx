@@ -1,16 +1,21 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Icon from '../components/Icon.jsx';
 import { PageHeader, GlassCard } from '../components/GlassCard.jsx';
 import { analyzeSecurityHeaders, normalizeTargetUrl } from '../services/cyberAudit.js';
 
-function PasswordStrength() {
+function PasswordStrength({ onResult }) {
   const [value, setValue] = useState('');
   const score = scorePassword(value);
   return (
     <GlassCard>
       <h3 style={{ marginBottom: 8 }}>Password strength checker</h3>
       <div className="field">
-        <input className="input" type="password" value={value} onChange={(e) => setValue(e.target.value)} placeholder="Enter a password to analyze" />
+        <input className="input" type="password" value={value} onChange={(e) => {
+          const next = e.target.value;
+          setValue(next);
+          const s = scorePassword(next);
+          onResult('password', next ? { label: s.label, score: s.score, feedback: s.feedback } : null);
+        }} placeholder="Enter a password to analyze" />
       </div>
       <div style={{ marginTop: 8 }}>
         <div style={{ display: 'flex', gap: 4, marginBottom: 6 }}>
@@ -48,7 +53,7 @@ function scorePassword(value) {
   return { score, label: labels[score], color: colors[score], feedback };
 }
 
-function HashTool() {
+function HashTool({ onResult }) {
   const [input, setInput] = useState('');
   const [output, setOutput] = useState('');
   const [busy, setBusy] = useState(false);
@@ -58,9 +63,13 @@ function HashTool() {
     try {
       const data = new TextEncoder().encode(input);
       const digest = await crypto.subtle.digest('SHA-256', data);
-      setOutput(Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join(''));
+      const hex = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      setOutput(hex);
+      onResult('hash', { algorithm: 'SHA-256', inputLength: input.length, digest: hex });
     } catch (error) {
-      setOutput(`[Error] ${error?.message || 'Hashing failed.'}`);
+      const msg = `[Error] ${error?.message || 'Hashing failed.'}`;
+      setOutput(msg);
+      onResult('hash', { error: msg });
     } finally { setBusy(false); }
   }
   return (
@@ -73,7 +82,7 @@ function HashTool() {
   );
 }
 
-function JwtDecoder() {
+function JwtDecoder({ onResult }) {
   const [input, setInput] = useState('');
   const [output, setOutput] = useState('');
   function decode() {
@@ -83,9 +92,13 @@ function JwtDecoder() {
       const decodePart = (part) => JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(part.length / 4) * 4, '=')));
       const header = decodePart(parts[0]);
       const payload = decodePart(parts[1]);
-      setOutput(JSON.stringify({ header, payload }, null, 2));
+      const decoded = { header, payload };
+      setOutput(JSON.stringify(decoded, null, 2));
+      onResult('jwt', { decoded, signaturePresent: parts.length >= 3 && !!parts[2], verified: false });
     } catch (error) {
-      setOutput(`[Error] ${error?.message || 'Could not decode token.'}`);
+      const msg = `[Error] ${error?.message || 'Could not decode token.'}`;
+      setOutput(msg);
+      onResult('jwt', { error: msg });
     }
   }
   return (
@@ -99,13 +112,13 @@ function JwtDecoder() {
   );
 }
 
-function UrlSafety() {
+function UrlSafety({ onResult }) {
   const [input, setInput] = useState('');
   const [result, setResult] = useState(null);
   function analyze() {
     let url;
     try { url = new URL(input.trim()); }
-    catch { setResult({ ok: false, issues: ['Invalid URL format.'] }); return; }
+    catch { const r = { ok: false, issues: ['Invalid URL format.'] }; setResult(r); onResult('url', r); return; }
     const issues = [];
     if (url.protocol !== 'https:') issues.push('Not HTTPS — traffic may be intercepted.');
     if (url.hostname.includes('xn--')) issues.push('Punycode hostname — possible homograph attack.');
@@ -113,7 +126,9 @@ function UrlSafety() {
     if (url.port && !['443', '80', ''].includes(url.port)) issues.push(`Non-standard port ${url.port}.`);
     if (url.username || url.password) issues.push('Embedded credentials in URL.');
     if (url.pathname.includes('..')) issues.push('Path traversal sequence detected.');
-    setResult({ ok: issues.length === 0, issues });
+    const r = { ok: issues.length === 0, issues, url: url.toString() };
+    setResult(r);
+    onResult('url', r);
   }
   return (
     <GlassCard>
@@ -130,8 +145,7 @@ function UrlSafety() {
   );
 }
 
-
-function EndpointCheck() {
+function EndpointCheck({ onResult }) {
   const [input, setInput] = useState('');
   const [authorized, setAuthorized] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -153,14 +167,18 @@ function EndpointCheck() {
       });
       const headers = {};
       response.headers.forEach((value, key) => { headers[key] = value; });
-      setResult({
+      const next = {
         finalUrl: response.url, status: response.status, ok: response.ok,
         redirected: response.redirected, elapsed: Math.round(performance.now() - started), headers,
-      });
+      };
+      setResult(next);
+      onResult('endpoint', { ...next, audit: analyzeSecurityHeaders(headers) });
     } catch (err) {
-      setError(err?.name === 'AbortError'
+      const msg = err?.name === 'AbortError'
         ? 'Request timed out after 8 seconds. The target may be slow or unreachable.'
-        : 'The target blocked browser reads (CORS) or was unreachable, so no header data could be verified.');
+        : 'The target blocked browser reads (CORS) or was unreachable, so no header data could be verified.';
+      setError(msg);
+      onResult('endpoint', { error: msg, target: target.toString() });
     } finally {
       window.clearTimeout(timer);
       setBusy(false);
@@ -201,17 +219,53 @@ function EndpointCheck() {
   );
 }
 
+function SecurityReport({ report }) {
+  const hasData = useMemo(() => Object.values(report).some(Boolean), [report]);
+  function download() {
+    const payload = {
+      generatedAt: new Date().toISOString(),
+      scope: 'Client-side defensive checks performed in AETHER AI Cyber Lab',
+      disclaimer: 'Authorized use only. Browser-based checks are not a substitute for a full security assessment. Missing headers in a CORS-restricted response are not proof of vulnerability.',
+      results: report,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'aether-security-report.json';
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+  return (
+    <GlassCard>
+      <h3 style={{ marginBottom: 8 }}>Security report</h3>
+      <p className="muted" style={{ fontSize: '.82rem' }}>Exports the results you generated in this session. No data is fabricated or sent anywhere.</p>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
+        <button type="button" className="btn btn-primary btn-sm" onClick={download} disabled={!hasData}>
+          <Icon name="download" size={14} /> Export report
+        </button>
+      </div>
+      <p className="muted" style={{ fontSize: '.72rem', marginTop: 8 }}>
+        {hasData ? 'Ready: includes available tool results from this session.' : 'Run any tool above to include its result in the report.'}
+      </p>
+    </GlassCard>
+  );
+}
+
 export default function CyberLab() {
+  const [report, setReport] = useState({ password: null, hash: null, jwt: null, url: null, endpoint: null });
+  function onResult(key, value) { setReport((current) => ({ ...current, [key]: value })); }
   return (
     <div className="page page-transition">
       <PageHeader icon="shield" title="Cyber Lab" subtitle="Defensive security utilities that run entirely in your browser."
         note="Authorized use only · no scanning or unauthorized testing" />
       <div className="grid">
-        <PasswordStrength />
-        <HashTool />
-        <JwtDecoder />
-        <UrlSafety />
-        <EndpointCheck />
+        <PasswordStrength onResult={onResult} />
+        <HashTool onResult={onResult} />
+        <JwtDecoder onResult={onResult} />
+        <UrlSafety onResult={onResult} />
+        <EndpointCheck onResult={onResult} />
+        <SecurityReport report={report} />
       </div>
     </div>
   );
