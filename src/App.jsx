@@ -5,6 +5,7 @@ import Notifications from './components/Notifications.jsx';
 import InstallApp from './components/InstallApp.jsx';
 import ContextPanel from './components/ContextPanel.jsx';
 import Home from './pages/Home.jsx';
+const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
 import ThemeBackground from './components/ThemeBackground.jsx';
 const SearchChats = lazy(() => import('./pages/SearchChats.jsx'));
 const Explore = lazy(() => import('./pages/Explore.jsx'));
@@ -166,6 +167,7 @@ function AppContent() {
       case 'business': return <Business />;
       case 'library': return <Library />;
       case 'saved': return <Saved />;
+      case 'dashboard': return <Dashboard onStartChat={startChatWithPrompt} />;
       case 'history': return <History />;
       case 'skills': return <Skills />;
       case 'owner-admin': return <OwnerAdmin />;
