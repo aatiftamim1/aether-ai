@@ -9,6 +9,7 @@ import {
   pinConversation, archiveConversation, deriveConversationTitle, notifyConversationsChanged,
 } from '../services/chatService.js';
 import { runAgent } from '../services/agentRuntime.js';
+import { streamChat } from '../services/llm.js';
 import { linkAttachmentToMessage, readAttachmentContent, deleteAttachment, uploadAttachment, createSignedDownloadUrl } from '../services/attachmentService.js';
 import { generateImage } from '../services/imageService.js';
 import { getDefaultAgent, listAgents } from '../services/agentService.js';
@@ -290,18 +291,30 @@ export default function Home({ model, onModelChange, initialPrompt = '', onPromp
       }
       let temperature;
       try { const s = JSON.parse(localStorage.getItem('aether.settings') || '{}'); if (typeof s.temperature === 'number') temperature = s.temperature; } catch { /* ignore */ }
-      // Real agent mode: provider tool-calling + multi-step real tool execution.
-      const finalUser = chatMessages[chatMessages.length - 1];
-      const goal = typeof finalUser?.content === 'string' ? finalUser.content : (finalUser?.content || []).filter((x) => x?.type === 'text').map((x) => x.text).join('\n');
-      const historyForAgent = chatMessages.slice(0, -1);
-      await runAgent({
-        goal, history: historyForAgent, model, agent, temperature, signal: controller.signal, attachments: allAttachments, webSearch, workflow,
-        onEvent: () => { /* real tool events handled inside agent runtime; no fake success */ },
-      }).then(async (result) => {
+      // Normal assistant turns stream token-by-token. Explicit tool-enabled agents
+      // and workflow runs retain the bounded multi-step tool runtime.
+      const useAgentTools = Boolean(workflow) || (Array.isArray(agent?.tools) && agent.tools.length > 0);
+      if (!useAgentTools) {
+        const full = await streamChat({
+          messages: chatMessages, model, webSearch, temperature, signal: controller.signal,
+          onToken: (_token, accumulated) => {
+            setMessages((cur) => cur.map((m) => (m.id === aiId ? { ...m, content: accumulated } : m)));
+          },
+        });
+        setMessages((cur) => cur.map((m) => (m.id === aiId ? { ...m, content: full } : m)));
+        if (aiId) await updateMessage(c.id, aiId, { content: full });
+      } else {
+        const finalUser = chatMessages[chatMessages.length - 1];
+        const goal = typeof finalUser?.content === 'string' ? finalUser.content : (finalUser?.content || []).filter((x) => x?.type === 'text').map((x) => x.text).join('\n');
+        const historyForAgent = chatMessages.slice(0, -1);
+        const result = await runAgent({
+          goal, history: historyForAgent, model, agent, temperature, signal: controller.signal, attachments: allAttachments, webSearch, workflow,
+          onEvent: () => { /* real tool events handled inside agent runtime; no fake success */ },
+        });
         const full = result?.content || '';
         setMessages((cur) => cur.map((m) => (m.id === aiId ? { ...m, content: full } : m)));
         if (aiId) await updateMessage(c.id, aiId, { content: full });
-      });
+      }
     } catch (e) {
       void updateMessage(c.id, aiId, { content: `[Error] ${e?.message || e}`, error: true });
       setMessages((cur) => cur.map((m) => (m.id === aiId ? { ...m, content: `[Error] ${e?.message || e}`, error: true } : m)));
