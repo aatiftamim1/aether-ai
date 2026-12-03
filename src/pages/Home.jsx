@@ -603,9 +603,9 @@ export default function Home({ model, onModelChange, initialPrompt = '', onPromp
               <button className="btn btn-sm btn-outline" onClick={() => setGlowIntensity((value) => Math.max(10, value - 5))}>- Glow</button>
             </div>
             <MagicReveal className="welcome-shell">
-              <section className="welcome" aria-label="AETHER AI launcher">
+              <section className="welcome" aria-label="AETHER AI chat">
                 <span className="welcome-mark spirit-avatar magic-glow"><Icon name="sparkles" size={26} /></span>
-                <h1 className="welcome-title">AETHER AI</h1>
+                <h1 className="welcome-title">How can I help you today?</h1>
                 <p className="welcome-subtitle">Choose a realm of creation, or start with a conversation.</p>
               </section>
             </MagicReveal>
