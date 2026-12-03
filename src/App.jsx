@@ -167,14 +167,12 @@ function AppContent() {
       case 'business': return <Business />;
       case 'library': return <Library />;
       case 'saved': return <Saved />;
-      ;
       case 'dashboard': return <Dashboard onStartChat={startChatWithPrompt} />;
       case 'history': return <History />;
       case 'skills': return <Skills />;
       case 'owner-admin': return <OwnerAdmin />;
       case 'themes': return <Themes />;
       case 'settings': return <Settings model={model} onModelChange={setModel} />;
-      case 'dashboard':
       case 'home':
       case 'chat': return <Home key={chatKey} model={model} onModelChange={setModel} initialPrompt={initialPrompt} onPromptConsumed={consumeInitialPrompt} />;
       default: return <Home key={chatKey} model={model} onModelChange={setModel} initialPrompt={initialPrompt} onPromptConsumed={consumeInitialPrompt} />;
