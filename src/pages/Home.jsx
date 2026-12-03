@@ -39,6 +39,10 @@ export default function Home({ model, onModelChange, initialPrompt = '', onPromp
   const streamingRef = useRef(streaming);
   const agentsRef = useRef([]);
   const [savedFlash, setSavedFlash] = useState(false);
+  const [coreActive, setCoreActive] = useState(true);
+  const [particleCount, setParticleCount] = useState(80);
+  const [glowIntensity, setGlowIntensity] = useState(55);
+  const [animationSpeed, setAnimationSpeed] = useState(1);
   const [recentError, setRecentError] = useState('');
   const [opening, setOpening] = useState(false);
   const [agent, setAgent] = useState(null);
@@ -587,6 +591,22 @@ export default function Home({ model, onModelChange, initialPrompt = '', onPromp
             <div className="skeleton skeleton-line short" aria-hidden="true" />
           </div>
         ) : empty ? (
+          <div className="aether-launcher">
+            <div className="aether-core" style={{display:'block'}} aria-hidden="true" role="status"
+              data-width={window.innerWidth} data-height={window.innerHeight}
+              data-particles={particleCount} data-glow={glowIntensity} data-speed={animationSpeed} />
+            <div className="core-controls" style={{marginTop:16,textAlign:'center'}}>
+              <button className="btn btn-sm btn-outline" onClick={() => setParticleCount(c=>Math.max(20,c+5))}>+ Particles</button>
+              <button className="btn btn-sm btn-outline" onClick={() => setParticleCount(c=>Math.max(20,c-5))}>- Particles</button>
+              <span style={{margin:0 12px}}>·</span>
+              <button className="btn btn-sm btn-outline" onClick={() => setGlowIntensity(c=>Math.min(80,c+5))}>+ Glow</button>
+              <button className="btn btn-sm btn-outline" onClick={() => setGlowIntensity(c=>Math.max(10,c-5))}>- Glow</button>
+            </div>
+            <p className="muted" style={{fontSize:'.76rem',marginTop:8,textAlign:'center'}}>
+              AETHER AI
+            </p>
+          </div>
+          {empty ? (
           <MagicReveal className="welcome-shell">
             <section className="welcome" aria-label="AETHER AI chat">
               <span className="welcome-mark spirit-avatar magic-glow"><Icon name="sparkles" size={26} /></span>
@@ -594,6 +614,25 @@ export default function Home({ model, onModelChange, initialPrompt = '', onPromp
               <p className="welcome-subtitle">Ask anything. Your conversation starts here.</p>
             </section>
           </MagicReveal>
+        ) : (
+          <div className="chat-inner">
+            <div className="launcher-grid" style={{marginTop:32,display:'grid',gridTemplateColumns:'repeat(auto-fill',minmax(240px,1fr))',gap:24,padding:24}}>
+              <a href="#/chat" className="launcher-card" style={{cursor:'pointer',background:'var(--glass)',border:'1px solid var(--border)',borderRadius:20;padding:24px,transition:'transform .2s ease,box-shadow .2s ease'}}" onMouseOver=this.style.transform='translateY(-4px)' onMouseOut=this.style.transform='translateY(0)'>
+                <div style={{fontSize:32,marginBottom:12,display:'block'}}><Icon name="message" size={20}/></Icon></div>
+                <div><div style={{fontSize:14,fontWeight:600,color:'var(--text)',marginBottom:4}}>Chat</div><div style={{fontSize:12,color:'var(--muted)',lineHeight:1.4}}>AI conversations with streaming responses</div></div>
+              </a>
+              <a href="#/agents" className="launcher-card" style={{cursor:'pointer'}}><Icon name="bot" size={20}/> <div style={{fontSize:14,fontWeight:600,color:'var(--text)',marginBottom:4}}>Agents</div><div style={{fontSize:12,color:'var(--muted)',lineHeight:1.4}}>Create and manage custom AI agents</div></a>
+              <a href="#/software-studio" className="launcher-card" style={{cursor:'pointer'}}><Icon name="code" size={20}/> <div style={{fontSize:14,fontWeight:600,color:'var(--text)',marginBottom:4}}>Software Studio</div><div style={{fontSize:12,color:'var(--muted)',lineHeight:1.4}}>Code generation and editing</div></a>
+              <a href="#/website-builder" className="launcher-card" style={{cursor:'pointer'}}><Icon name="globe" size={20}/> <div style={{fontSize:14,fontWeight:600,color:'var(--text)',marginBottom:4}}>Website Builder</div><div style={{fontSize:12,color:'var(--muted)',lineHeight:1.4}}>Build responsive websites</div></a>
+              <a href="#/app-builder" className="launcher-card" style={{cursor:'pointer'}}><Icon name="layout" size={20}/> <div style={{fontSize:14,fontWeight:600,color:'var(--text)',marginBottom:4}}>App Builder</div><div style={{fontSize:12,color:'var(--muted)',lineHeight:1.4}}>Prototype interactive applications</div></a>
+              <a href="#/projects" className="launcher-card" style={{cursor:'pointer'}}><Icon name="folder" size={20}/> <div style={{fontSize:14,fontWeight:600,color:'var(--text)',marginBottom:4}}>Projects</div><div style={{fontSize:12,color:'var(--muted)',lineHeight:1.4}}>Organize and manage projects</div></a>
+              <a href="#/business" className="launcher-card" style={{cursor:'pointer'}}><Icon name="chart" size={20}/> <div style={{fontSize:14,fontWeight:600,color:'var(--text)',marginBottom:4}}>Business</div><div style={{fontSize:12,color:'var(--muted)',lineHeight:1.4}}>Earnings ledger and business plans</div></a>
+              <a href="#/marketplace" className="launcher-card" style={{cursor:'pointer'}}><Icon name="store" size={20}/> <div style={{fontSize:14,fontWeight:600,color:'var(--text)',marginBottom:4}}>Marketplace</div><div style={{fontSize:12,color:'var(--muted)',lineHeight:1.4}}>Plugins and integrations</div></a>
+              <a href="#/themes" className="launcher-card" style={{cursor:'pointer'}}><Icon name="sparkles" size={20}/> <div style={{fontSize:14,fontWeight:600,color:'var(--text)',marginBottom:4}}>Themes</div><div style={{fontSize:12,color:'var(--muted)',lineHeight:1.4}}>Realms, palettes and launcher styles</div></a>
+              <a href="#/cyber-lab" className="launcher-card" style={{cursor:'pointer'}}><Icon name="shield" size={20}/> <div style={{fontSize:14,fontWeight:600,color:'var(--text)',marginBottom:4}}>Cyber Lab</div><div style={{fontSize:12,color:'var(--muted)',lineHeight:1.4}}>Security tools and analysis</div></a>
+              <a href="#/explore" className="launcher-card" style={{cursor:'pointer'}}><Icon name="compass" size={20}/> <div style={{fontSize:14,fontWeight:600,color:'var(--text)',marginBottom:4}}>Explore</div><div style={{fontSize:12,color:'var(--muted)',lineHeight:1.4}}>AI tools and utilities</div></a>
+            </div>
+          </div>
         ) : (
           <div className="chat-inner">
             {/* conversation title controls */}
