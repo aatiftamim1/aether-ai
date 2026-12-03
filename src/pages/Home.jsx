@@ -18,6 +18,7 @@ import { saveMessage } from '../services/savedService.js';
 import { getActiveMemoryContext } from '../services/memoryService.js';
 import { selectSkills, formatSkillContextMessage } from '../services/skillService.js';
 import { notify } from '../services/notify.js';
+import { recordAgentRun } from '../services/agentRunHistory.js';
 
 // Main dashboard: conversation-first, ChatGPT-clean + luxury fantasy.
 // PROJECT 2: real chat service + streaming + actions + persistence.
@@ -340,10 +341,13 @@ export default function Home({ model, onModelChange, initialPrompt = '', onPromp
         const full = result?.content || '';
         setMessages((cur) => cur.map((m) => (m.id === aiId ? { ...m, content: full } : m)));
         if (aiId) await updateMessage(c.id, aiId, { content: full });
+        void recordAgentRun({ agentId: agent?.id, agentName: agent?.name || 'Agent', goal: text, ok: true, steps: result?.steps || 0, toolCalls: Array.isArray(result?.toolResults) ? result.toolResults.length : 0 }).catch(() => {});
       }
     } catch (e) {
-      void updateMessage(c.id, aiId, { content: `[Error] ${e?.message || e}`, error: true });
-      setMessages((cur) => cur.map((m) => (m.id === aiId ? { ...m, content: `[Error] ${e?.message || e}`, error: true } : m)));
+      const errMsg = e?.message || String(e);
+      void updateMessage(c.id, aiId, { content: `[Error] ${errMsg}`, error: true });
+      setMessages((cur) => cur.map((m) => (m.id === aiId ? { ...m, content: `[Error] ${errMsg}`, error: true } : m)));
+      if (useAgentFlow) void recordAgentRun({ agentId: agent?.id, agentName: agent?.name || 'Agent', goal: text, ok: false, steps: 0, toolCalls: 0, error: errMsg }).catch(() => {});
     } finally { setStreaming(false); abortRef.current = null; }
   }, [model, agent, project]);
 

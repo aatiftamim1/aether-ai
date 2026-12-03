@@ -5,6 +5,7 @@ import {
   listAgents, createAgent, updateAgent, duplicateAgent, deleteAgent, setDefaultAgent,
   VOICES, AGENT_TOOLS, AGENT_MODELS,
 } from '../services/agentService.js';
+import { listAgentRuns } from '../services/agentRunHistory.js';
 
 // AI Agent Builder (Project 2) — local-first; Project 3 adds server persistence.
 function AgentForm({ agent, onSave, onCancel }) {
@@ -64,8 +65,21 @@ export default function Agents() {
   const [editing, setEditing] = useState(null); // null | 'new' | agent
   const [loadError, setLoadError] = useState('');
   const [busyAction, setBusyAction] = useState('');
+  const [runs, setRuns] = useState([]);
+  const [runsState, setRunsState] = useState('loading');
   const refresh = async () => { const rows = await listAgents(); setAgents(rows); return rows; };
   useEffect(() => { refresh().catch((e) => setLoadError(e?.message || 'Unable to load agents.')); }, []);
+  useEffect(() => {
+    let active = true;
+    listAgentRuns()
+      .then(({ userId, runs: rows }) => {
+        if (!active) return;
+        setRuns(rows);
+        setRunsState(userId ? 'ready' : 'signed-out');
+      })
+      .catch(() => { if (active) setRunsState('error'); });
+    return () => { active = false; };
+  }, []);
 
   async function onSave(data) {
     try {
@@ -125,6 +139,28 @@ export default function Agents() {
           ))}
         </div>
       )}
+
+      <GlassCard style={{ marginTop: 18 }}>
+        <div className="dashboard-section-head">
+          <div><h3>Recent agent runs</h3><p className="muted">Real execution summaries saved to your account.</p></div>
+        </div>
+        {runsState === 'loading' ? <p className="muted">Loading run history…</p> : null}
+        {runsState === 'signed-out' ? <p className="muted">Sign in to see account execution history.</p> : null}
+        {runsState === 'error' ? <p className="muted">Run history could not be loaded.</p> : null}
+        {runsState === 'ready' && runs.length === 0 ? <p className="muted">No agent runs recorded yet. Use <strong>Chat</strong> on an agent to start a real run.</p> : null}
+        {runs.length ? (
+          <div className="chat-list" style={{ marginTop: 10 }}>
+            {runs.slice(0, 10).map((run) => (
+              <div key={run.id} className="chat-row" style={{ cursor: 'default' }}>
+                <span className="badge" style={{ color: run.ok ? 'var(--accent)' : 'var(--danger)' }}>{run.ok ? 'ok' : 'error'}</span>
+                <span className="chat-title">{run.agentName}</span>
+                <span className="muted" style={{ fontSize: '.76rem' }}>{run.goal || 'No goal text'}</span>
+                <span className="muted" style={{ fontSize: '.72rem' }}>{run.steps} steps · {run.toolCalls} tool calls</span>
+              </div>
+            ))}
+          </div>
+        ) : null}
+      </GlassCard>
     </div>
   );
 }
