@@ -6,8 +6,10 @@ const settings = read('./Settings.jsx');
 const css = read('../styles/components.css');
 
 describe('settings persistence and mobile rows', () => {
-  it('saves every persisted preference when it changes', () => {
-    expect(settings).toContain('preferences: { notif, motion, glow, model, enterToSend, temperature }');
+  it('saves every persisted preference through the merge writer', () => {
+    expect(settings).toContain('await mergePreferences(');
+    expect(settings).toContain('{ notif, motion, glow, model, enterToSend, temperature },');
+    expect(settings).toContain('{ memoryEnabled: memory, userId }');
     expect(settings).toContain('}, [remoteReady, userId, memory, notif, motion, glow, model, enterToSend, temperature]);');
   });
 
