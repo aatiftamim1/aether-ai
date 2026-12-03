@@ -6,6 +6,7 @@ import { notify } from '../services/notify.js';
 import { supabaseConfigured } from '../services/supabase.js';
 import { streamChat } from '../services/llm.js';
 import { parseGeneratedProject } from '../services/projectGenerator.js';
+import { downloadZip } from '../services/zip.js';
 
 const storageKey = (mode) => `aether.softwareStudio.${mode}`;
 const WEBSITE_STARTER = [
@@ -217,7 +218,8 @@ ${active.content}`;
         action={
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             <button className="btn btn-primary btn-sm" onClick={runPreview}><Icon name="send" size={14} /> Preview</button>
-            <button className="btn btn-outline btn-sm" onClick={exportProject}><Icon name="download" size={14} /> Export</button>
+            <button className="btn btn-outline btn-sm" onClick={exportProject}><Icon name="download" size={14} /> Export HTML</button>
+            <button className="btn btn-outline btn-sm" onClick={() => downloadZip(files, 'aether-project.zip')}><Icon name="download" size={14} /> Export files</button>
             <button className="btn btn-outline btn-sm" onClick={saveToLibrary} disabled={saving}><Icon name="library" size={14} /> {saving ? 'Saving…' : 'Save to Library'}</button>
             <button className="btn btn-ghost btn-sm" onClick={snapshot}><Icon name="bookmark" size={14} /> Snapshot</button>
           </div>
