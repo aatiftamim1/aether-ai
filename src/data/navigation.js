@@ -46,7 +46,6 @@ export const NAVIGATION = [
       { id: 'themes', label: 'Themes & Launchers', icon: 'sparkles', route: 'themes' },
       { id: 'skills', label: 'Skills', icon: 'sparkles', route: 'skills' },
       { id: 'settings', label: 'Settings', icon: 'settings', route: 'settings' },
-      { id: 'launcher', label: 'Launcher', icon: 'sparks', route: 'launcher' },
       { id: 'owner-admin', label: 'Owner Admin', icon: 'crown', route: 'owner-admin' },
     ],
   },
