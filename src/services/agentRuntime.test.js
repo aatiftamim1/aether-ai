@@ -61,4 +61,21 @@ describe('runAgent step budget', () => {
     expect(names).not.toContain('memory');
     expect(names).toContain('calculator');
   });
+
+  it('keeps conversation history before the current goal', async () => {
+    mocks.agentChat.mockResolvedValueOnce({ choices: [{ message: { content: 'chronology ok' } }] });
+    await runAgent({
+      goal: 'current goal',
+      history: [
+        { role: 'user', content: 'earlier question' },
+        { role: 'assistant', content: 'earlier answer' },
+      ],
+      agent: { name: 'No tools', tools: [] },
+    });
+    const sent = mocks.agentChat.mock.calls[0][0].messages;
+    expect(sent[0]).toEqual({ role: 'user', content: 'earlier question' });
+    expect(sent[1]).toEqual({ role: 'assistant', content: 'earlier answer' });
+    expect(sent[2].role).toBe('user');
+    expect(sent[2].content).toContain('[Goal]\ncurrent goal');
+  });
 });
