@@ -6,6 +6,7 @@ import Icon from '../components/Icon.jsx';
 import { PageHeader, GlassCard } from '../components/GlassCard.jsx';
 import { MODELS } from '../data/navigation.js';
 import { supabase, supabaseConfigured } from '../services/supabase.js';
+import { mergePreferences } from '../services/userSettings.js';
 import { listMemories, createMemory, updateMemory, deleteMemory } from '../services/memoryService.js';
 import { notify } from '../services/notify.js';
 import { getPWAInstallState, promptPWAInstall, subscribePWAInstall } from '../services/pwaInstall.js';
@@ -114,16 +115,17 @@ export default function Settings({ model, onModelChange }) {
     if (!remoteReady || !userId || !supabase) return undefined;
     setSaveState('saving');
     const timer = setTimeout(async () => {
-      const { error } = await supabase.from('user_settings').upsert({
-        user_id: userId,
-        preferences: { notif, motion, glow, model, enterToSend, temperature },
-        memory_enabled: memory,
-      }, { onConflict: 'user_id' });
-      if (error) {
-        console.error('Unable to save account settings:', error.message);
-        setSaveState('error');
-      } else {
+      try {
+        // Merge only these keys so other modules (business ledger, plugins,
+        // appearance) keep their saved preferences.
+        await mergePreferences(
+          { notif, motion, glow, model, enterToSend, temperature },
+          { memoryEnabled: memory, userId }
+        );
         setSaveState('saved');
+      } catch (error) {
+        console.error('Unable to save account settings:', error?.message || error);
+        setSaveState('error');
       }
     }, 300);
     return () => clearTimeout(timer);
