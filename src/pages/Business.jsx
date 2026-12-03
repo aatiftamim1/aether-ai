@@ -8,6 +8,7 @@ import { listMemories } from '../services/memoryService.js';
 import { supabaseConfigured } from '../services/supabase.js';
 import { loadPreferences, mergePreferences } from '../services/userSettings.js';
 import { createEntry, normalizeEntries, summarizeLedger, toCsv } from '../services/businessLedger.js';
+import { createPlan, normalizePlans, PLAN_STATUSES } from '../services/businessPlans.js';
 import { notify } from '../services/notify.js';
 
 function today() { return new Date().toISOString().slice(0, 10); }
@@ -30,6 +31,10 @@ export default function Business() {
   const [ledgerError, setLedgerError] = useState('');
   const [form, setForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
+  const [plans, setPlans] = useState([]);
+  const [planForm, setPlanForm] = useState({ name: '', goal: '', budget: '', currency: 'USD', status: 'idea', note: '' });
+  const [planSaving, setPlanSaving] = useState(false);
+  const [planError, setPlanError] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -74,6 +79,7 @@ export default function Business() {
         }
         const stored = context.preferences?.business?.entries;
         setLedger(normalizeEntries(stored));
+        setPlans(normalizePlans(context.preferences?.business?.plans));
         setLedgerState('ready');
       } catch (loadError) {
         if (!active) return;
@@ -92,7 +98,7 @@ export default function Business() {
     setSaving(true);
     setLedgerError('');
     try {
-      await mergePreferences({ business: { entries: next } });
+      await mergePreferences({ business: { entries: next, plans } });
       setLedger(next);
       notify(message, 'success');
       return true;
@@ -117,6 +123,44 @@ export default function Business() {
   async function removeEntry(id) {
     if (!window.confirm('Delete this ledger entry from your account?')) return;
     await persist(ledger.filter((entry) => entry.id !== id), 'Entry deleted');
+  }
+
+  function setPlanField(key, value) { setPlanForm((current) => ({ ...current, [key]: value })); }
+
+  async function persistPlans(next, message) {
+    setPlanSaving(true);
+    setPlanError('');
+    try {
+      await mergePreferences({ business: { plans: next, entries: ledger } });
+      setPlans(next);
+      notify(message, 'success');
+      return true;
+    } catch (saveError) {
+      setPlanError(saveError?.message || 'Could not save the plan.');
+      return false;
+    } finally {
+      setPlanSaving(false);
+    }
+  }
+
+  async function addPlan(event) {
+    event.preventDefault();
+    let plan;
+    try { plan = createPlan(planForm); }
+    catch (validationError) { setPlanError(validationError.message); return; }
+    const next = normalizePlans([plan, ...plans]);
+    const saved = await persistPlans(next, 'Business plan saved to your account');
+    if (saved) setPlanForm({ name: '', goal: '', budget: '', currency: plan.currency, status: 'idea', note: '' });
+  }
+
+  async function removePlan(id) {
+    if (!window.confirm('Delete this business plan from your account?')) return;
+    await persistPlans(plans.filter((plan) => plan.id !== id), 'Plan deleted');
+  }
+
+  async function setPlanStatus(id, status) {
+    const next = normalizePlans(plans.map((plan) => plan.id === id ? { ...plan, status, updatedAt: new Date().toISOString() } : plan));
+    await persistPlans(next, 'Plan status updated');
   }
 
   function exportLedger() {
@@ -214,6 +258,68 @@ export default function Business() {
                 ))}
               </div>
             ) : null}
+          </>
+        ) : null}
+      </GlassCard>
+
+      <GlassCard style={{ marginBottom: 18 }}>
+        <div className="dashboard-section-head">
+          <div><h3>Business plans</h3><p className="muted">Saved planning projects in your account. No fabricated projections.</p></div>
+        </div>
+        {ledgerState === 'loading' ? <p className="muted">Loading plans…</p> : null}
+        {ledgerState === 'signed-out' ? <p className="muted" role="status">Sign in to save business plans.</p> : null}
+        {ledgerState === 'ready' ? (
+          <>
+            <form onSubmit={addPlan} style={{ marginTop: 8 }}>
+              <div className="form-grid-2">
+                <label className="field">Plan name
+                  <input className="input" required maxLength={120} value={planForm.name} onChange={(e) => setPlanField('name', e.target.value)} placeholder="Launch freelance service" />
+                </label>
+                <label className="field">Status
+                  <select className="input" value={planForm.status} onChange={(e) => setPlanField('status', e.target.value)}>
+                    {PLAN_STATUSES.map((s) => <option key={s} value={s}>{s.charAt(0).toUpperCase() + s.slice(1)}</option>)}
+                  </select>
+                </label>
+                <label className="field">Budget (optional)
+                  <input className="input" type="number" min="0" step="0.01" value={planForm.budget} onChange={(e) => setPlanField('budget', e.target.value)} placeholder="0.00" />
+                </label>
+                <label className="field">Currency
+                  <input className="input" maxLength={3} value={planForm.currency} onChange={(e) => setPlanField('currency', e.target.value.toUpperCase())} placeholder="USD" />
+                </label>
+              </div>
+              <label className="field">Goal
+                <textarea className="textarea" maxLength={500} rows={2} value={planForm.goal} onChange={(e) => setPlanField('goal', e.target.value)} placeholder="What this plan should achieve" />
+              </label>
+              <label className="field">Notes
+                <textarea className="textarea" maxLength={600} rows={2} value={planForm.note} onChange={(e) => setPlanField('note', e.target.value)} placeholder="Optional details" />
+              </label>
+              {planError ? <p role="alert" className="muted" style={{ color: 'var(--danger)', fontSize: '.8rem' }}>{planError}</p> : null}
+              <button className="btn btn-primary btn-sm" type="submit" disabled={planSaving}>{planSaving ? 'Saving…' : 'Save plan'}</button>
+            </form>
+
+            {plans.length ? (
+              <div className="chat-list" style={{ marginTop: 14 }}>
+                {plans.map((plan) => (
+                  <div key={plan.id} className="chat-row" style={{ cursor: 'default', alignItems: 'flex-start' }}>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                        <span className="badge">{plan.status}</span>
+                        <strong>{plan.name}</strong>
+                        {plan.budget !== null ? <span className="muted" style={{ fontSize: '.76rem' }}>{formatMoney(plan.budget, plan.currency)}</span> : null}
+                      </div>
+                      {plan.goal ? <p className="muted" style={{ fontSize: '.8rem', marginTop: 4 }}>{plan.goal}</p> : null}
+                      {plan.note ? <p className="muted" style={{ fontSize: '.74rem', marginTop: 2 }}>{plan.note}</p> : null}
+                    </div>
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      <select className="input" style={{ width: 110, padding: '4px 8px' }} value={plan.status} aria-label={'Status for ' + plan.name} onChange={(e) => void setPlanStatus(plan.id, e.target.value)}>
+                        {PLAN_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+                      </select>
+                      <button type="button" className="btn btn-ghost btn-sm" aria-label={'Delete plan ' + plan.name} onClick={() => void removePlan(plan.id)}><Icon name="trash" size={14} /></button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : <p className="muted" style={{ marginTop: 10 }}>No plans yet. Add a plan to track goals and budgets.</p>}
           </>
         ) : null}
       </GlassCard>
