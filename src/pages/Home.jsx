@@ -377,7 +377,18 @@ export default function Home({ model, onModelChange, initialPrompt = '', onPromp
         catch (e) { setMessages((cur) => [...cur, { id: `attach-err-${Date.now()}`, role: 'ai', content: `[Attachment link failed] ${e?.message || 'unknown'}. Message and uploaded file preserved.`, error: true }]); }
       }
       if (opts.imageGen) { await runImageGeneration(c, text); return; }
-      await runAssistant(c, hist, { webSearch: !!opts.webSearch, workflow: opts.workflow || null });
+      // Send AI response through SSE stream with real-time token display
+      let accumulated = '';
+      const onToken = (tokenText, full) => {
+        accumulated = full;
+        setMessages((cur) => cur.map((m) => m.id === aiId ? { ...m, content: accumulated } : m));
+      };
+      const streamResult = await streamChat({
+        messages: hist,
+        model,
+        webSearch: !!opts.webSearch,
+        onToken,
+      });
     } catch (e) {
       setMessages((cur) => [...cur, { id: `error-${Date.now()}`, role: 'ai', content: `[Backend error] ${e?.message || 'Unable to save this message.'}`, error: true }]);
     }
