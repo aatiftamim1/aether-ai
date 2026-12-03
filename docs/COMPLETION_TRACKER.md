@@ -34,26 +34,18 @@ UI-only or test-only work is **Partial**.
 | Responsive layouts and PWA | Preserved; branch checks and Pages preview green |
 
 ## Delivery log
-
+| 115a422c | Route Dashboard as a real workspace with start-chat action |
+| bac7be82 | Security hardening: ZIP path traversal and CSV formula injection |
+| fe4b240e | Tracker refresh |
+| e86c51a5 | Persist and display real agent execution history |
+| 7a8ca157 | Add saved business plans persisted per account |
+| baf05f0a | Add exportable session security report to Cyber Lab |
 | Commit | Change |
 | ------ | ------ |
 | 52f44ac8 | Fix agent conversation chronology |
 | f48c707f | Regression test for chronology |
 | 572d0479 | Stream standard assistant conversations |
 | 6a3d5f63 | Fantasy realms, palette modes, duplicate gallery removed |
-| 1aa6ac02 | Remove file-reader artifact from sources |
-| 7e75ec8e | Authorized Cyber Lab endpoint and header checks |
-| 45716654 | Persisted Business ledger and safe settings merge |
-| 97e5d4b6 | Decimal amount rounding without float drift |
-| 4d42adff | Per-account plugin registry and connection status |
-| 823554be | Cross-device appearance sync |
-| 868f9003 | Settings persistence test updated for merge writer |
-| be3e66fc | Whole-project generation from validated JSON |
-| 10bf5f22 | Real project ZIP export |
-| 365757d4 | Agent selection and Chat action wired to the runtime |
-| ca335ee4 | Dashboard real account identity and usage totals |
-| bac7be82 | Security hardening: ZIP path traversal and CSV formula injection |
-| fe4b240e | Tracker refresh |
 | 115a422c | Route Dashboard as a real workspace with start-chat action |
 
 ## Latest verification
