@@ -10,9 +10,14 @@ export function normalizeCurrency(value) {
 }
 
 export function parseAmount(value) {
-  const amount = Number(String(value === null || value === undefined ? '' : value).replace(/[,\s]/g, ''));
-  if (!Number.isFinite(amount) || amount <= 0) throw new Error('Enter an amount greater than zero.');
-  return Math.round(amount * 100) / 100;
+  const text = String(value === null || value === undefined ? '' : value).replace(/[,\s]/g, '');
+  if (!/^\d+(\.\d+)?$/.test(text)) throw new Error('Enter an amount greater than zero.');
+  const parts = text.split('.');
+  const centsText = (parts[1] || '') + '00';
+  let cents = Number(parts[0]) * 100 + Number(centsText.slice(0, 2));
+  if (Number(centsText.charAt(2) || '0') >= 5) cents += 1;
+  if (!Number.isSafeInteger(cents) || cents <= 0) throw new Error('Enter an amount greater than zero.');
+  return cents / 100;
 }
 
 export function normalizeDate(value) {
