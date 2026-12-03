@@ -96,7 +96,8 @@ export async function runAgent({ goal, history = [], model, agent = null, temper
     'Use available tools. Do not request unsupported capabilities. Keep provider keys/secrets out of output.',
     workflow ? `[Workflow]\n${workflow}\n[End workflow]` : '',
   ].filter(Boolean).join('\n');
-  const messages = [{ role: 'user', content: `[Agent instructions]\n${sys}\n[End agent instructions]\n\n[Goal]\n${goal}` }, ...history.filter((m) => (m.role === 'user' || m.role === 'assistant') && String(m.content || '').trim()).map((m) => ({ role: m.role, content: m.content }))];
+  const priorMessages = history.filter((m) => (m.role === 'user' || m.role === 'assistant') && String(m.content || '').trim()).map((m) => ({ role: m.role, content: m.content }));
+  const messages = [...priorMessages, { role: 'user', content: `[Agent instructions]\n${sys}\n[End agent instructions]\n\n[Goal]\n${goal}` }];
   // A saved custom agent's model actually controls provider routing. Fall back
   // to the composer model only when no agent-specific model is set.
   const modelToUse = agent?.model || model;
