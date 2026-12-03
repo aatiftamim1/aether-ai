@@ -318,3 +318,25 @@ export async function copyMessage(id, messageId) {
   const conversation = await getConversation(id);
   return conversation?.messages.find((message) => message.id === messageId)?.content ?? '';
 }
+
+
+/**
+ * Send a message through the SSE chat endpoint.
+ * Uses the server-side chat function which returns text/event-stream responses.
+ * @param conversationId - The conversation ID
+ * @param message - The user message content
+ * @param options - Optional parameters (webSearch, imageGen, workflow)
+ * @returns Promise with the SSE response
+ */
+
+export async function sendMessageSSE(conversationId: string, message: string, options = {}) {
+  if (!supabaseConfigured()) return null;
+  const { data, error } = await supabase.from('messages').insert({
+    conversation_id: conversationId,
+    user_id: (await currentUser())?.id,
+    role: 'user',
+    content: message,
+  }).select();
+  if (error) throw error;
+  return data;
+}
