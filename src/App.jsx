@@ -167,6 +167,7 @@ function AppContent() {
       case 'business': return <Business />;
       case 'library': return <Library />;
       case 'saved': return <Saved />;
+      case 'launcher': return <Launcher />;
       case 'dashboard': return <Dashboard onStartChat={startChatWithPrompt} />;
       case 'history': return <History />;
       case 'skills': return <Skills />;
