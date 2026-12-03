@@ -29,6 +29,7 @@ import { AuthGate } from './components/AuthPanel.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import { useEdgeSwipe } from './hooks/useEdgeSwipe.js';
 import { loadAppearance, applyAppearance } from './services/appearanceService.js';
+import { pullAccountAppearance, queueAppearancePush } from './services/appearanceSync.js';
 
 function useHashRoute() {
   const [hash, setHash] = useState(() => location.hash || '#/home');
@@ -61,9 +62,18 @@ function AppContent() {
   const [sessionContext, setSessionContext] = useState(null);
   const [appearance, setAppearance] = useState(loadAppearance);
 
-  useEffect(() => { setAppearance(applyAppearance(loadAppearance())); }, []);
   useEffect(() => {
-    const onAppearance = (event) => setAppearance(applyAppearance(event.detail || loadAppearance()));
+    setAppearance(applyAppearance(loadAppearance()));
+    // AuthGate mounts this only for a signed-in session, so this is a real
+    // account preference pull. Failures leave the local theme untouched.
+    pullAccountAppearance().catch(() => {});
+  }, []);
+  useEffect(() => {
+    const onAppearance = (event) => {
+      const next = applyAppearance(event.detail || loadAppearance());
+      setAppearance(next);
+      if (event.detail) queueAppearancePush(next);
+    };
     window.addEventListener('aether:appearance', onAppearance);
     return () => window.removeEventListener('aether:appearance', onAppearance);
   }, []);

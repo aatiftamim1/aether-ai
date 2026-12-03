@@ -17,6 +17,7 @@ export const DEFAULT_APPEARANCE = {
   fontPairing: 'cinzel-jakarta',
   density: 'comfortable',
   reducedMotion: false,
+  updatedAt: 0,
   favorites: ['mystic-purple', 'classic-arcane-sidebar'],
   customPresets: [],
   // Navigation & gestures (existing persistence extended)
@@ -153,4 +154,4 @@ export function applyAppearance(state) {
   return a;
 }
 
-export function persistAppearance(next) { const applied = applyAppearance(next); saveAppearance(applied); window.dispatchEvent(new CustomEvent('aether:appearance', { detail: applied })); return applied; }
+export function persistAppearance(next) { const applied = applyAppearance({ ...next, updatedAt: Date.now() }); saveAppearance(applied); window.dispatchEvent(new CustomEvent('aether:appearance', { detail: applied })); return applied; }
