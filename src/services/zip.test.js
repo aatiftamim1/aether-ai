@@ -22,6 +22,16 @@ describe('zip export', () => {
     expect(text).toContain('<h1>Hello</h1>');
   });
 
+  it('strips directory traversal from archive entry names', () => {
+    const bytes = buildZip([
+      { name: '../../etc/passwd.html', content: 'x' },
+      { name: 'index.html', content: 'y' },
+    ]);
+    const text = new TextDecoder().decode(bytes);
+    expect(text).toContain('passwd.html');
+    expect(text).not.toContain('../');
+  });
+
   it('refuses an empty archive', () => {
     expect(() => buildZip([])).toThrow(/No files/);
     expect(() => buildZip([{ name: '   ', content: 'x' }])).toThrow(/No files/);

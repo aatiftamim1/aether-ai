@@ -24,10 +24,15 @@ export function crc32(bytes) {
   return (crc ^ 0xFFFFFFFF) >>> 0;
 }
 
+function safeEntryName(value) {
+  const base = String(value || '').replace(/\\/g, '/').split('/').filter(Boolean).pop() || '';
+  return base.replace(/[\u0000-\u001F<>:"|?*]/g, '-').trim().slice(0, 200);
+}
+
 export function buildZip(files) {
   const entries = (Array.isArray(files) ? files : [])
     .map((file) => ({
-      name: String((file && file.name) || '').trim(),
+      name: safeEntryName(file && file.name),
       data: encoder.encode(String((file && file.content) || '')),
     }))
     .filter((entry) => entry.name);

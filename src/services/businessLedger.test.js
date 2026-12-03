@@ -56,5 +56,7 @@ describe('businessLedger', () => {
     expect(csv.split('\n')[0]).toBe('Date,Kind,Label,Amount,Currency,Note');
     expect(csv).toContain('"Client ""A"""');
     expect(csv).toContain('2026-02-01,income,"Client ""A"""');
+    const injected = toCsv([createEntry({ kind: 'expense', label: '=HYPERLINK("http://x")', amount: '1', currency: 'usd', date: '2026-02-02' })]);
+    expect(injected).toContain("'=HYPERLINK");
   });
 });

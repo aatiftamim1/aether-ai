@@ -90,7 +90,9 @@ export function summarizeLedger(entries) {
 }
 
 function csvCell(value) {
-  const text = String(value === null || value === undefined ? '' : value);
+  let text = String(value === null || value === undefined ? '' : value);
+  // Neutralise spreadsheet formula injection before quoting.
+  if (/^[=+\-@\t\r]/.test(text)) text = "'" + text;
   return /[",\n\r]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
 }
 
