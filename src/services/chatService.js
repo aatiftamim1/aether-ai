@@ -235,6 +235,16 @@ export async function searchConversations(query) {
 }
 
 export async function addMessage(id, message) {
+
+/**
+ * Send a message through the SSE chat endpoint.
+ * Uses the server-side chat function which returns text/event-stream responses.
+ * @param conversationId - The conversation ID
+ * @param message - The user message content
+ * @param options - Optional parameters (webSearch, imageGen, workflow)
+ * @returns Promise with the SSE response
+ */
+
   const safeMessage = { ...message, attachments: sanitizeAttachmentMetadata(message.attachments) };
   if (transientConversations.has(id)) {
     const conversation = transientConversations.get(id);
