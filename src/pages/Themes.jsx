@@ -1,7 +1,8 @@
+successfully downloaded text file (SHA: a0ae4c222499c6c97332b3b310f59c8988986087)
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '../components/Icon.jsx';
 import { GlassCard, PageHeader } from '../components/GlassCard.jsx';
-import { THEMES, LAUNCHERS, loadAppearance, persistAppearance, DEFAULT_APPEARANCE } from '../services/appearanceService.js';
+import { THEMES, LAUNCHERS, REALMS, PALETTE_MODES, loadAppearance, persistAppearance, DEFAULT_APPEARANCE } from '../services/appearanceService.js';
 import { THEME_ARTWORK } from '../data/themeArtwork.js';
 
 function Toggle({ label, on, onChange }) { return <label className="switch-row"><span>{label}</span><button type="button" className={`switch ${on ? 'on' : ''}`} aria-pressed={on} onClick={() => onChange(!on)} /></label>; }
@@ -40,6 +41,14 @@ export default function Themes() {
     update({ favorites: current.includes(id) ? current.filter((x) => x !== id) : [...current, id] });
   }
 
+  function setPaletteMode(id) {
+    const mode = PALETTE_MODES.find((m) => m.id === id);
+    if (!mode) return;
+    const current = THEMES.find((t) => t.id === a.theme);
+    const themeId = current?.mode === mode.tone ? a.theme : (THEMES.find((t) => t.mode === mode.tone)?.id || a.theme);
+    update({ theme: themeId, accent: '', presentation: mode.presentation });
+  }
+
   function savePreset() {
     const name = presetName.trim(); if (!name) return;
     const preset = { name, createdAt: new Date().toISOString(), appearance: { ...a } };
@@ -66,6 +75,20 @@ export default function Themes() {
         <div className="preview-info"><strong>{launcher.name}</strong><p>Active workspace: <code>{launcher.kind}</code>. Session state is preserved on switch.</p></div>
       </GlassCard>
 
+      <GlassCard style={{ marginBottom: 14 }}>
+        <h3>Realms & palette modes</h3>
+        <p className="muted">Four visual realms over the 20 palettes, in luxury or colour-forward presentation.</p>
+        <div className="theme-mode-filters" role="group" aria-label="Palette mode" style={{ marginBottom: 10 }}>
+          {PALETTE_MODES.map((m) => (
+            <button key={m.id} type="button" className={a.presentation === m.presentation && (THEMES.find((t) => t.id === a.theme)?.mode === m.tone) ? 'active' : ''} aria-pressed={a.presentation === m.presentation && (THEMES.find((t) => t.id === a.theme)?.mode === m.tone)} onClick={() => setPaletteMode(m.id)}>{m.name}</button>
+          ))}
+        </div>
+        <div className="form-grid-2">
+          <label className="field">Realm <select className="input" value={a.realm || 'dark'} onChange={(e) => update({ realm: e.target.value })}>{REALMS.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
+          <label className="field">Presentation <select className="input" value={a.presentation || 'luxury'} onChange={(e) => update({ presentation: e.target.value })}><option value="luxury">Luxury (restrained)</option><option value="color">Color (saturated)</option></select></label>
+        </div>
+      </GlassCard>
+
       <section className="theme-gallery-section">
         <div className="theme-gallery-heading">
           <div><h3>Theme gallery</h3><p className="muted">Choose a palette with its own atmosphere and wallpaper.</p></div>
@@ -83,7 +106,7 @@ export default function Themes() {
                 </span>
                 <span className="theme-card-copy"><strong>{t.name}</strong><small>{t.mode === 'dark' ? 'Dark theme' : 'Light theme'}</small></span>
               </button>
-              <span className="theme-actions"><button type="button" className="mini-btn" aria-label={`Favorite ${t.name}`} onClick={() => toggleFavorite('theme', t.id)}><Icon name="star" size={13} /></button><button type="button" className="btn btn-ghost btn-sm" onClick={() => update({ theme: t.id, accent: '' })}>Apply</button></span>
+              <span className="theme-actions"><button type="button" className="mini-btn" aria-label={`Favorite ${t.name}`} onClick={() => toggleFavorite(t.id)}><Icon name="star" size={13} /></button><button type="button" className="btn btn-ghost btn-sm" onClick={() => update({ theme: t.id, accent: '' })}>Apply</button></span>
             </article>
           ))}
         </div>
@@ -121,21 +144,6 @@ export default function Themes() {
         <label className="field">Edge trigger width <input type="range" min="8" max="80" value={a.edgeWidth} onChange={(e) => update({ edgeWidth: Number(e.target.value) })} /><span className="muted">{a.edgeWidth}px</span></label>
         <label className="field">Swipe sensitivity <input type="range" min="10" max="100" value={a.swipeSensitivity} onChange={(e) => update({ swipeSensitivity: Number(e.target.value) })} /><span className="muted">{a.swipeSensitivity}%</span></label>
       </GlassCard>
-
-      <section>
-        <h3>20 visual themes</h3>
-        <div className="theme-gallery">
-          {filteredThemes.map((t) => (
-            <article key={t.id} className={`theme-card ${a.theme === t.id ? 'active' : ''}`} style={{ '--theme-bg': t.bg, '--theme-surface': t.surface, '--theme-accent': t.accent, '--theme-secondary': t.secondary }}>
-              <button type="button" className="theme-apply-main" onClick={() => update({ theme: t.id, accent: '' })} aria-pressed={a.theme === t.id}>
-                <span className="theme-swatches"><i style={{ background: t.bg }} /><i style={{ background: t.surface }} /><i style={{ background: t.accent }} /><i style={{ background: t.secondary }} /></span>
-                <strong>{t.name}</strong><small>{t.mode}</small>
-              </button>
-              <span className="theme-actions"><button type="button" className={`mini-btn ${(a.favorites || []).includes(t.id) ? 'active' : ''}`} aria-label={`${(a.favorites || []).includes(t.id) ? 'Unfavorite' : 'Favorite'} ${t.name}`} aria-pressed={(a.favorites || []).includes(t.id)} onClick={() => toggleFavorite(t.id)}><Icon name="star" size={13} /></button><button type="button" className="btn btn-ghost btn-sm" onClick={() => update({ theme: t.id, accent: '' })}>Apply</button></span>
-            </article>
-          ))}
-        </div>
-      </section>
 
       <section style={{ marginTop: 18 }}>
         <h3>20 workspace launchers</h3>
