@@ -55,6 +55,6 @@ describe('businessLedger', () => {
     const csv = toCsv(entries);
     expect(csv.split('\n')[0]).toBe('Date,Kind,Label,Amount,Currency,Note');
     expect(csv).toContain('"Client ""A"""');
-    expect(csv).toContain('"2026-02-01","income"');
+    expect(csv).toContain('2026-02-01,income,"Client ""A"""');
   });
 });
