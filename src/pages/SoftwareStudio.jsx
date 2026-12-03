@@ -5,6 +5,7 @@ import { uploadLibraryFile } from '../services/libraryService.js';
 import { notify } from '../services/notify.js';
 import { supabaseConfigured } from '../services/supabase.js';
 import { streamChat } from '../services/llm.js';
+import { parseGeneratedProject } from '../services/projectGenerator.js';
 
 const storageKey = (mode) => `aether.softwareStudio.${mode}`;
 const WEBSITE_STARTER = [
@@ -61,6 +62,9 @@ export default function SoftwareStudio({ mode = 'software' }) {
   const [aiInstruction, setAiInstruction] = useState('');
   const [aiBusy, setAiBusy] = useState(false);
   const [aiError, setAiError] = useState('');
+  const [projectPrompt, setProjectPrompt] = useState('');
+  const [projectBusy, setProjectBusy] = useState(false);
+  const [projectError, setProjectError] = useState('');
 
   const active = files.find((file) => file.id === activeId) || null;
 
@@ -101,6 +105,45 @@ ${active.content}`;
     } catch (error) {
       setAiError(error?.message || 'AI edit failed; file unchanged.'); // honest, no fake success
     } finally { setAiBusy(false); }
+  }
+
+  // Whole-project generation. The response is validated as bounded JSON before
+  // any current file is replaced; invalid output leaves the editor untouched.
+  async function generateProject() {
+    if (projectBusy || !projectPrompt.trim()) return;
+    if (!window.confirm('Generate a new project and replace the current files? Export or snapshot first if you need them.')) return;
+    setProjectBusy(true);
+    setProjectError('');
+    try {
+      const kind = mode === 'website' ? 'responsive marketing website' : mode === 'app' ? 'interactive web application' : 'small software project';
+      const request = 'Create a complete ' + kind + ' as a static, runnable project.\n\n'
+        + 'Return ONLY a JSON object in this exact shape:\n'
+        + '{"title":"...","files":[{"name":"index.html","content":"..."}]}\n\n'
+        + 'Rules:\n'
+        + '- Include index.html as the entry point.\n'
+        + '- Use 2 to 8 files. Separate CSS and JavaScript when useful.\n'
+        + '- No build tools, npm packages or external secrets.\n'
+        + '- Use CSS, inline SVG or emoji for visuals; no placeholder images.\n'
+        + '- Every file must be complete and directly runnable in a browser.\n'
+        + '- Do not wrap the JSON in markdown or prose.\n\n'
+        + 'User request:\n' + projectPrompt.trim();
+      let streamed = '';
+      const full = await streamChat({
+        messages: [{ role: 'user', content: request }],
+        onToken: (_chunk, soFar) => { streamed = soFar; },
+      });
+      const generatedProject = parseGeneratedProject(full || streamed);
+      const generated = generatedProject.files.map((file) => ({ id: uid(), name: file.name, language: file.language, content: file.content }));
+      setFiles(generated);
+      setActiveId(generated[0]?.id || null);
+      setPreview(buildPreview(generated));
+      setProjectPrompt('');
+      notify('Generated ' + generated.length + ' files for ' + generatedProject.title, 'success');
+    } catch (error) {
+      setProjectError(error?.message || 'Project generation failed; files unchanged.');
+    } finally {
+      setProjectBusy(false);
+    }
   }
 
   function addFile() {
@@ -179,6 +222,29 @@ ${active.content}`;
             <button className="btn btn-ghost btn-sm" onClick={snapshot}><Icon name="bookmark" size={14} /> Snapshot</button>
           </div>
         } />
+
+      <GlassCard style={{ marginBottom: 14 }}>
+        <div className="dashboard-section-head">
+          <div>
+            <h3>Generate a complete project</h3>
+            <p className="muted">Real AI output through the secure edge. Files are replaced only when valid project JSON is returned.</p>
+          </div>
+        </div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+          <input
+            className="input" style={{ flex: '1 1 280px' }} value={projectPrompt}
+            onChange={(event) => setProjectPrompt(event.target.value)}
+            onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); void generateProject(); } }}
+            placeholder="Describe the website or app to build…" disabled={projectBusy}
+            aria-label="Project generation prompt"
+          />
+          <button className="btn btn-primary btn-sm" type="button" onClick={() => void generateProject()} disabled={projectBusy || !projectPrompt.trim()}>
+            <Icon name="wand" size={14} /> {projectBusy ? 'Generating…' : 'Generate project'}
+          </button>
+        </div>
+        {projectError ? <p role="alert" className="muted" style={{ color: 'var(--danger)', fontSize: '.8rem', marginTop: 8 }}>{projectError}</p> : null}
+        <p className="muted" style={{ fontSize: '.72rem', marginTop: 6 }}>Asks for confirmation before replacing files. Snapshots and Export stay available.</p>
+      </GlassCard>
 
       <div className="split">
         <GlassCard style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
