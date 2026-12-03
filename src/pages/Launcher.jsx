@@ -1,19 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Icon from '../components/Icon.jsx';
-import { deriveConversationTitle } from '../services/chatService.js';
 
 const modules = [
-  { name: 'Chat', path: '#/chat', desc: 'AI conversations', icon: 'message' },
-  { name: 'Agents', path: '#/agents', desc: 'AI agents', icon: 'bot' },
-  { name: 'Software Studio', path: '#/software-studio', desc: 'Code generation', icon: 'code' },
-  { name: 'Website Builder', path: '#/website-builder', desc: 'Build websites', icon: 'globe' },
-  { name: 'App Builder', path: '#/app-builder', desc: 'Prototype apps', icon: 'layout' },
-  { name: 'Projects', path: '#/projects', desc: 'Manage projects', icon: 'folder' },
-  { name: 'Business', path: '#/business', desc: 'Earnings and plans', icon: 'chart' },
-  { name: 'Marketplace', path: '#/marketplace', desc: 'Plugins', icon: 'store' },
-  { name: 'Themes', path: '#/themes', desc: 'Realms and palettes', icon: 'sparkles' },
-  { name: 'Cyber Lab', path: '#/cyber-lab', desc: 'Security tools', icon: 'shield' },
-  { name: 'Explore', path: '#/explore', desc: 'AI tools', icon: 'compass' },
+  { name: 'Chat', path: '#/chat', desc: 'AI conversations with streaming responses', icon: 'message' },
+  { name: 'Agents', path: '#/agents', desc: 'Create and manage custom AI agents', icon: 'bot' },
+  { name: 'Software Studio', path: '#/software-studio', desc: 'Code generation and editing', icon: 'code' },
+  { name: 'Website Builder', path: '#/website-builder', desc: 'Build responsive websites', icon: 'globe' },
+  { name: 'App Builder', path: '#/app-builder', desc: 'Prototype interactive applications', icon: 'layout' },
+  { name: 'Projects', path: '#/projects', desc: 'Organize and manage projects', icon: 'folder' },
+  { name: 'Business', path: '#/business', desc: 'Earnings ledger and business plans', icon: 'chart' },
+  { name: 'Marketplace', path: '#/marketplace', desc: 'Plugins and integrations', icon: 'store' },
+  { name: 'Themes', path: '#/themes', desc: 'Realms, palettes and launcher styles', icon: 'sparkles' },
+  { name: 'Cyber Lab', path: '#/cyber-lab', desc: 'Security tools and analysis', icon: 'shield' },
+  { name: 'Explore', path: '#/explore', desc: 'AI tools and utilities', icon: 'compass' },
 ];
 
 export default function Launcher() {
