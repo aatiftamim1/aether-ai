@@ -74,6 +74,11 @@ export default function Agents() {
     } catch (e) { setLoadError(e?.message || 'Unable to save agent.'); }
   }
 
+  function chatWithAgent(id) {
+    try { localStorage.setItem('aether.selectedAgent', id); } catch { /* ignore */ }
+    window.location.hash = '#/home';
+  }
+
   async function runAction(key, fn) {
     setBusyAction(key);
     setLoadError('');
@@ -85,7 +90,7 @@ export default function Agents() {
   return (
     <div className="page page-transition">
       <PageHeader icon="bot" title="AI Agents" subtitle="Create and manage custom magical agents."
-        note="Supabase persistence when signed in · local demo fallback"
+        note="Saved to your Supabase account when signed in · Chat opens this agent in a real conversation"
         action={<button className="btn btn-primary btn-sm" onClick={() => setEditing('new')}><Icon name="plus" size={15} /> New Agent</button>} />
 
       {loadError ? <p className="muted" role="status" aria-live="polite">{loadError}</p> : null}
@@ -110,6 +115,7 @@ export default function Agents() {
                 {(a.tools || []).map((t) => <span key={t} className="badge">{t}</span>)}
               </div>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                <button className="btn btn-primary btn-sm" onClick={() => chatWithAgent(a.id)}>Chat</button>
                 <button className="btn btn-ghost btn-sm" onClick={() => setEditing(a)} disabled={!!busyAction}>Edit</button>
                 <button className="btn btn-outline btn-sm" disabled={!!busyAction} onClick={() => runAction(`dup:${a.id}`, async () => { await duplicateAgent(a.id); await refresh(); })}>{busyAction === `dup:${a.id}` ? 'Duplicating…' : 'Duplicate'}</button>
                 <button className="btn btn-outline btn-sm" disabled={!!busyAction || a.isDefault} onClick={() => runAction(`default:${a.id}`, async () => { await setDefaultAgent(a.id); await refresh(); })}>{busyAction === `default:${a.id}` ? 'Setting…' : a.isDefault ? 'Default' : 'Set default'}</button>

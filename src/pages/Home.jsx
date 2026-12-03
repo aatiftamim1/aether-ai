@@ -12,7 +12,7 @@ import { runAgent } from '../services/agentRuntime.js';
 import { streamChat } from '../services/llm.js';
 import { linkAttachmentToMessage, readAttachmentContent, deleteAttachment, uploadAttachment, createSignedDownloadUrl } from '../services/attachmentService.js';
 import { generateImage } from '../services/imageService.js';
-import { getDefaultAgent, listAgents } from '../services/agentService.js';
+import { getAgent, getDefaultAgent, listAgents } from '../services/agentService.js';
 import { getProject } from '../services/projectService.js';
 import { saveMessage } from '../services/savedService.js';
 import { getActiveMemoryContext } from '../services/memoryService.js';
@@ -57,13 +57,39 @@ export default function Home({ model, onModelChange, initialPrompt = '', onPromp
 
   useEffect(() => {
     let active = true;
-    getDefaultAgent()
+    let preferred = null;
+    try { preferred = localStorage.getItem('aether.selectedAgent'); } catch { /* ignore */ }
+    const selected = preferred ? getAgent(preferred).catch(() => null) : Promise.resolve(null);
+    selected
+      .then((row) => row || getDefaultAgent())
       .then((row) => { if (active) setAgent(row); })
       .catch(() => { /* no default agent is a valid state */ });
     listAgents()
       .then((rows) => { if (active) setAgents(rows); })
       .catch(() => { /* agent list unavailable */ });
     return () => { active = false; };
+  }, []);
+
+  // The inspector and Agent Studio both publish a real agent selection here.
+  // Without this listener the selection was ignored by the chat runtime.
+  useEffect(() => {
+    const onAgentSelect = (event) => {
+      const agentId = event?.detail?.agentId;
+      if (!agentId) {
+        setAgent(null);
+        try { localStorage.removeItem('aether.selectedAgent'); } catch { /* ignore */ }
+        return;
+      }
+      getAgent(agentId)
+        .then((row) => {
+          if (!row) return;
+          setAgent(row);
+          try { localStorage.setItem('aether.selectedAgent', agentId); } catch { /* ignore */ }
+        })
+        .catch(() => { /* keep the current agent if the lookup fails */ });
+    };
+    window.addEventListener('aether:agent-select', onAgentSelect);
+    return () => window.removeEventListener('aether:agent-select', onAgentSelect);
   }, []);
 
   const pushError = useCallback((text) => {
