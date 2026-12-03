@@ -235,6 +235,7 @@ export default function Home({ model, onModelChange, initialPrompt = '', onPromp
     setStreaming(true);
     notifyConversationsChanged();
     const controller = new AbortController(); abortRef.current = controller;
+    let useAgentTools = false;
     try {
       const history = historyMsgs || [];
       // Agent + project context is prepended once, as user context (never a
@@ -324,7 +325,7 @@ export default function Home({ model, onModelChange, initialPrompt = '', onPromp
       try { const s = JSON.parse(localStorage.getItem('aether.settings') || '{}'); if (typeof s.temperature === 'number') temperature = s.temperature; } catch { /* ignore */ }
       // Normal assistant turns stream token-by-token. Explicit tool-enabled agents
       // and workflow runs retain the bounded multi-step tool runtime.
-      const useAgentTools = Boolean(workflow) || (Array.isArray(agent?.tools) && agent.tools.length > 0);
+      useAgentTools = Boolean(workflow) || (Array.isArray(agent?.tools) && agent.tools.length > 0);
       if (!useAgentTools) {
         const full = await streamChat({
           messages: chatMessages, model, webSearch, temperature, signal: controller.signal,
