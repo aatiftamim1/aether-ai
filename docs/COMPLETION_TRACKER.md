@@ -19,7 +19,7 @@ UI-only or test-only work is **Partial**.
 | 6 | Business & Earnings | Partial | Real usage counts plus a per-account income/expense ledger, per-currency totals and CSV export, persisted in user_settings with owner-only RLS | No payment provider, billing tables or webhooks; ledger is manual, not verified transactions |
 | 7 | Cybersecurity Lab | Partial | Password analysis, hashing, JWT decode, URL safety, and authorized read-only endpoint/security-header checks with explicit consent | No server-side scanning service; browser CORS limits header visibility |
 | 8 | Marketplace & Plugins | Partial | Per-account plugin registry, install/enable/remove, non-secret config, honest status, real AETHER AI connection verification | Server-side plugin execution needs Edge Function secrets. API keys are deliberately never collected in the browser |
-| 9 | User Dashboard | Partial | Real account identity, member-since date, saved project/conversation/library totals, quick launch | Full usage analytics and plan management need a billing backend |
+| 9 | User Dashboard | Partial | Real account identity, member-since date, saved project/conversation/library totals, quick launch; routed in App/navigation with a working start-chat action | Full usage analytics and plan management need a billing backend |
 | 10 | Notifications, Search, Files | Partial | Notifications, chat search, Library, private attachment storage | Cross-module file manager polish |
 
 ## Phase 1 — design foundation
@@ -52,6 +52,16 @@ UI-only or test-only work is **Partial**.
 | 10bf5f22 | Real project ZIP export |
 | 365757d4 | Agent selection and Chat action wired to the runtime |
 | ca335ee4 | Dashboard real account identity and usage totals |
+| bac7be82 | Security hardening: ZIP path traversal and CSV formula injection |
+| fe4b240e | Tracker refresh |
+| 115a422c | Route Dashboard as a real workspace with start-chat action |
+
+## Latest verification
+
+- Branch head: `115a422c25829db67c48ee5f1fb70af515037645`
+- CI: `AETHER AI — backend-deploy CI` **success**, `AETHER AI backend branch checks` **success** (both for `115a422c`)
+- Pages preview: branch preview deploys successful for recent commits.
+- PR: https://github.com/aatiftamim1/aether-ai/pull/12 (open, base `backend-deploy`, do not merge without approval).
 
 ## External dependencies / approvals
 
