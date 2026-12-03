@@ -1,4 +1,3 @@
-successfully downloaded text file (SHA: e31b00cc80b39c7be41e92bcbdb26ebc71c2b0a9)
 // AETHER luxury-fantasy theme system. Real CSS variables; no framework.
 export const DEFAULT_APPEARANCE = {
   theme: 'mystic-purple',

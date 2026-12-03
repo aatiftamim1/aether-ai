@@ -1,4 +1,3 @@
-successfully downloaded text file (SHA: a0ae4c222499c6c97332b3b310f59c8988986087)
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '../components/Icon.jsx';
 import { GlassCard, PageHeader } from '../components/GlassCard.jsx';
