@@ -106,7 +106,7 @@ body { overflow-x:clip; overflow-y:hidden; }
   .chat-scroll { padding-bottom:18px; }
   .composer-wrap { padding-bottom:calc(var(--sp-3) + env(safe-area-inset-bottom)); }
   .mobile-nav { padding-bottom:env(safe-area-inset-bottom); }
-
+}
 
 /* ChatGPT-style mobile chat shell: no persistent dock under the composer. */
 @media (max-width:767px) {
