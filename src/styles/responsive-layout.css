@@ -459,3 +459,28 @@ body { overflow-x:clip; overflow-y:hidden; }
     pointer-events: auto !important;
   }
 }
+
+/* Non-chat mobile pages: give the wrapped title and action row their own
+   vertical space. Desktop and the dedicated chat/home headers stay unchanged. */
+@media (max-width: 767px) {
+  .app:not([data-route="home"]):not([data-route="chat"]) .topbar {
+    height: auto;
+    min-height: 92px;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 6px;
+    padding: 8px 10px;
+  }
+  .app:not([data-route="home"]):not([data-route="chat"]) .topbar-title {
+    order: -1;
+    flex: 0 0 100%;
+    width: 100%;
+    min-height: 24px;
+    margin: 0;
+    line-height: 1.35;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+}
