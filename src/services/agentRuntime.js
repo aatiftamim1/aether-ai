@@ -80,7 +80,7 @@ async function executeTool(name, args, ctx) {
   throw new Error(`Unsupported tool: ${name}`);
 }
 
-export async function runAgent({ goal, history = [], model, agent = null, temperature, signal, attachments = [], onEvent, maxSteps = 8, webSearch = false, workflow = null }) {
+export async function runAgent({ goal, history = [], model, agent = null, provider = 'opencode', temperature, signal, attachments = [], onEvent, maxSteps = 8, webSearch = false, workflow = null }) {
   const selected = agent ? (Array.isArray(agent.tools) ? agent.tools : []) : null; // null = default agent: all real tools
   const requested = selected === null ? AGENT_TOOL_NAMES : selected;
   const aliases = { image_gen: 'image_gen', web_search: 'web_search', code: 'create_project', create_project: 'create_project', read_file: 'read_file', memory: 'memory', calculator: 'calculator' };
@@ -101,7 +101,7 @@ export async function runAgent({ goal, history = [], model, agent = null, temper
   // A saved custom agent's model actually controls provider routing. Fall back
   // to the composer model only when no agent-specific model is set.
   const modelToUse = agent?.model || model;
-  const ctx = { model: modelToUse, signal, attachments, agent };
+  const ctx = { model: modelToUse, provider, signal, attachments, agent };
 
   const requestedMaxSteps = Number(maxSteps);
   const stepLimit = Number.isFinite(requestedMaxSteps)
@@ -109,7 +109,7 @@ export async function runAgent({ goal, history = [], model, agent = null, temper
     : 8;
 
   for (let step = 0; step < stepLimit; step++) {
-    const res = await agentChat({ messages, model: modelToUse, tools, toolChoice: 'auto', temperature, signal, webSearch });
+    const res = await agentChat({ messages, model: modelToUse, tools, toolChoice: 'auto', temperature, signal, webSearch, selectedProvider: provider });
     const msg = res?.choices?.[0]?.message || {};
     const toolCalls = Array.isArray(msg.tool_calls) ? msg.tool_calls : [];
     messages.push({ role: 'assistant', content: typeof msg.content === 'string' ? msg.content : null, ...(toolCalls.length ? { tool_calls: toolCalls } : {}) });
@@ -130,7 +130,7 @@ export async function runAgent({ goal, history = [], model, agent = null, temper
     }
   }
   // Bound tools; make one final no-tools synthesis request, not fake success.
-  const final = await agentChat({ messages: [...messages, { role: 'user', content: 'Tool budget reached. Summarize actual results, errors, and anything incomplete. Do not claim success without evidence.' }], model: modelToUse, tools: [], toolChoice: 'none', temperature, signal });
+  const final = await agentChat({ messages: [...messages, { role: 'user', content: 'Tool budget reached. Summarize actual results, errors, and anything incomplete. Do not claim success without evidence.' }], model: modelToUse, tools: [], toolChoice: 'none', temperature, signal, selectedProvider: provider });
   const content = final?.choices?.[0]?.message?.content || '';
   return { content, messages, steps: stepLimit + 1, toolResults: messages.filter((m) => m.role === 'tool'), budgetReached: true };
 }
