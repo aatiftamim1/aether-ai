@@ -32,7 +32,7 @@ The successful preview does not mean production was deployed.
 ## Verified Supabase chat backend
 
 Read-only inspection confirmed:
-- Edge Function `chat` is ACTIVE, version 9.
+- Edge Function `chat` is ACTIVE, version 10 (deployment ID `66e52b78-fe70-400b-aa17-a2633cd2e3a7`).
 - `verify_jwt` is `true`.
 - Source requires `LLM_API_KEY`.
 - `LLM_API_URL` has an OpenRouter HTTPS default.
@@ -42,7 +42,7 @@ Secret values were not read. Whether a valid provider key is configured and whet
 
 The project migration history was listed read-only; no migration was applied or changed.
 
-The repository's PR-branch source at `supabase/functions/chat/index.ts` includes agent-mode tool-calling support. The currently deployed Supabase `chat` function (version 9) returned by the Supabase control plane has an older implementation that does not include that agent-mode/tool-calling path. This is a source-version mismatch. Updating the repository file does not update the deployed function. A Supabase function deployment would immediately affect the live endpoint and is therefore blocked pending the user's separate production-deployment approval.
+The repository source at `supabase/functions/chat/index.ts` was deployed to the live Supabase `chat` Edge Function after the user explicitly approved the deployment. Supabase confirmed deployment ID `66e52b78-fe70-400b-aa17-a2633cd2e3a7`, status ACTIVE, version 10, and `verify_jwt=true`. A subsequent read-only fetch confirmed the deployed function source includes the agent-mode tool-calling path. No secrets were read or changed; no schema, migration, Auth, or RLS changes were made. Live authenticated provider-response testing remains unverified because no user session/provider request was used in this deployment check.
 
 ## Cloudflare Workers distinction
 
