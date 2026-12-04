@@ -56,6 +56,38 @@ jobs:
       - name: Build frontend
         run: pnpm build
 
+      - name: Smoke test authenticated Cloudflare AI preview Worker
+        env:
+          CF_AI_PREVIEW_URL: https://aether-ai-preview.aatifjaan58.workers.dev
+        run: |
+          node --input-type=module <<'NODE'
+          const base = process.env.CF_AI_PREVIEW_URL;
+          const origin = 'https://aether-ai-coi.pages.dev';
+          const healthResponse = await fetch(base + '/health', { headers: { Origin: origin } });
+          if (!healthResponse.ok) throw new Error('Preview Worker health endpoint failed: HTTP ' + healthResponse.status);
+          const health = await healthResponse.json();
+          if (health.provider !== 'cloudflare-workers-ai' || health.capabilities?.streaming !== true) {
+            throw new Error('Preview Worker health metadata is not the expected Workers AI service.');
+          }
+          const modelsResponse = await fetch(base + '/models', { headers: { Origin: origin } });
+          if (!modelsResponse.ok) throw new Error('Preview Worker model discovery failed: HTTP ' + modelsResponse.status);
+          const models = await modelsResponse.json();
+          if (!models.data?.some((model) => model.id === health.model)) throw new Error('Preview Worker model discovery does not match its health metadata.');
+          const chatResponse = await fetch(base + '/chat', {
+            method: 'POST',
+            headers: { Origin: origin, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ messages: [{ role: 'user', content: 'health check' }] }),
+          });
+          if (chatResponse.status !== 401) throw new Error('Unauthenticated chat must be rejected with HTTP 401, got ' + chatResponse.status);
+          const deniedOrigin = await fetch(base + '/chat', {
+            method: 'POST',
+            headers: { Origin: 'https://untrusted.example', 'Content-Type': 'application/json' },
+            body: JSON.stringify({ messages: [{ role: 'user', content: 'health check' }] }),
+          });
+          if (deniedOrigin.status !== 403) throw new Error('Untrusted origin must be rejected with HTTP 403, got ' + deniedOrigin.status);
+          console.log('Cloudflare AI preview health, model discovery, auth gate, and origin gate passed.');
+          NODE
+
       - name: Report verification status
         if: success()
         shell: bash
