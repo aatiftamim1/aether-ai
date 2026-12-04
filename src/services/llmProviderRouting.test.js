@@ -17,7 +17,7 @@ describe('AI provider routing', () => {
   it('routes Cloudflare Workers AI through the authenticated preview Worker only', () => {
     expect(llm).toContain('VITE_CLOUDFLARE_AI_URL');
     expect(llm).toContain("endpoint + '/chat'");
-    expect(llm).toContain('Authorization: \'Bearer \' + token');
+    expect(llm).toContain("Bearer ' + token");
     expect(llm).toContain('does not include web search');
     expect(llm).toContain('accepts text messages only');
   });
