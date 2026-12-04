@@ -24,7 +24,7 @@ import { recordAgentRun } from '../services/agentRunHistory.js';
 // PROJECT 2: real chat service + streaming + actions + persistence.
 // NOTHING besides minimal chat lives here. AI streaming uses a provider;
 // real model + keys come in Project 3 (local demo provider otherwise).
-export default function Home({ model, onModelChange, initialPrompt = '', onPromptConsumed }) {
+export default function Home({ model, onModelChange, provider = 'opencode', initialPrompt = '', onPromptConsumed }) {
   const [conv, setConv] = useState(null); // current conversation
   const [messages, setMessages] = useState([]);
   const [streaming, setStreaming] = useState(false);
@@ -328,7 +328,7 @@ export default function Home({ model, onModelChange, initialPrompt = '', onPromp
       useAgentTools = Boolean(workflow) || (Array.isArray(agent?.tools) && agent.tools.length > 0);
       if (!useAgentTools) {
         const full = await streamChat({
-          messages: chatMessages, model, webSearch, temperature, signal: controller.signal,
+          messages: chatMessages, model, webSearch, temperature, selectedProvider: provider, signal: controller.signal,
           onToken: (_token, accumulated) => {
             setMessages((cur) => cur.map((m) => (m.id === aiId ? { ...m, content: accumulated } : m)));
           },
@@ -340,7 +340,7 @@ export default function Home({ model, onModelChange, initialPrompt = '', onPromp
         const goal = typeof finalUser?.content === 'string' ? finalUser.content : (finalUser?.content || []).filter((x) => x?.type === 'text').map((x) => x.text).join('\n');
         const historyForAgent = chatMessages.slice(0, -1);
         const result = await runAgent({
-          goal, history: historyForAgent, model, agent, temperature, signal: controller.signal, attachments: allAttachments, webSearch, workflow,
+          goal, history: historyForAgent, model, agent, provider, temperature, signal: controller.signal, attachments: allAttachments, webSearch, workflow,
           onEvent: () => { /* real tool events handled inside agent runtime; no fake success */ },
         });
         const full = result?.content || '';
@@ -354,7 +354,7 @@ export default function Home({ model, onModelChange, initialPrompt = '', onPromp
       setMessages((cur) => cur.map((m) => (m.id === aiId ? { ...m, content: `[Error] ${errMsg}`, error: true } : m)));
       if (useAgentFlow) void recordAgentRun({ agentId: agent?.id, agentName: agent?.name || 'Agent', goal: text, ok: false, steps: 0, toolCalls: 0, error: errMsg }).catch(() => {});
     } finally { setStreaming(false); abortRef.current = null; }
-  }, [model, agent, project]);
+  }, [model, agent, project, provider]);
 
   const send = useCallback(async (text, opts = {}) => {
     if (streamingRef.current) return;
