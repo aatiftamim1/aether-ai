@@ -246,11 +246,11 @@ export default function Settings({ model, onModelChange, provider = 'opencode', 
 
       <GlassCard style={{ marginBottom: 14 }}>
         <h3 style={{ marginBottom: 4 }}>AI</h3>
-        <Row label="AI provider" desc="OpenCode and NaraRouter use your existing secure Supabase secrets. Cloudflare Workers AI is a free text-only alternative; no paid fallback.">
+        <Row label="AI provider" desc="OpenCode and NaraRouter use your existing secure Supabase secrets. Cloudflare Workers AI provides a 10,000-neuron daily free allocation on Workers Free; usage beyond that is billable on Workers Paid.">
           <select className="input" style={{ width: 'auto', maxWidth: 220 }} value={provider} onChange={(e) => onProviderChange?.(e.target.value)}>
             <option value="opencode">OpenCode (default)</option>
             <option value="nara-router">NaraRouter</option>
-            <option value="cloudflare-workers-ai">Cloudflare Workers AI (free)</option>
+            <option value="cloudflare-workers-ai">Cloudflare Workers AI (free allocation)</option>
           </select>
         </Row>
         <Row label="Default model" desc="Used for new conversations. Cloudflare free mode uses its configured model.">
