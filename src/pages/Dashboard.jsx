@@ -4,6 +4,12 @@ import Icon from '../components/Icon.jsx';
 import { listProjects } from '../services/projectService.js';
 import { listConversations } from '../services/chatService.js';
 import { listLibraryItems } from '../services/libraryService.js';
+import { supabase, supabaseConfigured } from '../services/supabase.js';
+
+function formatDate(value) {
+  if (!value) return '';
+  try { return new Date(value).toLocaleDateString(); } catch { return ''; }
+}
 
 const ACTIONS = [
   { title: 'Software Studio', description: 'Write, edit and preview code', icon: 'code', route: 'software-studio' },
@@ -13,7 +19,7 @@ const ACTIONS = [
   { title: 'AI Agents', description: 'Choose or configure an agent', icon: 'bot', route: 'agents' },
   { title: 'Backend Builder', description: 'Design a schema proposal', icon: 'database', route: 'backend-builder' },
   { title: 'Cyber Lab', description: 'Open authorized security tools', icon: 'shield', route: 'cyber-lab' },
-  { title: 'Marketplace', description: 'Browse available agent catalog', icon: 'store', route: 'marketplace' },
+  { title: 'Marketplace', description: 'Install integrations and plugins', icon: 'store', route: 'marketplace' },
   { title: 'Projects', description: 'Organize files and work', icon: 'folder', route: 'projects' },
 ];
 
@@ -22,6 +28,9 @@ export default function Dashboard({ onStartChat }) {
   const [data, setData] = useState({ projects: [], conversations: [], creations: [] });
   const [loading, setLoading] = useState(true);
   const [loadErrors, setLoadErrors] = useState([]);
+  const [counts, setCounts] = useState({ projects: 0, conversations: 0, creations: 0 });
+  const [account, setAccount] = useState(null);
+  const [accountError, setAccountError] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -36,8 +45,32 @@ export default function Dashboard({ onStartChat }) {
         conversations: [...conversations].filter((c) => !c.archived && !c.temporary).sort((a,b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0)).slice(0,5),
         creations: [...creations].slice(0,4),
       });
+      setCounts({ projects: projects.length, conversations: conversations.length, creations: creations.length });
       setLoadErrors(errors);
       setLoading(false);
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    if (!supabaseConfigured() || !supabase) {
+      setAccountError('Supabase is not configured, so account details cannot be loaded.');
+      return undefined;
+    }
+    supabase.auth.getUser().then(({ data, error }) => {
+      if (!active) return;
+      if (error) { setAccountError(error.message); return; }
+      const user = data?.user;
+      if (!user) { setAccountError('Sign in to load account details.'); return; }
+      setAccount({
+        name: user.user_metadata?.full_name || (user.email || '').split('@')[0] || 'Aether user',
+        email: user.email || '',
+        createdAt: user.created_at || '',
+      });
+      setAccountError('');
+    }).catch((error) => {
+      if (active) setAccountError(error?.message || 'Account details unavailable.');
     });
     return () => { active = false; };
   }, []);
@@ -63,6 +96,22 @@ export default function Dashboard({ onStartChat }) {
             <button className="btn btn-primary" type="submit" disabled={!prompt.trim()}><Icon name="arrow-up" size={16}/> Start Chat</button>
           </div>
         </form>
+      </section>
+
+      <section className="dashboard-section">
+        <div className="dashboard-section-head"><div><h2>Your account</h2><p>Real session data and saved usage totals.</p></div><a href="#/settings">Account settings</a></div>
+        {accountError ? <p className="dashboard-empty" role="status">{accountError}</p> : null}
+        <div className="dashboard-actions">
+          <div className="dashboard-action card">
+            <span className="dashboard-action-icon"><Icon name="user" size={19} /></span>
+            <strong>{account?.name || 'Signed-in account'}</strong>
+            <small>{account?.email || 'Session details unavailable'}</small>
+          </div>
+          <a className="dashboard-action card" href="#/projects"><span className="dashboard-action-icon"><Icon name="folder" size={19} /></span><strong>{counts.projects}</strong><small>Saved projects</small></a>
+          <a className="dashboard-action card" href="#/history"><span className="dashboard-action-icon"><Icon name="message" size={19} /></span><strong>{counts.conversations}</strong><small>Conversations</small></a>
+          <a className="dashboard-action card" href="#/library"><span className="dashboard-action-icon"><Icon name="library" size={19} /></span><strong>{counts.creations}</strong><small>Library items</small></a>
+        </div>
+        <p className="dashboard-data-note">Member since {formatDate(account?.createdAt) || 'unknown'} · Plan: Free build · No billing provider is connected.</p>
       </section>
 
       <section className="dashboard-section">

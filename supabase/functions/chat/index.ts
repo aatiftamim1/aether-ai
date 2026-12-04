@@ -66,7 +66,7 @@ Deno.serve(async (req: Request) => {
   const length = Number(req.headers.get('content-length') || 0);
   if (length > 1_250_000) return json({ error: 'Request is too large' }, 413);
 
-  let payload: { messages?: unknown; model?: unknown; webSearch?: unknown; temperature?: unknown; agentMode?: unknown; tools?: unknown; tool_choice?: unknown };
+  let payload: { messages?: unknown; model?: unknown; webSearch?: unknown; temperature?: unknown; agentMode?: unknown; tools?: unknown; tool_choice?: unknown; provider?: unknown };
   try {
     const rawBody = await req.text();
     if (rawBody.length > 1_250_000) return json({ error: 'Request is too large' }, 413);
@@ -165,6 +165,65 @@ Deno.serve(async (req: Request) => {
     const toolCalls = role === 'assistant' && hasToolCalls ? (item as Record<string, unknown>).tool_calls as unknown[] : undefined;
     messages.push({ role: role as 'user' | 'assistant', content: cleanContent, ...(toolCalls ? { tool_calls: toolCalls } : {}) });
   }
+
+  // Provider selection. Default 'opencode' preserves existing OpenCode behavior EXACTLY.
+  // 'nara-router' reads SEPARATE NaraRouter secrets (_1); existing OpenCode secrets NOT overwritten/renamed/modified/logged/exposed.
+  // NaraRouter independently selectable; missing config -> clear error; NO silent fallback to OpenCode.
+  let requestedProvider = 'opencode';
+  if (payload.provider !== undefined) {
+    if (typeof payload.provider !== 'string') return json({ error: 'Unsupported provider. Use opencode or nara-router.', provider: 'unknown' }, 400);
+    requestedProvider = payload.provider;
+  }
+  if (requestedProvider !== 'opencode' && requestedProvider !== 'nara-router' && requestedProvider !== 'naraRouter') {
+    return json({ error: 'Unsupported provider. Use opencode or nara-router.', provider: requestedProvider }, 400);
+  }
+  const providerId = (requestedProvider === 'naraRouter' ? 'nara-router' : requestedProvider) as 'opencode' | 'nara-router';
+  if (providerId === 'nara-router') {
+    const naraKey = Deno.env.get('LLM_API_KEY_1');
+    const naraUrlRaw = Deno.env.get('LLM_API_URL_1');
+    const naraModel = Deno.env.get('LLM_MODEL_CORE_1');
+    if (!naraKey) return json({ error: 'NaraRouter is not configured. Add LLM_API_KEY_1 to Supabase Edge Function secrets.', provider: 'nara-router' }, 503);
+    if (!naraUrlRaw) return json({ error: 'NaraRouter is not configured. Add LLM_API_URL_1 to Supabase Edge Function secrets.', provider: 'nara-router' }, 503);
+    if (!naraModel) return json({ error: 'NaraRouter model is not configured. Add LLM_MODEL_CORE_1 to Supabase Edge Function secrets.', provider: 'nara-router' }, 503);
+    let naraUrl: URL;
+    try { naraUrl = new URL(naraUrlRaw); } catch { return json({ error: 'LLM_API_URL_1 must be a valid HTTPS URL', provider: 'nara-router' }, 500); }
+    if (naraUrl.protocol !== 'https:' && !(naraUrl.protocol === 'http:' && (naraUrl.hostname === 'localhost' || naraUrl.hostname === '127.0.0.1'))) {
+      return json({ error: 'LLM_API_URL_1 must use HTTPS (or http localhost in local development)', provider: 'nara-router' }, 500);
+    }
+    const naraValidTiers = ['Aether Pro', 'Aether Core', 'Aether Light', 'Aether Vision'];
+    let naraModelTier = 'Aether Core';
+    if (typeof payload.model === 'string') naraModelTier = payload.model;
+    if (!naraValidTiers.includes(naraModelTier)) return json({ error: 'Unsupported model tier', provider: 'nara-router' }, 400);
+    const { data: naraAllowed, error: naraQuotaError } = await supabase.rpc('consume_chat_quota');
+    if (naraQuotaError) { console.error('Chat quota check failed:', naraQuotaError.message); return json({ error: 'Chat service is not ready. Apply the reviewed database migration first.', provider: 'nara-router' }, 503); }
+    if (naraAllowed !== true) return json({ error: 'Rate limit reached. Please wait a minute and try again.', provider: 'nara-router' }, 429);
+    let naraUpstream: Response;
+    try {
+      naraUpstream = await fetch(naraUrl.toString(), {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + naraKey, 'Content-Type': 'application/json', Accept: 'text/event-stream' },
+        body: JSON.stringify({ model: naraModel, messages, stream: !agentMode, ...(agentMode ? {} : { stream_options: { include_usage: true } }), ...(temperature !== undefined ? { temperature } : {}), ...(webSearch ? { plugins: [{ id: 'web', max_results: 5 }] } : {}), ...(agentMode ? { tools: sanitizeAgentTools(payload.tools), tool_choice: sanitizeToolChoice(payload.tool_choice) } : {}) }),
+        signal: AbortSignal.timeout(90000),
+      });
+    } catch (error) {
+      console.error('NaraRouter request failed:', error instanceof Error ? error.message : 'unknown error');
+      return json({ error: 'AI provider is temporarily unavailable', provider: 'nara-router' }, 502);
+    }
+    if (!naraUpstream.ok) {
+      console.error('NaraRouter returned HTTP', naraUpstream.status, 'model', naraModel);
+      const naraStatus = naraUpstream.status;
+      let naraErr = 'AI provider rejected the request';
+      if (naraStatus === 401) naraErr = 'NaraRouter authentication failed';
+      else if (naraStatus === 402) naraErr = 'NaraRouter credits/billing may be exhausted';
+      else if (naraStatus === 429) naraErr = 'NaraRouter rate limit reached';
+      else if (naraStatus >= 500) naraErr = 'NaraRouter provider error';
+      return json({ error: naraErr, providerStatus: naraStatus, model: naraModel, provider: 'nara-router' }, 502);
+    }
+    if (agentMode) { let naraResult: unknown; try { naraResult = await naraUpstream.json(); } catch { return json({ error: 'AI provider returned an invalid response', providerStatus: naraUpstream.status, model: naraModel, provider: 'nara-router' }, 502); } return json(naraResult); }
+    if (!naraUpstream.body) return json({ error: 'AI provider returned an empty stream', provider: 'nara-router' }, 502);
+    return new Response(naraUpstream.body, { status: 200, headers: { ...corsHeaders, 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache, no-transform', 'X-Accel-Buffering': 'no' } });
+  }
+  // Default provider 'opencode' continues below UNCHANGED (backward compatible).
 
   const providerKey = Deno.env.get('LLM_API_KEY');
   if (!providerKey) return json({ error: 'AI provider is not configured. Add LLM_API_KEY to Supabase Edge Function secrets.' }, 503);

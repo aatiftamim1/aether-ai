@@ -5,6 +5,7 @@ import Notifications from './components/Notifications.jsx';
 import InstallApp from './components/InstallApp.jsx';
 import ContextPanel from './components/ContextPanel.jsx';
 import Home from './pages/Home.jsx';
+const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
 import ThemeBackground from './components/ThemeBackground.jsx';
 const SearchChats = lazy(() => import('./pages/SearchChats.jsx'));
 const Explore = lazy(() => import('./pages/Explore.jsx'));
@@ -29,6 +30,8 @@ import { AuthGate } from './components/AuthPanel.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import { useEdgeSwipe } from './hooks/useEdgeSwipe.js';
 import { loadAppearance, applyAppearance } from './services/appearanceService.js';
+import { pullAccountAppearance, queueAppearancePush } from './services/appearanceSync.js';
+import { loadPreferences } from './services/userSettings.js';
 
 function useHashRoute() {
   const [hash, setHash] = useState(() => location.hash || '#/home');
@@ -55,15 +58,28 @@ function AppContent() {
       return MODELS.includes(saved) ? saved : MODELS[0];
     } catch { return MODELS[0]; }
   });
+  const [provider, setProvider] = useState(() => {
+    try { const saved = localStorage.getItem('aether.provider'); return ['opencode', 'nara-router', 'cloudflare-workers-ai'].includes(saved) ? saved : 'opencode'; }
+    catch { return 'opencode'; }
+  });
   const [chatKey, setChatKey] = useState(0);
   const [initialPrompt, setInitialPrompt] = useState('');
   const [inspectorOpen, setInspectorOpen] = useState(() => localStorage.getItem('aether.inspector') === '1');
   const [sessionContext, setSessionContext] = useState(null);
   const [appearance, setAppearance] = useState(loadAppearance);
 
-  useEffect(() => { setAppearance(applyAppearance(loadAppearance())); }, []);
   useEffect(() => {
-    const onAppearance = (event) => setAppearance(applyAppearance(event.detail || loadAppearance()));
+    setAppearance(applyAppearance(loadAppearance()));
+    // AuthGate mounts this only for a signed-in session, so this is a real
+    // account preference pull. Failures leave the local theme untouched.
+    pullAccountAppearance().catch(() => {});
+  }, []);
+  useEffect(() => {
+    const onAppearance = (event) => {
+      const next = applyAppearance(event.detail || loadAppearance());
+      setAppearance(next);
+      if (event.detail) queueAppearancePush(next);
+    };
     window.addEventListener('aether:appearance', onAppearance);
     return () => window.removeEventListener('aether:appearance', onAppearance);
   }, []);
@@ -95,6 +111,15 @@ function AppContent() {
   useEffect(() => { try { localStorage.setItem('aether.inspector', inspectorOpen ? '1' : '0'); } catch {} }, [inspectorOpen]);
 
   useEffect(() => { try { localStorage.setItem('aether.model', model); } catch {} }, [model]);
+  useEffect(() => { try { localStorage.setItem('aether.provider', provider); } catch {} }, [provider]);
+  useEffect(() => {
+    let active = true;
+    loadPreferences().then(({ preferences }) => {
+      const savedProvider = preferences?.provider;
+      if (active && ['opencode', 'nara-router', 'cloudflare-workers-ai'].includes(savedProvider)) setProvider(savedProvider);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     const onEscape = (event) => {
@@ -156,15 +181,15 @@ function AppContent() {
       case 'business': return <Business />;
       case 'library': return <Library />;
       case 'saved': return <Saved />;
+      case 'dashboard': return <Dashboard onStartChat={startChatWithPrompt} />;
       case 'history': return <History />;
       case 'skills': return <Skills />;
       case 'owner-admin': return <OwnerAdmin />;
       case 'themes': return <Themes />;
-      case 'settings': return <Settings model={model} onModelChange={setModel} />;
-      case 'dashboard':
+      case 'settings': return <Settings model={model} onModelChange={setModel} provider={provider} onProviderChange={setProvider} />;
       case 'home':
-      case 'chat': return <Home key={chatKey} model={model} onModelChange={setModel} initialPrompt={initialPrompt} onPromptConsumed={consumeInitialPrompt} />;
-      default: return <Home key={chatKey} model={model} onModelChange={setModel} initialPrompt={initialPrompt} onPromptConsumed={consumeInitialPrompt} />;
+      case 'chat': return <Home key={chatKey} model={model} onModelChange={setModel} provider={provider} initialPrompt={initialPrompt} onPromptConsumed={consumeInitialPrompt} />;
+      default: return <Home key={chatKey} model={model} onModelChange={setModel} provider={provider} initialPrompt={initialPrompt} onPromptConsumed={consumeInitialPrompt} />;
     }
   }
 

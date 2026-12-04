@@ -5,6 +5,7 @@ import {
   listAgents, createAgent, updateAgent, duplicateAgent, deleteAgent, setDefaultAgent,
   VOICES, AGENT_TOOLS, AGENT_MODELS,
 } from '../services/agentService.js';
+import { listAgentRuns } from '../services/agentRunHistory.js';
 
 // AI Agent Builder (Project 2) — local-first; Project 3 adds server persistence.
 function AgentForm({ agent, onSave, onCancel }) {
@@ -64,14 +65,32 @@ export default function Agents() {
   const [editing, setEditing] = useState(null); // null | 'new' | agent
   const [loadError, setLoadError] = useState('');
   const [busyAction, setBusyAction] = useState('');
+  const [runs, setRuns] = useState([]);
+  const [runsState, setRunsState] = useState('loading');
   const refresh = async () => { const rows = await listAgents(); setAgents(rows); return rows; };
   useEffect(() => { refresh().catch((e) => setLoadError(e?.message || 'Unable to load agents.')); }, []);
+  useEffect(() => {
+    let active = true;
+    listAgentRuns()
+      .then(({ userId, runs: rows }) => {
+        if (!active) return;
+        setRuns(rows);
+        setRunsState(userId ? 'ready' : 'signed-out');
+      })
+      .catch(() => { if (active) setRunsState('error'); });
+    return () => { active = false; };
+  }, []);
 
   async function onSave(data) {
     try {
       if (editing && editing !== 'new') await updateAgent(editing.id, data); else await createAgent(data);
       setEditing(null); setLoadError(''); await refresh();
     } catch (e) { setLoadError(e?.message || 'Unable to save agent.'); }
+  }
+
+  function chatWithAgent(id) {
+    try { localStorage.setItem('aether.selectedAgent', id); } catch { /* ignore */ }
+    window.location.hash = '#/home';
   }
 
   async function runAction(key, fn) {
@@ -85,7 +104,7 @@ export default function Agents() {
   return (
     <div className="page page-transition">
       <PageHeader icon="bot" title="AI Agents" subtitle="Create and manage custom magical agents."
-        note="Supabase persistence when signed in · local demo fallback"
+        note="Saved to your Supabase account when signed in · Chat opens this agent in a real conversation"
         action={<button className="btn btn-primary btn-sm" onClick={() => setEditing('new')}><Icon name="plus" size={15} /> New Agent</button>} />
 
       {loadError ? <p className="muted" role="status" aria-live="polite">{loadError}</p> : null}
@@ -110,6 +129,7 @@ export default function Agents() {
                 {(a.tools || []).map((t) => <span key={t} className="badge">{t}</span>)}
               </div>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                <button className="btn btn-primary btn-sm" onClick={() => chatWithAgent(a.id)}>Chat</button>
                 <button className="btn btn-ghost btn-sm" onClick={() => setEditing(a)} disabled={!!busyAction}>Edit</button>
                 <button className="btn btn-outline btn-sm" disabled={!!busyAction} onClick={() => runAction(`dup:${a.id}`, async () => { await duplicateAgent(a.id); await refresh(); })}>{busyAction === `dup:${a.id}` ? 'Duplicating…' : 'Duplicate'}</button>
                 <button className="btn btn-outline btn-sm" disabled={!!busyAction || a.isDefault} onClick={() => runAction(`default:${a.id}`, async () => { await setDefaultAgent(a.id); await refresh(); })}>{busyAction === `default:${a.id}` ? 'Setting…' : a.isDefault ? 'Default' : 'Set default'}</button>
@@ -119,6 +139,28 @@ export default function Agents() {
           ))}
         </div>
       )}
+
+      <GlassCard style={{ marginTop: 18 }}>
+        <div className="dashboard-section-head">
+          <div><h3>Recent agent runs</h3><p className="muted">Real execution summaries saved to your account.</p></div>
+        </div>
+        {runsState === 'loading' ? <p className="muted">Loading run history…</p> : null}
+        {runsState === 'signed-out' ? <p className="muted">Sign in to see account execution history.</p> : null}
+        {runsState === 'error' ? <p className="muted">Run history could not be loaded.</p> : null}
+        {runsState === 'ready' && runs.length === 0 ? <p className="muted">No agent runs recorded yet. Use <strong>Chat</strong> on an agent to start a real run.</p> : null}
+        {runs.length ? (
+          <div className="chat-list" style={{ marginTop: 10 }}>
+            {runs.slice(0, 10).map((run) => (
+              <div key={run.id} className="chat-row" style={{ cursor: 'default' }}>
+                <span className="badge" style={{ color: run.ok ? 'var(--accent)' : 'var(--danger)' }}>{run.ok ? 'ok' : 'error'}</span>
+                <span className="chat-title">{run.agentName}</span>
+                <span className="muted" style={{ fontSize: '.76rem' }}>{run.goal || 'No goal text'}</span>
+                <span className="muted" style={{ fontSize: '.72rem' }}>{run.steps} steps · {run.toolCalls} tool calls</span>
+              </div>
+            ))}
+          </div>
+        ) : null}
+      </GlassCard>
     </div>
   );
 }

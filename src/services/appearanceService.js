@@ -8,6 +8,8 @@ export const DEFAULT_APPEARANCE = {
   glowIntensity: 55,
   animationIntensity: 45,
   animationSpeed: 1,
+  realm: 'dark',
+  presentation: 'luxury',
   particleType: 'theme',
   particleIntensity: 55,
   glassBlur: 20,
@@ -15,6 +17,7 @@ export const DEFAULT_APPEARANCE = {
   fontPairing: 'cinzel-jakarta',
   density: 'comfortable',
   reducedMotion: false,
+  updatedAt: 0,
   favorites: ['mystic-purple', 'classic-arcane-sidebar'],
   customPresets: [],
   // Navigation & gestures (existing persistence extended)
@@ -74,6 +77,20 @@ export const LAUNCHERS = [
   { id: 'compact-pocket-window', name: 'Compact Pocket Window Layout', kind: 'pocket' },
 ];
 
+export const REALMS = [
+  { id: 'dark', name: 'Dark Fantasy', secondary: null, glow: null },
+  { id: 'divine', name: 'Divine Fantasy', secondary: '#FFE9A8', glow: '#F6E7B0' },
+  { id: 'cyber', name: 'Cyber Fantasy', secondary: '#22D3EE', glow: '#22D3EE' },
+  { id: 'hybrid', name: 'Hybrid Universe', secondary: '#67E8F9', glow: '#FACC15' },
+];
+
+export const PALETTE_MODES = [
+  { id: 'luxury-dark', name: 'Luxury Dark', tone: 'dark', presentation: 'luxury' },
+  { id: 'luxury-light', name: 'Luxury Light', tone: 'light', presentation: 'luxury' },
+  { id: 'color-dark', name: 'Color Dark', tone: 'dark', presentation: 'color' },
+  { id: 'color-light', name: 'Color Light', tone: 'light', presentation: 'color' },
+];
+
 const KEY = 'aether.appearance';
 export function loadAppearance() {
   try {
@@ -88,11 +105,16 @@ export function applyAppearance(state) {
   const root = document.documentElement;
   const theme = THEMES.find((t) => t.id === a.theme) || THEMES[1] || THEMES[0];
   const launcher = LAUNCHERS.find((l) => l.id === a.launcher) || LAUNCHERS[0];
+  const realm = REALMS.find((r) => r.id === a.realm) || REALMS[0];
+  const secondary = realm.secondary || theme.secondary;
+  const glowColor = realm.glow || theme.glow || (a.accent || theme.accent);
   const accent = a.accent || theme.accent;
   root.setAttribute('data-theme', theme.id);
   root.setAttribute('data-theme-art', theme.id);
   root.setAttribute('data-theme-mode', theme.mode);
   root.setAttribute('data-launcher', launcher.kind);
+  root.setAttribute('data-realm', realm.id);
+  root.setAttribute('data-presentation', a.presentation === 'color' ? 'color' : 'luxury');
   a.launcherKind = launcher.kind;
   a.pushMode = a.pushVsOverlay === 'push';
   root.setAttribute('data-density', a.density);
@@ -112,13 +134,13 @@ export function applyAppearance(state) {
   root.style.setProperty('--accent', accent);
   root.style.setProperty('--accent-strong', accent);
   root.style.setProperty('--accent-soft', `color-mix(in srgb, ${accent} 18%, transparent)`);
-  root.style.setProperty('--secondary-accent', theme.secondary);
-  root.style.setProperty('--ethereal-cyan', theme.secondary);
+  root.style.setProperty('--secondary-accent', secondary);
+  root.style.setProperty('--ethereal-cyan', secondary);
   root.style.setProperty('--mystic-violet', theme.violet);
-  root.style.setProperty('--orb-b', theme.secondary);
-  root.style.setProperty('--glow-color', theme.glow || accent);
-  root.style.setProperty('--glow', `color-mix(in srgb, ${theme.glow || accent} 32%, transparent)`);
-  root.style.setProperty('--glow-soft', `color-mix(in srgb, ${theme.glow || accent} 16%, transparent)`);
+  root.style.setProperty('--orb-b', secondary);
+  root.style.setProperty('--glow-color', glowColor);
+  root.style.setProperty('--glow', `color-mix(in srgb, ${glowColor} 32%, transparent)`);
+  root.style.setProperty('--glow-soft', `color-mix(in srgb, ${glowColor} 16%, transparent)`);
   root.setAttribute('data-particle', theme.particle || 'gold');
   root.style.setProperty('--glass-blur', `${a.glassBlur}px`);
   root.style.setProperty('--glow-intensity', String(a.glowIntensity / 100));
@@ -132,4 +154,4 @@ export function applyAppearance(state) {
   return a;
 }
 
-export function persistAppearance(next) { const applied = applyAppearance(next); saveAppearance(applied); window.dispatchEvent(new CustomEvent('aether:appearance', { detail: applied })); return applied; }
+export function persistAppearance(next) { const applied = applyAppearance({ ...next, updatedAt: Date.now() }); saveAppearance(applied); window.dispatchEvent(new CustomEvent('aether:appearance', { detail: applied })); return applied; }

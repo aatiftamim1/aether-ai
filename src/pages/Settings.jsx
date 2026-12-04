@@ -6,6 +6,7 @@ import Icon from '../components/Icon.jsx';
 import { PageHeader, GlassCard } from '../components/GlassCard.jsx';
 import { MODELS } from '../data/navigation.js';
 import { supabase, supabaseConfigured } from '../services/supabase.js';
+import { mergePreferences } from '../services/userSettings.js';
 import { listMemories, createMemory, updateMemory, deleteMemory } from '../services/memoryService.js';
 import { notify } from '../services/notify.js';
 import { getPWAInstallState, promptPWAInstall, subscribePWAInstall } from '../services/pwaInstall.js';
@@ -32,7 +33,7 @@ function clearLocalAetherData() {
 }
 function loadS() { try { return JSON.parse(localStorage.getItem(SKEY) || '{}'); } catch { return {}; } }
 
-export default function Settings({ model, onModelChange }) {
+export default function Settings({ model, onModelChange, provider = 'opencode', onProviderChange }) {
   const [saved] = useState(loadS);
   const [memory, setMemory] = useState(saved.memory ?? true);
   const [notif, setNotif] = useState(saved.notif ?? true);
@@ -90,6 +91,7 @@ export default function Settings({ model, onModelChange }) {
         if (typeof preferences.enterToSend === 'boolean') setEnterToSend(preferences.enterToSend);
         if (typeof preferences.temperature === 'number') setTemperature(Math.min(2, Math.max(0, preferences.temperature)));
         if (typeof preferences.model === 'string' && MODELS.includes(preferences.model)) onModelChange?.(preferences.model);
+        if (['opencode', 'nara-router', 'cloudflare-workers-ai'].includes(preferences.provider)) onProviderChange?.(preferences.provider);
       }
       try {
         const items = await listMemories();
@@ -114,20 +116,21 @@ export default function Settings({ model, onModelChange }) {
     if (!remoteReady || !userId || !supabase) return undefined;
     setSaveState('saving');
     const timer = setTimeout(async () => {
-      const { error } = await supabase.from('user_settings').upsert({
-        user_id: userId,
-        preferences: { notif, motion, glow, model, enterToSend, temperature },
-        memory_enabled: memory,
-      }, { onConflict: 'user_id' });
-      if (error) {
-        console.error('Unable to save account settings:', error.message);
-        setSaveState('error');
-      } else {
+      try {
+        // Merge only these keys so other modules (business ledger, plugins,
+        // appearance) keep their saved preferences.
+        await mergePreferences(
+          { notif, motion, glow, model, provider, enterToSend, temperature },
+          { memoryEnabled: memory, userId }
+        );
         setSaveState('saved');
+      } catch (error) {
+        console.error('Unable to save account settings:', error?.message || error);
+        setSaveState('error');
       }
     }, 300);
     return () => clearTimeout(timer);
-  }, [remoteReady, userId, memory, notif, motion, glow, model, enterToSend, temperature]);
+  }, [remoteReady, userId, memory, notif, motion, glow, model, provider, enterToSend, temperature]);
 
   React.useEffect(() => subscribePWAInstall(setPwaInstall), []);
 
@@ -243,7 +246,14 @@ export default function Settings({ model, onModelChange }) {
 
       <GlassCard style={{ marginBottom: 14 }}>
         <h3 style={{ marginBottom: 4 }}>AI</h3>
-        <Row label="Default model" desc="Used for new conversations.">
+        <Row label="AI provider" desc="OpenCode and NaraRouter use your existing secure Supabase secrets. Cloudflare Workers AI provides a 10,000-neuron daily free allocation on Workers Free; usage beyond that is billable on Workers Paid.">
+          <select className="input" style={{ width: 'auto', maxWidth: 220 }} value={provider} onChange={(e) => onProviderChange?.(e.target.value)}>
+            <option value="opencode">OpenCode (default)</option>
+            <option value="nara-router">NaraRouter</option>
+            <option value="cloudflare-workers-ai">Cloudflare Workers AI (free allocation)</option>
+          </select>
+        </Row>
+        <Row label="Default model" desc="Used for new conversations. Cloudflare free mode uses its configured model.">
           <select className="input" style={{ width: 'auto' }} value={model} onChange={(e) => onModelChange(e.target.value)}>
             {MODELS.map((m) => <option key={m}>{m}</option>)}
           </select>

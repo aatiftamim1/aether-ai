@@ -39,7 +39,11 @@ export async function generateImage({ prompt, aspectRatio = '1:1' } = {}) {
   if (!response.ok) {
     const message = result.error?.message || result.error || `Image generation failed (HTTP ${response.status}).`;
     const details = [];
-    if (Number.isFinite(Number(result?.providerStatus))) details.push(`provider HTTP ${Number(result.providerStatus)}`);
+    if (Number.isFinite(Number(result?.providerStatus))) {
+      const providerStatus = Number(result.providerStatus);
+      details.push(`provider HTTP ${providerStatus}`);
+      if (providerStatus === 402) details.push('provider credits/billing may be exhausted');
+    }
     if (typeof result?.model === 'string' && result.model) details.push(`model ${result.model}`);
     throw new Error(details.length ? `${message} (${details.join('; ')})` : String(message));
   }

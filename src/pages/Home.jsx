@@ -9,20 +9,22 @@ import {
   pinConversation, archiveConversation, deriveConversationTitle, notifyConversationsChanged,
 } from '../services/chatService.js';
 import { runAgent } from '../services/agentRuntime.js';
+import { streamChat } from '../services/llm.js';
 import { linkAttachmentToMessage, readAttachmentContent, deleteAttachment, uploadAttachment, createSignedDownloadUrl } from '../services/attachmentService.js';
 import { generateImage } from '../services/imageService.js';
-import { getDefaultAgent, listAgents } from '../services/agentService.js';
+import { getAgent, getDefaultAgent, listAgents } from '../services/agentService.js';
 import { getProject } from '../services/projectService.js';
 import { saveMessage } from '../services/savedService.js';
 import { getActiveMemoryContext } from '../services/memoryService.js';
 import { selectSkills, formatSkillContextMessage } from '../services/skillService.js';
 import { notify } from '../services/notify.js';
+import { recordAgentRun } from '../services/agentRunHistory.js';
 
 // Main dashboard: conversation-first, ChatGPT-clean + luxury fantasy.
 // PROJECT 2: real chat service + streaming + actions + persistence.
 // NOTHING besides minimal chat lives here. AI streaming uses a provider;
 // real model + keys come in Project 3 (local demo provider otherwise).
-export default function Home({ model, onModelChange, initialPrompt = '', onPromptConsumed }) {
+export default function Home({ model, onModelChange, provider = 'opencode', initialPrompt = '', onPromptConsumed }) {
   const [conv, setConv] = useState(null); // current conversation
   const [messages, setMessages] = useState([]);
   const [streaming, setStreaming] = useState(false);
@@ -37,6 +39,10 @@ export default function Home({ model, onModelChange, initialPrompt = '', onPromp
   const streamingRef = useRef(streaming);
   const agentsRef = useRef([]);
   const [savedFlash, setSavedFlash] = useState(false);
+  const [coreActive, setCoreActive] = useState(true);
+  const [particleCount, setParticleCount] = useState(80);
+  const [glowIntensity, setGlowIntensity] = useState(55);
+  const [animationSpeed, setAnimationSpeed] = useState(1);
   const [recentError, setRecentError] = useState('');
   const [opening, setOpening] = useState(false);
   const [agent, setAgent] = useState(null);
@@ -56,13 +62,39 @@ export default function Home({ model, onModelChange, initialPrompt = '', onPromp
 
   useEffect(() => {
     let active = true;
-    getDefaultAgent()
+    let preferred = null;
+    try { preferred = localStorage.getItem('aether.selectedAgent'); } catch { /* ignore */ }
+    const selected = preferred ? getAgent(preferred).catch(() => null) : Promise.resolve(null);
+    selected
+      .then((row) => row || getDefaultAgent())
       .then((row) => { if (active) setAgent(row); })
       .catch(() => { /* no default agent is a valid state */ });
     listAgents()
       .then((rows) => { if (active) setAgents(rows); })
       .catch(() => { /* agent list unavailable */ });
     return () => { active = false; };
+  }, []);
+
+  // The inspector and Agent Studio both publish a real agent selection here.
+  // Without this listener the selection was ignored by the chat runtime.
+  useEffect(() => {
+    const onAgentSelect = (event) => {
+      const agentId = event?.detail?.agentId;
+      if (!agentId) {
+        setAgent(null);
+        try { localStorage.removeItem('aether.selectedAgent'); } catch { /* ignore */ }
+        return;
+      }
+      getAgent(agentId)
+        .then((row) => {
+          if (!row) return;
+          setAgent(row);
+          try { localStorage.setItem('aether.selectedAgent', agentId); } catch { /* ignore */ }
+        })
+        .catch(() => { /* keep the current agent if the lookup fails */ });
+    };
+    window.addEventListener('aether:agent-select', onAgentSelect);
+    return () => window.removeEventListener('aether:agent-select', onAgentSelect);
   }, []);
 
   const pushError = useCallback((text) => {
@@ -203,6 +235,7 @@ export default function Home({ model, onModelChange, initialPrompt = '', onPromp
     setStreaming(true);
     notifyConversationsChanged();
     const controller = new AbortController(); abortRef.current = controller;
+    let useAgentTools = false;
     try {
       const history = historyMsgs || [];
       // Agent + project context is prepended once, as user context (never a
@@ -290,23 +323,38 @@ export default function Home({ model, onModelChange, initialPrompt = '', onPromp
       }
       let temperature;
       try { const s = JSON.parse(localStorage.getItem('aether.settings') || '{}'); if (typeof s.temperature === 'number') temperature = s.temperature; } catch { /* ignore */ }
-      // Real agent mode: provider tool-calling + multi-step real tool execution.
-      const finalUser = chatMessages[chatMessages.length - 1];
-      const goal = typeof finalUser?.content === 'string' ? finalUser.content : (finalUser?.content || []).filter((x) => x?.type === 'text').map((x) => x.text).join('\n');
-      const historyForAgent = chatMessages.slice(0, -1);
-      await runAgent({
-        goal, history: historyForAgent, model, agent, temperature, signal: controller.signal, attachments: allAttachments, webSearch, workflow,
-        onEvent: () => { /* real tool events handled inside agent runtime; no fake success */ },
-      }).then(async (result) => {
+      // Normal assistant turns stream token-by-token. Explicit tool-enabled agents
+      // and workflow runs retain the bounded multi-step tool runtime.
+      useAgentTools = Boolean(workflow) || (Array.isArray(agent?.tools) && agent.tools.length > 0);
+      if (!useAgentTools) {
+        const full = await streamChat({
+          messages: chatMessages, model, webSearch, temperature, selectedProvider: provider, signal: controller.signal,
+          onToken: (_token, accumulated) => {
+            setMessages((cur) => cur.map((m) => (m.id === aiId ? { ...m, content: accumulated } : m)));
+          },
+        });
+        setMessages((cur) => cur.map((m) => (m.id === aiId ? { ...m, content: full } : m)));
+        if (aiId) await updateMessage(c.id, aiId, { content: full });
+      } else {
+        const finalUser = chatMessages[chatMessages.length - 1];
+        const goal = typeof finalUser?.content === 'string' ? finalUser.content : (finalUser?.content || []).filter((x) => x?.type === 'text').map((x) => x.text).join('\n');
+        const historyForAgent = chatMessages.slice(0, -1);
+        const result = await runAgent({
+          goal, history: historyForAgent, model, agent, provider, temperature, signal: controller.signal, attachments: allAttachments, webSearch, workflow,
+          onEvent: () => { /* real tool events handled inside agent runtime; no fake success */ },
+        });
         const full = result?.content || '';
         setMessages((cur) => cur.map((m) => (m.id === aiId ? { ...m, content: full } : m)));
         if (aiId) await updateMessage(c.id, aiId, { content: full });
-      });
+        void recordAgentRun({ agentId: agent?.id, agentName: agent?.name || 'Agent', goal: text, ok: true, steps: result?.steps || 0, toolCalls: Array.isArray(result?.toolResults) ? result.toolResults.length : 0 }).catch(() => {});
+      }
     } catch (e) {
-      void updateMessage(c.id, aiId, { content: `[Error] ${e?.message || e}`, error: true });
-      setMessages((cur) => cur.map((m) => (m.id === aiId ? { ...m, content: `[Error] ${e?.message || e}`, error: true } : m)));
+      const errMsg = e?.message || String(e);
+      void updateMessage(c.id, aiId, { content: `[Error] ${errMsg}`, error: true });
+      setMessages((cur) => cur.map((m) => (m.id === aiId ? { ...m, content: `[Error] ${errMsg}`, error: true } : m)));
+      if (useAgentFlow) void recordAgentRun({ agentId: agent?.id, agentName: agent?.name || 'Agent', goal: text, ok: false, steps: 0, toolCalls: 0, error: errMsg }).catch(() => {});
     } finally { setStreaming(false); abortRef.current = null; }
-  }, [model, agent, project]);
+  }, [model, agent, project, provider]);
 
   const send = useCallback(async (text, opts = {}) => {
     if (streamingRef.current) return;
@@ -544,13 +592,38 @@ export default function Home({ model, onModelChange, initialPrompt = '', onPromp
             <div className="skeleton skeleton-line short" aria-hidden="true" />
           </div>
         ) : empty ? (
-          <MagicReveal className="welcome-shell">
-            <section className="welcome" aria-label="AETHER AI chat">
-              <span className="welcome-mark spirit-avatar magic-glow"><Icon name="sparkles" size={26} /></span>
-              <h1 className="welcome-title">How can I help you today?</h1>
-              <p className="welcome-subtitle">Ask anything. Your conversation starts here.</p>
-            </section>
-          </MagicReveal>
+          <div className="aether-launcher">
+            <div className="aether-core" style={{ display: 'block' }} aria-hidden="true"
+              data-width={window.innerWidth} data-height={window.innerHeight}
+              data-particles={particleCount} data-glow={glowIntensity} data-speed={animationSpeed} />
+            <div className="core-controls" style={{ marginTop: 16, textAlign: 'center' }}>
+              <button className="btn btn-sm btn-outline" onClick={() => setParticleCount((count) => Math.min(200, count + 5))}>+ Particles</button>
+              <button className="btn btn-sm btn-outline" onClick={() => setParticleCount((count) => Math.max(20, count - 5))}>- Particles</button>
+              <span style={{ margin: '0 12px' }}>·</span>
+              <button className="btn btn-sm btn-outline" onClick={() => setGlowIntensity((value) => Math.min(80, value + 5))}>+ Glow</button>
+              <button className="btn btn-sm btn-outline" onClick={() => setGlowIntensity((value) => Math.max(10, value - 5))}>- Glow</button>
+            </div>
+            <MagicReveal className="welcome-shell">
+              <section className="welcome" aria-label="AETHER AI chat">
+                <span className="welcome-mark spirit-avatar magic-glow"><Icon name="sparkles" size={26} /></span>
+                <h1 className="welcome-title">How can I help you today?</h1>
+                <p className="welcome-subtitle">Choose a realm of creation, or start with a conversation.</p>
+              </section>
+            </MagicReveal>
+            <div className="launcher-grid" style={{ marginTop: 32, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 24, padding: 24 }}>
+              <a href="#/chat" className="launcher-card"><Icon name="message" size={22} /><span>Chat</span><small>AI conversations</small></a>
+              <a href="#/agents" className="launcher-card"><Icon name="bot" size={22} /><span>Agents</span><small>Custom AI agents</small></a>
+              <a href="#/software-studio" className="launcher-card"><Icon name="code" size={22} /><span>Software Studio</span><small>Code generation and editing</small></a>
+              <a href="#/website-builder" className="launcher-card"><Icon name="globe" size={22} /><span>Website Builder</span><small>Responsive websites</small></a>
+              <a href="#/app-builder" className="launcher-card"><Icon name="layout" size={22} /><span>App Builder</span><small>Interactive app prototypes</small></a>
+              <a href="#/projects" className="launcher-card"><Icon name="folder" size={22} /><span>Projects</span><small>Organize your work</small></a>
+              <a href="#/business" className="launcher-card"><Icon name="chart" size={22} /><span>Business</span><small>Ledger and business plans</small></a>
+              <a href="#/marketplace" className="launcher-card"><Icon name="store" size={22} /><span>Marketplace</span><small>Plugins and integrations</small></a>
+              <a href="#/themes" className="launcher-card"><Icon name="sparkles" size={22} /><span>Themes</span><small>Realms and palettes</small></a>
+              <a href="#/cyber-lab" className="launcher-card"><Icon name="shield" size={22} /><span>Cyber Lab</span><small>Security analysis</small></a>
+              <a href="#/explore" className="launcher-card"><Icon name="compass" size={22} /><span>Explore</span><small>Tools and utilities</small></a>
+            </div>
+          </div>
         ) : (
           <div className="chat-inner">
             {/* conversation title controls */}

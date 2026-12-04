@@ -2,6 +2,7 @@ name = "aether-ai"
 main = "worker/index.js"
 compatibility_date = "2026-11-30"
 workers_dev = true
+preview_urls = true
 
 [vars]
 SERVICE_NAME = "aether-ai"
@@ -10,3 +11,6 @@ SERVICE_NAME = "aether-ai"
 # reuse production resources or secrets. Production vars remain unchanged.
 [previews.vars]
 SERVICE_NAME = "aether-ai-preview"
+
+[ai]
+binding = "AI"

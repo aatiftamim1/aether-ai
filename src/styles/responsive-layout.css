@@ -106,7 +106,7 @@ body { overflow-x:clip; overflow-y:hidden; }
   .chat-scroll { padding-bottom:18px; }
   .composer-wrap { padding-bottom:calc(var(--sp-3) + env(safe-area-inset-bottom)); }
   .mobile-nav { padding-bottom:env(safe-area-inset-bottom); }
-
+}
 
 /* ChatGPT-style mobile chat shell: no persistent dock under the composer. */
 @media (max-width:767px) {
@@ -441,5 +441,46 @@ body { overflow-x:clip; overflow-y:hidden; }
     width: min(88vw, 320px);
     max-width: min(88vw, 320px);
     flex-basis: min(88vw, 320px);
+  }
+}
+
+
+/* Keep the mobile drawer above its backdrop so navigation taps reach the
+   actual buttons instead of bubbling into the backdrop close handler. */
+@media (max-width: 1279px) {
+  .app.mobile-open > .sidebar {
+    position: fixed !important;
+    z-index: 1002 !important;
+    pointer-events: auto !important;
+  }
+  .app.mobile-open > .scrim {
+    position: fixed !important;
+    z-index: 1001 !important;
+    pointer-events: auto !important;
+  }
+}
+
+/* Non-chat mobile pages: give the wrapped title and action row their own
+   vertical space. Desktop and the dedicated chat/home headers stay unchanged. */
+@media (max-width: 767px) {
+  .app:not([data-route="home"]):not([data-route="chat"]) .topbar {
+    height: auto;
+    min-height: 92px;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 6px;
+    padding: 8px 10px;
+  }
+  .app:not([data-route="home"]):not([data-route="chat"]) .topbar-title {
+    order: -1;
+    flex: 0 0 100%;
+    width: 100%;
+    min-height: 24px;
+    margin: 0;
+    line-height: 1.35;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
   }
 }

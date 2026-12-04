@@ -235,6 +235,8 @@ export async function searchConversations(query) {
 }
 
 export async function addMessage(id, message) {
+
+
   const safeMessage = { ...message, attachments: sanitizeAttachmentMetadata(message.attachments) };
   if (transientConversations.has(id)) {
     const conversation = transientConversations.get(id);
@@ -308,3 +310,4 @@ export async function copyMessage(id, messageId) {
   const conversation = await getConversation(id);
   return conversation?.messages.find((message) => message.id === messageId)?.content ?? '';
 }
+

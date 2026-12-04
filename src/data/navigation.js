@@ -11,6 +11,7 @@ export const NAVIGATION = [
   { type: 'separator' },
   {
     type: 'group', label: 'CORE', children: [
+      { id: 'dashboard', label: 'Dashboard', icon: 'grid', route: 'dashboard' },
       { id: 'home', label: 'Home', icon: 'home', route: 'home' },
       { id: 'explore', label: 'Explore Tools', icon: 'compass', route: 'explore' },
       { id: 'agents', label: 'AI Agents', icon: 'bot', route: 'agents' },
@@ -52,6 +53,7 @@ export const NAVIGATION = [
 
 export const PAGE_TITLES = {
   home: 'Home',
+  dashboard: 'Dashboard',
   chat: 'Chat',
   'website-builder': 'Website Builder',
   'app-builder': 'App Builder',

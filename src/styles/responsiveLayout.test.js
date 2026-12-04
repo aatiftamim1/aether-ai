@@ -110,7 +110,8 @@ describe('responsive layout + accessibility regression', () => {
 
   it('keeps Home chat-only and places every workspace option in the sidebar', () => {
     const home = read('../pages/Home.jsx');
-    expect(app).not.toContain("import Dashboard from './pages/Dashboard.jsx'");
+    expect(app).toContain("lazy(() => import('./pages/Dashboard.jsx'))");
+    expect(app).toContain("case 'dashboard': return <Dashboard onStartChat={startChatWithPrompt} />;");
     expect(home).toContain('How can I help you today?');
     expect(home).not.toContain('quickPrompts');
     expect(home).not.toContain('prompt-grid');
