@@ -38,12 +38,15 @@ describe('Edge Function security', () => {
     expect(chat).toContain('AbortSignal.timeout(90_000)');
   });
 
-  it('chat validates model tier before consuming quota', () => {
-    const modelIdx = chat.indexOf("if (!validTiers.includes(modelTier)) return json({ error: 'Unsupported model tier' }, 400);");
-    const quotaIdx = chat.indexOf("await supabase.rpc('consume_chat_quota')");
-    expect(modelIdx).toBeGreaterThan(-1);
-    expect(quotaIdx).toBeGreaterThan(-1);
-    expect(modelIdx).toBeLessThan(quotaIdx);
+  it('validates each provider model tier before consuming quota', () => {
+    const openCodeModelIdx = chat.indexOf("if (!validTiers.includes(modelTier)) return json({ error: 'Unsupported model tier' }, 400);");
+    const openCodeQuotaIdx = chat.indexOf("await supabase.rpc('consume_chat_quota')", openCodeModelIdx);
+    const naraModelIdx = chat.indexOf("if (!naraValidTiers.includes(naraModelTier)) return json({ error: 'Unsupported model tier', provider: 'nara-router' }, 400);");
+    const naraQuotaIdx = chat.indexOf("const { data: naraAllowed, error: naraQuotaError } = await supabase.rpc('consume_chat_quota');");
+    expect(openCodeModelIdx).toBeGreaterThan(-1);
+    expect(openCodeQuotaIdx).toBeGreaterThan(openCodeModelIdx);
+    expect(naraModelIdx).toBeGreaterThan(-1);
+    expect(naraQuotaIdx).toBeGreaterThan(naraModelIdx);
   });
 
   it('image uses trusted OpenRouter HTTPS, no provider-body leaks, bounded base64', () => {
