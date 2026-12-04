@@ -27,6 +27,9 @@ export function getProvider() {
 }
 
 async function streamFromCloudflareAI({ messages, temperature, signal, onToken }) {
+  if (!Array.isArray(messages) || messages.some((message) => typeof message?.content !== 'string')) {
+    throw new Error('Cloudflare Workers AI free mode accepts text messages only; image and file attachments require OpenCode or NaraRouter.');
+  }
   const endpoint = String(import.meta.env.VITE_CLOUDFLARE_AI_URL || '').trim().replace(/\/+$/, '');
   if (!endpoint) throw new Error('Cloudflare Workers AI is not configured. Set VITE_CLOUDFLARE_AI_URL to the authenticated preview Worker URL.');
   if (!supabase) throw new Error('Supabase is not configured.');
@@ -243,7 +246,10 @@ export async function streamChat({ messages, model, webSearch = false, temperatu
   }
   // Real answers require secure backend + signed-in user; no silent demo.
   if (!supabaseConfigured()) throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL + VITE_SUPABASE_PUBLISHABLE_KEY. Real AI is unavailable.');
-  if (selectedProvider === 'cloudflare-workers-ai') return streamFromCloudflareAI({ messages, temperature, signal, onToken });
+  if (selectedProvider === 'cloudflare-workers-ai') {
+    if (webSearch) throw new Error('Cloudflare Workers AI free mode does not include web search. Switch to OpenCode or NaraRouter.');
+    return streamFromCloudflareAI({ messages, temperature, signal, onToken });
+  }
   if (!['opencode', 'nara-router'].includes(selectedProvider)) throw new Error('Unsupported AI provider selection.');
   return streamFromEdge({ messages, model, webSearch, temperature, signal, onToken, selectedProvider });
 }
