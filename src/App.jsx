@@ -31,6 +31,7 @@ import ErrorBoundary from './components/ErrorBoundary.jsx';
 import { useEdgeSwipe } from './hooks/useEdgeSwipe.js';
 import { loadAppearance, applyAppearance } from './services/appearanceService.js';
 import { pullAccountAppearance, queueAppearancePush } from './services/appearanceSync.js';
+import { loadPreferences } from './services/userSettings.js';
 
 function useHashRoute() {
   const [hash, setHash] = useState(() => location.hash || '#/home');
@@ -56,6 +57,10 @@ function AppContent() {
       const saved = localStorage.getItem('aether.model');
       return MODELS.includes(saved) ? saved : MODELS[0];
     } catch { return MODELS[0]; }
+  });
+  const [provider, setProvider] = useState(() => {
+    try { const saved = localStorage.getItem('aether.provider'); return ['opencode', 'nara-router', 'cloudflare-workers-ai'].includes(saved) ? saved : 'opencode'; }
+    catch { return 'opencode'; }
   });
   const [chatKey, setChatKey] = useState(0);
   const [initialPrompt, setInitialPrompt] = useState('');
@@ -106,6 +111,15 @@ function AppContent() {
   useEffect(() => { try { localStorage.setItem('aether.inspector', inspectorOpen ? '1' : '0'); } catch {} }, [inspectorOpen]);
 
   useEffect(() => { try { localStorage.setItem('aether.model', model); } catch {} }, [model]);
+  useEffect(() => { try { localStorage.setItem('aether.provider', provider); } catch {} }, [provider]);
+  useEffect(() => {
+    let active = true;
+    loadPreferences().then(({ preferences }) => {
+      const savedProvider = preferences?.provider;
+      if (active && ['opencode', 'nara-router', 'cloudflare-workers-ai'].includes(savedProvider)) setProvider(savedProvider);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     const onEscape = (event) => {
@@ -172,10 +186,10 @@ function AppContent() {
       case 'skills': return <Skills />;
       case 'owner-admin': return <OwnerAdmin />;
       case 'themes': return <Themes />;
-      case 'settings': return <Settings model={model} onModelChange={setModel} />;
+      case 'settings': return <Settings model={model} onModelChange={setModel} provider={provider} onProviderChange={setProvider} />;
       case 'home':
-      case 'chat': return <Home key={chatKey} model={model} onModelChange={setModel} initialPrompt={initialPrompt} onPromptConsumed={consumeInitialPrompt} />;
-      default: return <Home key={chatKey} model={model} onModelChange={setModel} initialPrompt={initialPrompt} onPromptConsumed={consumeInitialPrompt} />;
+      case 'chat': return <Home key={chatKey} model={model} onModelChange={setModel} provider={provider} initialPrompt={initialPrompt} onPromptConsumed={consumeInitialPrompt} />;
+      default: return <Home key={chatKey} model={model} onModelChange={setModel} provider={provider} initialPrompt={initialPrompt} onPromptConsumed={consumeInitialPrompt} />;
     }
   }
 
