@@ -18,6 +18,8 @@ The Worker verifies the Supabase user JWT and calls the existing `consume_chat_q
 
 ## Provider capabilities and limits
 
+Cloudflare currently includes 10,000 Workers AI Neurons per day at no charge on Workers Free. Usage above that daily allocation is billed on Workers Paid at $0.011 per 1,000 Neurons. This is not a second-provider fallback: it is Cloudflare billing for Workers AI inference. The current account's Containers API reported that Workers Paid is required for Containers, but Workers AI itself is available on Free and Paid plans.
+
 - OpenCode remains the default and keeps the existing `LLM_API_*` configuration.
 - NaraRouter remains independently selectable and uses only the existing `LLM_API_KEY_1`, `LLM_API_URL_1`, and `LLM_MODEL_CORE_1` secrets.
 - Cloudflare Workers AI is an optional text-only provider using the model configured in the preview Worker.
