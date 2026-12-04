@@ -42,6 +42,8 @@ Secret values were not read. Whether a valid provider key is configured and whet
 
 The project migration history was listed read-only; no migration was applied or changed.
 
+The repository's PR-branch source at `supabase/functions/chat/index.ts` includes agent-mode tool-calling support. The currently deployed Supabase `chat` function (version 9) returned by the Supabase control plane has an older implementation that does not include that agent-mode/tool-calling path. This is a source-version mismatch. Updating the repository file does not update the deployed function. A Supabase function deployment would immediately affect the live endpoint and is therefore blocked pending the user's separate production-deployment approval.
+
 ## Cloudflare Workers distinction
 
 The account contains Workers named `aether-ai` and `aether-ai-preview`. Their recorded deployments are API/dashboard uploads from earlier dates; the preview Worker deployment is dated 2026-12-01 and is not evidence of a Worker deployment from PR head `40ecb65`.
