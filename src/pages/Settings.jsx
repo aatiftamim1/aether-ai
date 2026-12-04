@@ -33,7 +33,7 @@ function clearLocalAetherData() {
 }
 function loadS() { try { return JSON.parse(localStorage.getItem(SKEY) || '{}'); } catch { return {}; } }
 
-export default function Settings({ model, onModelChange }) {
+export default function Settings({ model, onModelChange, provider = 'opencode', onProviderChange }) {
   const [saved] = useState(loadS);
   const [memory, setMemory] = useState(saved.memory ?? true);
   const [notif, setNotif] = useState(saved.notif ?? true);
@@ -91,6 +91,7 @@ export default function Settings({ model, onModelChange }) {
         if (typeof preferences.enterToSend === 'boolean') setEnterToSend(preferences.enterToSend);
         if (typeof preferences.temperature === 'number') setTemperature(Math.min(2, Math.max(0, preferences.temperature)));
         if (typeof preferences.model === 'string' && MODELS.includes(preferences.model)) onModelChange?.(preferences.model);
+        if (['opencode', 'nara-router', 'cloudflare-workers-ai'].includes(preferences.provider)) onProviderChange?.(preferences.provider);
       }
       try {
         const items = await listMemories();
@@ -119,7 +120,7 @@ export default function Settings({ model, onModelChange }) {
         // Merge only these keys so other modules (business ledger, plugins,
         // appearance) keep their saved preferences.
         await mergePreferences(
-          { notif, motion, glow, model, enterToSend, temperature },
+          { notif, motion, glow, model, provider, enterToSend, temperature },
           { memoryEnabled: memory, userId }
         );
         setSaveState('saved');
@@ -129,7 +130,7 @@ export default function Settings({ model, onModelChange }) {
       }
     }, 300);
     return () => clearTimeout(timer);
-  }, [remoteReady, userId, memory, notif, motion, glow, model, enterToSend, temperature]);
+  }, [remoteReady, userId, memory, notif, motion, glow, model, provider, enterToSend, temperature]);
 
   React.useEffect(() => subscribePWAInstall(setPwaInstall), []);
 
@@ -245,7 +246,14 @@ export default function Settings({ model, onModelChange }) {
 
       <GlassCard style={{ marginBottom: 14 }}>
         <h3 style={{ marginBottom: 4 }}>AI</h3>
-        <Row label="Default model" desc="Used for new conversations.">
+        <Row label="AI provider" desc="OpenCode and NaraRouter use your existing secure Supabase secrets. Cloudflare Workers AI is a free text-only alternative; no paid fallback.">
+          <select className="input" style={{ width: 'auto', maxWidth: 220 }} value={provider} onChange={(e) => onProviderChange?.(e.target.value)}>
+            <option value="opencode">OpenCode (default)</option>
+            <option value="nara-router">NaraRouter</option>
+            <option value="cloudflare-workers-ai">Cloudflare Workers AI (free)</option>
+          </select>
+        </Row>
+        <Row label="Default model" desc="Used for new conversations. Cloudflare free mode uses its configured model.">
           <select className="input" style={{ width: 'auto' }} value={model} onChange={(e) => onModelChange(e.target.value)}>
             {MODELS.map((m) => <option key={m}>{m}</option>)}
           </select>
