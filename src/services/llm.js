@@ -26,7 +26,58 @@ export function getProvider() {
   throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL + VITE_SUPABASE_PUBLISHABLE_KEY. Real AI is unavailable.');
 }
 
-async function streamFromEdge({ messages, model, webSearch = false, temperature, signal, onToken }) {
+async function streamFromCloudflareAI({ messages, temperature, signal, onToken }) {
+  const endpoint = String(import.meta.env.VITE_CLOUDFLARE_AI_URL || '').trim().replace(/\/+$/, '');
+  if (!endpoint) throw new Error('Cloudflare Workers AI is not configured. Set VITE_CLOUDFLARE_AI_URL to the authenticated preview Worker URL.');
+  if (!supabase) throw new Error('Supabase is not configured.');
+  const { data, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) throw new Error(sessionError.message);
+  const token = data.session?.access_token;
+  if (!token) throw new Error('Sign in to AETHER AI before using Cloudflare Workers AI.');
+  const response = await fetch(endpoint + '/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: SUPABASE_PUBLIC_KEY, Authorization: 'Bearer ' + token },
+    body: JSON.stringify({ messages, stream: true, ...(typeof temperature === 'number' ? { temperature } : {}) }),
+    signal,
+  });
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(body?.error || body?.message || ('Cloudflare Workers AI request failed (HTTP ' + response.status + ').'));
+  }
+  if (!response.body) throw new Error('Cloudflare Workers AI returned no response stream.');
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let full = '';
+  let done = false;
+  const processLine = (line) => {
+    if (!line.startsWith('data:')) return;
+    const payload = line.slice(5).trim();
+    if (!payload || payload === '[DONE]') return;
+    let event;
+    try { event = JSON.parse(payload); } catch { return; }
+    if (event.error) throw new Error(event.error.message || 'Cloudflare Workers AI stream failed.');
+    const tokenText = event.choices?.[0]?.delta?.content;
+    if (typeof tokenText === 'string' && tokenText) {
+      full += tokenText;
+      onToken?.(tokenText, full);
+    }
+  };
+  while (!done) {
+    if (signal?.aborted) { await reader.cancel(); break; }
+    const part = await reader.read();
+    done = part.done;
+    buffer += decoder.decode(part.value || new Uint8Array(), { stream: !done });
+    const lines = buffer.split(/\r?\n/);
+    buffer = lines.pop() || '';
+    for (const line of lines) processLine(line);
+  }
+  if (buffer.trim()) processLine(buffer);
+  if (!full && !signal?.aborted) throw new Error('Cloudflare Workers AI returned an empty response.');
+  return full;
+}
+
+async function streamFromEdge({ messages, model, webSearch = false, temperature, signal, onToken, selectedProvider = 'opencode' }) {
   if (!supabase) throw new Error('Supabase is not configured. Add the public project URL and publishable key.');
   const { data, error: sessionError } = await supabase.auth.getSession();
   if (sessionError) throw new Error(sessionError.message);
@@ -40,7 +91,7 @@ async function streamFromEdge({ messages, model, webSearch = false, temperature,
       apikey: SUPABASE_PUBLIC_KEY,
       Authorization: `Bearer ${token}`,
     },
-    body: JSON.stringify({ messages, model, webSearch: webSearch === true, ...(typeof temperature === 'number' ? { temperature } : {}) }),
+    body: JSON.stringify({ messages, model, webSearch: webSearch === true, provider: selectedProvider, ...(typeof temperature === 'number' ? { temperature } : {}) }),
     signal,
   });
 
@@ -178,7 +229,7 @@ async function streamFromEdge({ messages, model, webSearch = false, temperature,
   throw new Error('AI provider returned an unexpected response format. Please retry.');
 }
 
-export async function streamChat({ messages, model, webSearch = false, temperature, provider = getProvider(), onToken, signal }) {
+export async function streamChat({ messages, model, webSearch = false, temperature, provider = getProvider(), selectedProvider = 'opencode', onToken, signal }) {
   // NOT silently falling back to local demo / fake echo for "real answers".
   // If explicitly chosen local demo, it's clearly labeled; it is NOT real AI.
   if (provider?.id === 'local-demo') {
@@ -192,7 +243,9 @@ export async function streamChat({ messages, model, webSearch = false, temperatu
   }
   // Real answers require secure backend + signed-in user; no silent demo.
   if (!supabaseConfigured()) throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL + VITE_SUPABASE_PUBLISHABLE_KEY. Real AI is unavailable.');
-  return streamFromEdge({ messages, model, webSearch, temperature, signal, onToken });
+  if (selectedProvider === 'cloudflare-workers-ai') return streamFromCloudflareAI({ messages, temperature, signal, onToken });
+  if (!['opencode', 'nara-router'].includes(selectedProvider)) throw new Error('Unsupported AI provider selection.');
+  return streamFromEdge({ messages, model, webSearch, temperature, signal, onToken, selectedProvider });
 }
 
 
@@ -285,9 +338,11 @@ async function readAgentCompletion(response) {
   }
 }
 
-export async function agentChat({ messages, model, tools = [], toolChoice = 'auto', webSearch = false, temperature, signal }) {
+export async function agentChat({ messages, model, tools = [], toolChoice = 'auto', webSearch = false, temperature, signal, selectedProvider = 'opencode' }) {
   if (!supabaseConfigured()) throw new Error('Supabase is not configured. Real AI is unavailable.');
   if (!supabase) throw new Error('Supabase is not configured. Real AI is unavailable.');
+  if (selectedProvider === 'cloudflare-workers-ai') throw new Error('Cloudflare Workers AI free mode is text-only and does not support agent tool-calling. Switch to OpenCode or NaraRouter for Agent mode.');
+  if (!['opencode', 'nara-router'].includes(selectedProvider)) throw new Error('Unsupported AI provider selection.');
   const { data, error: sessionError } = await supabase.auth.getSession();
   if (sessionError) throw new Error(sessionError.message);
   const token = data.session?.access_token;
@@ -303,6 +358,7 @@ export async function agentChat({ messages, model, tools = [], toolChoice = 'aut
       tools,
       tool_choice: toolChoice,
       webSearch: webSearch === true,
+      provider: selectedProvider,
       ...(typeof temperature === 'number' ? { temperature } : {}),
     }),
     signal,
