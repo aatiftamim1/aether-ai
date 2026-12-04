@@ -56,7 +56,7 @@ async function executeTool(name, args, ctx) {
   }
   if (name === 'web_search') {
     const query = String(args.query || '').trim(); if (!query) return { error: 'query required' };
-    const r = await agentChat({ messages: [{ role: 'user', content: query }], model: ctx.model, tools: [], webSearch: true, signal: ctx.signal });
+    const r = await agentChat({ messages: [{ role: 'user', content: query }], model: ctx.model, tools: [], webSearch: true, signal: ctx.signal, selectedProvider: ctx.provider });
     const content = r?.choices?.[0]?.message?.content || '';
     return { query, content }; // real provider output; empty stays empty
   }
