@@ -11,3 +11,6 @@ SERVICE_NAME = "aether-ai"
 # reuse production resources or secrets. Production vars remain unchanged.
 [previews.vars]
 SERVICE_NAME = "aether-ai-preview"
+
+[ai]
+binding = "AI"
