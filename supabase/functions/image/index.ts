@@ -102,6 +102,9 @@ Deno.serve(async (req: Request) => {
 
   if (!upstream.ok) {
     console.error('Image provider returned HTTP', upstream.status, 'model', model);
+    if (upstream.status === 402) {
+      return json({ error: 'Image provider credits/billing may be exhausted.', providerStatus: upstream.status, model }, 502);
+    }
     return json({ error: 'Image provider rejected the request', providerStatus: upstream.status, model }, 502);
   }
 
