@@ -1,49 +1,97 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import worker from './index.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const wrangler = read('../wrangler.toml');
 const pkg = JSON.parse(read('../package.json'));
+const ORIGIN = 'https://aether-ai-coi.pages.dev';
+const call = (path, method = 'GET', body, headers = {}, env = {}) =>
+  worker.fetch(new Request('https://aether-ai-preview.workers.dev' + path, {
+    method,
+    headers: { Origin: ORIGIN, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }), ...headers },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  }), env);
 
-const call = (path, method = 'GET', env = {}) =>
-  worker.fetch(new Request(`https://aether-ai.workers.dev${path}`, { method }), env, {});
+afterEach(() => vi.unstubAllGlobals());
 
-describe('AETHER AI edge health Worker', () => {
-  it('has a deployable Workers Builds entrypoint', () => {
+describe('AETHER AI Cloudflare Workers AI preview', () => {
+  it('keeps the existing Workers entrypoint and declares its AI binding', () => {
     expect(wrangler).toContain('name = "aether-ai"');
     expect(wrangler).toContain('main = "worker/index.js"');
-    expect(wrangler).toContain('compatibility_date = "2026-11-30"');
+    expect(wrangler).toContain('[ai]');
+    expect(wrangler).toContain('binding = "AI"');
     expect(pkg.scripts['deploy:worker']).toContain('wrangler deploy');
   });
 
-  it('returns a real live health payload', async () => {
-    const res = await call('/health');
-    expect(res.status).toBe(200);
-    expect(res.headers.get('content-type')).toContain('application/json');
-    expect(res.headers.get('cache-control')).toBe('no-store');
-    const body = await res.json();
-    expect(body.ok).toBe(true);
-    expect(body.service).toBe('aether-ai');
-    expect(body.version).toBe('1.0.0');
-    expect(Number.isNaN(Date.parse(body.time))).toBe(false);
+  it('exposes real health and model capability metadata', async () => {
+    const health = await call('/health');
+    expect(health.status).toBe(200);
+    const data = await health.json();
+    expect(data.ok).toBe(true);
+    expect(data.provider).toBe('cloudflare-workers-ai');
+    expect(data.capabilities.streaming).toBe(true);
+    expect(data.capabilities.vision).toBe(false);
+    expect(Number.isNaN(Date.parse(data.time))).toBe(false);
+
+    const models = await call('/models');
+    expect(models.status).toBe(200);
+    expect((await models.json()).data[0].id).toBe('@cf/meta/llama-3.1-8b-instruct-fast');
   });
 
-  it('documents only its real endpoints at the root', async () => {
-    const res = await call('/');
-    expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body.endpoints).toEqual(['GET /', 'GET /health']);
-    expect(body.note).toContain('Cloudflare Pages');
+  it('rejects untrusted origins and unauthenticated chat', async () => {
+    const badOrigin = await worker.fetch(new Request('https://aether-ai-preview.workers.dev/chat', {
+      method: 'POST', headers: { Origin: 'https://evil.example', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: [{ role: 'user', content: 'hello' }] }),
+    }), { AI: { run: vi.fn() } });
+    expect(badOrigin.status).toBe(403);
+
+    const unauthenticated = await call('/chat', 'POST', { messages: [{ role: 'user', content: 'hello' }] }, {}, { AI: { run: vi.fn() } });
+    expect(unauthenticated.status).toBe(401);
   });
 
-  it('uses the configured service name and rejects invalid calls', async () => {
-    const health = await call('/health', 'GET', { SERVICE_NAME: 'aether-ai-edge' });
-    expect((await health.json()).service).toBe('aether-ai-edge');
+  it('validates messages before consuming quota or invoking the model', async () => {
+    const run = vi.fn();
+    const response = await call('/chat', 'POST', { messages: [{ role: 'user', content: ['not text'] }] }, {}, { AI: { run } });
+    expect(response.status).toBe(400);
+    expect(run).not.toHaveBeenCalled();
+  });
 
-    const missing = await call('/not-a-route');
-    expect(missing.status).toBe(404);
-    const wrongMethod = await call('/health', 'POST');
-    expect(wrongMethod.status).toBe(405);
+  it('authenticates, consumes caller quota, and converts model SSE into OpenAI SSE', async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ id: 'user-1' }), { status: 200 }))
+      .mockResolvedValueOnce(new Response('true', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const modelStream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode('data: {"response":"Hello"}\n\n'));
+        controller.close();
+      },
+    });
+    const run = vi.fn().mockResolvedValue(modelStream);
+    const response = await call('/chat', 'POST', { messages: [{ role: 'user', content: 'hello' }], stream: true }, {
+      Authorization: 'Bearer valid-session-token',
+      apikey: 'sb_publishable_public-key',
+    }, { AI: { run } });
+
+    expect(response.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[0][0]).toContain('/auth/v1/user');
+    expect(fetchMock.mock.calls[1][0]).toContain('/rest/v1/rpc/consume_chat_quota');
+    expect(run).toHaveBeenCalledWith('@cf/meta/llama-3.1-8b-instruct-fast', expect.objectContaining({ stream: true }));
+    const stream = await response.text();
+    expect(stream).toContain('"delta":{"content":"Hello"}');
+    expect(stream).toContain('data: [DONE]');
+  });
+
+  it('never calls Workers AI when quota cannot be verified', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce(new Response('{}', { status: 200 })).mockResolvedValueOnce(new Response('false', { status: 200 })));
+    const run = vi.fn();
+    const response = await call('/chat', 'POST', { messages: [{ role: 'user', content: 'hello' }] }, {
+      Authorization: 'Bearer valid-session-token', apikey: 'sb_publishable_public-key',
+    }, { AI: { run } });
+    expect(response.status).toBe(429);
+    expect(run).not.toHaveBeenCalled();
   });
 });
